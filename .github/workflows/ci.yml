@@ -27,6 +27,13 @@ jobs:
       - run: ruff check backend scripts
       - run: mypy backend/app
       - run: alembic upgrade head
+      - run: DATA_DIR=backend/tests/fixtures python -m app.importers.catalog
+      - run: python -m app.evaluations --profile regression --output .local/evals/ci-contract.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-contract-evaluation
+          path: .local/evals/ci-contract.json
       - run: pytest -q
   frontend:
     runs-on: ubuntu-latest

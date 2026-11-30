@@ -13,9 +13,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from app.api.admin import router as admin_router
+from app.api.advisor import router as advisor_router
+from app.api.evaluations import router as evaluations_router
+from app.api.explanations import router as explanations_router
 from app.api.routes import router
 from app.core.config import get_settings
 from app.core.security import BodyLimitMiddleware
+from app.services.ai_runtime import AIQuotaExceeded
 from app.services.catalog import NotFound
 
 settings = get_settings()
@@ -23,12 +27,26 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app):
+    from app.services.ai_maintenance import maintenance_loop
+
+    if settings.environment == 'production' and len(settings.ai_hash_secret.get_secret_value()) < 32:
+        raise RuntimeError('production_ai_hash_secret_required')
     from app.services.exchange_rates import refresh_loop
 
     task = asyncio.create_task(refresh_loop()) if settings.fx_auto_refresh else None
+    maintenance = asyncio.create_task(maintenance_loop())
+    from app.evaluations.runner import worker_loop
+    evaluation = asyncio.create_task(worker_loop()) if settings.evaluation_worker_enabled else None
     try:
         yield
     finally:
+        if evaluation:
+            evaluation.cancel()
+            with suppress(asyncio.CancelledError):
+                await evaluation
+        maintenance.cancel()
+        with suppress(asyncio.CancelledError):
+            await maintenance
         if task:
             task.cancel()
             with suppress(asyncio.CancelledError):
@@ -82,7 +100,7 @@ async def controls(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-    if request.url.path.startswith("/api/admin/"):
+    if request.url.path.startswith(("/api/admin/", "/api/advisor/")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -123,3 +141,14 @@ async def unexpected(request, exc):
 
 app.include_router(router)
 app.include_router(admin_router)
+
+app.include_router(advisor_router)
+app.include_router(explanations_router)
+
+
+@app.exception_handler(AIQuotaExceeded)
+async def ai_quota(request, exc):
+    return JSONResponse({"error": {"code": "ai_rate_limited", "message": str(exc)}}, 429,
+                        headers={"Retry-After": "60"})
+
+app.include_router(evaluations_router)

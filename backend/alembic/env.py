@@ -2,8 +2,11 @@ from alembic import context
 from app.db.session import Base, engine
 from app.models import (
     admin,  # noqa: F401
+    advisor,  # noqa: F401
+    ai,  # noqa: F401
     catalog,  # noqa: F401
     embeddings,  # noqa: F401
+    evaluations,  # noqa: F401
 )
 from sqlalchemy import text
 

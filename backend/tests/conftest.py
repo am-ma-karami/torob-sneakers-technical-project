@@ -13,6 +13,19 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 
+@pytest.fixture(autouse=True)
+def no_background_evaluation_worker(monkeypatch):
+    monkeypatch.setattr(get_settings(), "evaluation_worker_enabled", False)
+
+
+@pytest.fixture(autouse=True)
+def no_paid_grounded_generation(monkeypatch):
+    from app.services import rag_generation
+    def offline(context):
+        raise RuntimeError("mocked_provider_unavailable")
+    monkeypatch.setattr(rag_generation, "generate", offline)
+
+
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     schema = "rad_test_" + uuid.uuid4().hex

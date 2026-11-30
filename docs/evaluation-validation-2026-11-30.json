@@ -1,0 +1,186 @@
+{
+  "date": "2026-11-30",
+  "model": "gpt-6-luna",
+  "task_provider_call_cap": 100,
+  "suite_final": "rad-shoe-eval-v5.1",
+  "evaluator_version": "rad-evaluator-v3",
+  "runs": [
+    {
+      "id": "8ffd9a2a-a812-4853-8960-ea7241adc067",
+      "suite": "shoe-v5",
+      "scope": "full_before_reference_correction",
+      "code_hash": "b9b9bda19584e4924ad685985ec22256538439d88abc3d9ff09964b026b56963",
+      "evaluator_hash": "feb894499ad971c26c0dbe0d3d93e25d670efb745548f665f24670db461f38db",
+      "selected_cases": 84,
+      "trials": 84,
+      "repetitions": 1,
+      "passed_cases": 81,
+      "statuses": {
+        "fail": 2,
+        "pass": 81,
+        "error": 1
+      },
+      "quality_score": 95.18,
+      "gate": "fail",
+      "provider_calls": 89,
+      "input_tokens_known": 298560,
+      "output_tokens_known": 15135,
+      "unknown_token_records": 1,
+      "duration_seconds": 346.84701,
+      "p50_target_seconds": 3.2648800000000002,
+      "p95_target_seconds": 10.87721,
+      "estimated_cost": {
+        "amount": null,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 1,
+        "known_subtotal": 0.0206393,
+        "uncached_assumption_calls": 0
+      },
+      "failures": [
+        {
+          "id": "intent_unsupported_distance_guarantee",
+          "trial": 1,
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "unsupported_meaning"
+          ]
+        },
+        {
+          "id": "intent_wide_0",
+          "trial": 1,
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "preferences_exact"
+          ]
+        },
+        {
+          "id": "pipeline_empty",
+          "trial": 1,
+          "status": "error",
+          "reason": "IntentUnavailable",
+          "failed_checks": []
+        }
+      ]
+    },
+    {
+      "id": "5d8886d0-fd56-4904-abf6-aeb0989d675b",
+      "suite": "rad-shoe-eval-v5.1",
+      "scope": "focused_three_cases_three_repetitions",
+      "code_hash": "b9b9bda19584e4924ad685985ec22256538439d88abc3d9ff09964b026b56963",
+      "evaluator_hash": "feb894499ad971c26c0dbe0d3d93e25d670efb745548f665f24670db461f38db",
+      "selected_cases": 3,
+      "trials": 9,
+      "repetitions": 3,
+      "passed_cases": 3,
+      "statuses": {
+        "pass": 9
+      },
+      "quality_score": 100.0,
+      "gate": "pass",
+      "provider_calls": 9,
+      "input_tokens_known": 30240,
+      "output_tokens_known": 1351,
+      "unknown_token_records": 0,
+      "duration_seconds": 30.02525,
+      "p50_target_seconds": 2.97407,
+      "p95_target_seconds": 3.76197,
+      "estimated_cost": {
+        "amount": 0.001078363,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.001078363,
+        "uncached_assumption_calls": 0
+      },
+      "failures": []
+    }
+  ],
+  "reference_correction_diagnostic": {
+    "kind": "offline_regrade_of_saved_real_outputs_not_new_inference",
+    "provider_calls": 0,
+    "cases_regraded": [
+      "intent_unsupported_distance_guarantee",
+      "intent_wide_0"
+    ],
+    "passed_cases": 83,
+    "selected_cases": 84,
+    "quality_score": 95.83,
+    "gate": "fail",
+    "remaining_failure": "pipeline_empty: provider ReadTimeout",
+    "historical_records_unchanged": true,
+    "formal_baseline_comparison": false
+  },
+  "fixes": {
+    "graders": [
+      "Exact field equality distinguishes booleans from numeric bounds, preserving zero and inactive exclusivity.",
+      "Grounded grading rejects unsupported follow-ups, fabricated public answer text, product cards and reference IDs.",
+      "Independent SQL oracle rejects omitted requested measurements rather than inheriting a broken context as gold."
+    ],
+    "production": [
+      "Deterministic answers no longer truncate requested per-product facts after eight entries.",
+      "Large deterministic comparison contexts retain all requested facts; the generation-only recommendation prompt cap is preserved."
+    ],
+    "references": [
+      "Walking + wide toe box explicitly allows the source-grounded redundant usage=walking alternative; unrelated extras still fail.",
+      "Distance unsupported-meaning oracle recognizes km abbreviations; consumed family moved from holdout to regression."
+    ],
+    "coverage": [
+      "Four free production answer/comparison cases supplement eight isolated model-generator tests.",
+      "24 new judge tests include valid controls,15 deliberately corrupted grounding outputs, and a nine-product large-context boundary."
+    ]
+  },
+  "pricing_verification": {
+    "date": "2026-11-30",
+    "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+    "matches_frozen_2026_11_29_tariff": true
+  },
+  "limitations": [
+    "All automatic graders remain deterministic; no LLM-as-judge or human relevance/fit calibration is claimed.",
+    "The complete84-case fresh run preceded two reference corrections and had a real timeout; the9-trial retest covers three cases only.",
+    "Offline regrading reuses saved outputs, not new model behavior or an official compatible baseline.",
+    "One timed-out call reported no token usage: total billed cost and total tokens are unknown; known subtotals are lower bounds.",
+    "Three repetitions are observed stability of the selected cases, not a guarantee against future provider timeouts.",
+    "No full paid final-v5.1 rerun; task stayed at98 admissions out of100.",
+    "The final large-context-only production correction occurred after paid runs and was verified by the fresh free contract run and318 backend tests; no paid rerun of that final source is claimed."
+  ],
+  "verification": {
+    "backend_pytest": {
+      "passed": 318,
+      "warnings": 3
+    },
+    "ruff": "pass",
+    "mypy_modules": 92,
+    "frontend": "unchanged; not rerun this task",
+    "free_contract": {
+      "id": "95981337-a66e-4ad1-bb2f-0bca7d95e290",
+      "status": "completed",
+      "suite_version": "rad-shoe-eval-v5.1",
+      "code_hash": "1ec6e9e77f5b03d31ae1866a4dbf868703347b75af2b01b56795254928c4e68e",
+      "total": 76,
+      "gate": "pass",
+      "quality_score": 100.0,
+      "passed_cases": 76,
+      "calls": 0,
+      "wall_ms": 9610.36
+    },
+    "final_source_hash": "1ec6e9e77f5b03d31ae1866a4dbf868703347b75af2b01b56795254928c4e68e"
+  },
+  "total": {
+    "provider_calls": 98,
+    "known_input_tokens": 328800,
+    "known_output_tokens": 16486,
+    "unknown_usage_calls": 1,
+    "duration_seconds": 376.872,
+    "known_estimated_subtotal_usd": 0.021717663,
+    "total_cost": null
+  }
+}

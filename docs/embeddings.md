@@ -185,3 +185,12 @@ pgvector volume; don't blindly replace its operating-system image or delete it.
   database backup or rerun this job on another machine; a Git checkout alone has no vectors.
 - No production frontend changes; frontend/browser suites and Docker execution were
   not rerun for this backend-only stage. No commit or push was authorized.
+
+## Multilingual text retrieval (2026-11-28)
+
+Migration008 adds independent384D E5 text vectors; the existing512D CLIP tables and
+vectors remain intact. Runtime uses multilingual text for technical needs and CLIP
+images for appearance, with SQL hard filters before ranking. Pinned model preparation,
+incremental worker commands, provenance/precision, evaluation and fallback contracts:
+[AI reliability delivery](ai-reliability.md). Local models are optional worker assets,
+not dependencies downloaded by an HTTP request.

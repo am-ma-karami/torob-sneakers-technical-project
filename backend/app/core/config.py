@@ -1,8 +1,9 @@
+import re
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -21,12 +22,30 @@ class Settings(BaseSettings):
     fx_auto_refresh: bool = False
     metis_api_key: SecretStr = SecretStr("")
     metis_model: str = "gpt-6-luna"
+    evaluation_worker_enabled: bool = True
+    evaluation_auto_contract: bool = True
+    evaluation_calls_per_minute: int = Field(default=30, ge=1, le=120)
+    evaluation_calls_per_day: int = Field(default=200, ge=1, le=1000)
+    ai_hash_secret: SecretStr = SecretStr("")
+    ai_proxy_secret: SecretStr = SecretStr("")
+    ai_calls_per_minute: int = Field(default=12, ge=1, le=120)
+    ai_calls_per_day: int = Field(default=100, ge=1, le=10000)
+    ai_global_calls_per_day: int = Field(default=2000, ge=1, le=100000)
+    ai_maintenance_seconds: int = Field(default=300, ge=30, le=86400)
+    ai_image_refresh_batch: int = Field(default=0, ge=0, le=50)
     fx_refresh_seconds: int = Field(default=3600, ge=300, le=86400)
     fx_stale_hours: int = Field(default=24, ge=1, le=168)
     admin_session_hours: int = Field(default=12, ge=1, le=168)
     admin_cookie_secure: bool = False
     reference_usd_toman: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     reference_rate_at: datetime | None = None
+
+    @field_validator('ai_proxy_secret')
+    @classmethod
+    def proxy_secret_format(cls, value):
+        if value.get_secret_value() and not re.fullmatch(r'[A-Za-z0-9_-]{32,128}', value.get_secret_value()):
+            raise ValueError('AI proxy secret must be 32–128 URL-safe characters')
+        return value
 
     @property
     def resolved_data_dir(self) -> Path:

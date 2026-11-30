@@ -1,0 +1,273 @@
+{
+  "at": "2026-11-28T20:01:30.711265+00:00",
+  "rows": [
+    {
+      "query": "برای کوه سایز ۴۲ میخوام",
+      "expected": {
+        "category": [
+          "hiking-shoes"
+        ]
+      },
+      "passed": true,
+      "actual": {
+        "category": [
+          "hiking-shoes"
+        ],
+        "priorities": {}
+      },
+      "phase": "clarifying",
+      "calls": [
+        {
+          "purpose": "SearchIntent",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 4972.16,
+          "status": "ok",
+          "input_tokens": 3257,
+          "output_tokens": 158
+        }
+      ]
+    },
+    {
+      "query": "برای دویدن کفش Nike زیر ۲۵۰ گرم میخوام",
+      "expected": {
+        "brand": [
+          "Nike"
+        ],
+        "weight_max": 250
+      },
+      "passed": true,
+      "actual": {
+        "brand": [
+          "Nike"
+        ],
+        "category": [
+          "running-shoes"
+        ],
+        "weight_max": 250.0,
+        "weight_max_exclusive": true,
+        "priorities": {}
+      },
+      "phase": "review",
+      "calls": [
+        {
+          "purpose": "SearchIntent",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 6903.74,
+          "status": "ok",
+          "input_tokens": 3261,
+          "output_tokens": 227
+        }
+      ]
+    },
+    {
+      "query": "برای دویدن روزانه روی آسفالت فوم نرم میخوام",
+      "expected": {
+        "surface": "road",
+        "cushion": "soft"
+      },
+      "passed": true,
+      "actual": {
+        "category": [
+          "running-shoes"
+        ],
+        "cushion": "soft",
+        "surface": "road",
+        "usage": "jogging",
+        "priorities": {}
+      },
+      "phase": "review",
+      "calls": [
+        {
+          "purpose": "SearchIntent",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 3813.07,
+          "status": "ok",
+          "input_tokens": 3261,
+          "output_tokens": 132
+        }
+      ]
+    },
+    {
+      "query": "وزنش بیشتر از ۲۵۰ گرم نباشه برای دویدن",
+      "expected": {
+        "weight_max": 250,
+        "weight_max_exclusive": false
+      },
+      "passed": true,
+      "actual": {
+        "category": [
+          "running-shoes"
+        ],
+        "weight_max": 250.0,
+        "priorities": {}
+      },
+      "phase": "review",
+      "calls": [
+        {
+          "purpose": "SearchIntent",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 2675.91,
+          "status": "ok",
+          "input_tokens": 3261,
+          "output_tokens": 135
+        }
+      ]
+    },
+    {
+      "query": "برای پیاده روی فضای جلوی پای جادار میخوام",
+      "expected": {
+        "category": [
+          "walking-shoes"
+        ],
+        "width": "wide"
+      },
+      "passed": true,
+      "actual": {
+        "category": [
+          "walking-shoes"
+        ],
+        "width": "wide",
+        "priorities": {}
+      },
+      "phase": "review",
+      "calls": [
+        {
+          "purpose": "SearchIntent",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 2479.13,
+          "status": "ok",
+          "input_tokens": 3260,
+          "output_tokens": 193
+        }
+      ]
+    },
+    {
+      "query": "فوم نرم تری داشته باشه",
+      "passed": true,
+      "hard_filters": {
+        "brand": [
+          "Nike"
+        ],
+        "category": [
+          "running-shoes"
+        ],
+        "weight_min": null,
+        "weight_max": 250.0,
+        "drop_min": null,
+        "drop_max": null,
+        "weight_min_exclusive": false,
+        "weight_max_exclusive": false,
+        "drop_min_exclusive": false,
+        "drop_max_exclusive": false
+      },
+      "calls": [
+        {
+          "purpose": "FollowupDecision",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 3794.34,
+          "status": "ok",
+          "input_tokens": 4385,
+          "output_tokens": 249
+        }
+      ]
+    },
+    {
+      "query": "کفش اول و سوم رو از نظر وزن مقایسه کن",
+      "passed": true,
+      "hard_filters": {
+        "brand": [
+          "Nike"
+        ],
+        "category": [
+          "running-shoes"
+        ],
+        "weight_min": null,
+        "weight_max": 250.0,
+        "drop_min": null,
+        "drop_max": null,
+        "weight_min_exclusive": false,
+        "weight_max_exclusive": false,
+        "drop_min_exclusive": false,
+        "drop_max_exclusive": false
+      },
+      "calls": [
+        {
+          "purpose": "FollowupDecision",
+          "model": "gpt-6-luna",
+          "elapsed_ms": 3255.37,
+          "status": "ok",
+          "input_tokens": 4391,
+          "output_tokens": 57
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "purpose": "SearchIntent",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 4972.16,
+      "status": "ok",
+      "input_tokens": 3257,
+      "output_tokens": 158
+    },
+    {
+      "purpose": "SearchIntent",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 6903.74,
+      "status": "ok",
+      "input_tokens": 3261,
+      "output_tokens": 227
+    },
+    {
+      "purpose": "SearchIntent",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 3813.07,
+      "status": "ok",
+      "input_tokens": 3261,
+      "output_tokens": 132
+    },
+    {
+      "purpose": "SearchIntent",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 2675.91,
+      "status": "ok",
+      "input_tokens": 3261,
+      "output_tokens": 135
+    },
+    {
+      "purpose": "SearchIntent",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 2479.13,
+      "status": "ok",
+      "input_tokens": 3260,
+      "output_tokens": 193
+    },
+    {
+      "purpose": "GroundedDraft",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 9150.39,
+      "status": "ok",
+      "input_tokens": 7039,
+      "output_tokens": 1271
+    },
+    {
+      "purpose": "FollowupDecision",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 3794.34,
+      "status": "ok",
+      "input_tokens": 4385,
+      "output_tokens": 249
+    },
+    {
+      "purpose": "FollowupDecision",
+      "model": "gpt-6-luna",
+      "elapsed_ms": 3255.37,
+      "status": "ok",
+      "input_tokens": 4391,
+      "output_tokens": 57
+    }
+  ],
+  "limitations": "Synthetic Persian cases; real Metis calls, actual catalog, no human relevance labels; no monetary cost inferred from tokens.",
+  "harness_correction": "Omitted false *_exclusive flags use the defined HardFilters.active() default; re-evaluated existing observations without additional provider calls."
+}

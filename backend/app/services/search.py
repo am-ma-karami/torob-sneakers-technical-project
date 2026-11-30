@@ -1,4 +1,5 @@
 """Local same-space query encoder and unified recommendation entry point."""
+
 import math
 import threading
 from functools import lru_cache
@@ -32,6 +33,47 @@ def query_vector(english):
     return vector
 
 
-def search(session, request):
+@lru_cache(maxsize=1)
+def text_encoder():
+    from app.embeddings.text import TextEncoder
+    return TextEncoder()
+
+
+@lru_cache(maxsize=128)
+def text_query_vector(text):
+    with _lock:
+        vector = text_encoder().encode([text], query=True)[0]
+    if len(vector) != 384 or not all(math.isfinite(v) for v in vector):
+        raise SearchUnavailable('invalid_multilingual_vector')
+    return vector
+
+
+def search(session, request, *, owner=None):
     from app.services.recommendations import search as recommend
-    return recommend(session, request, query_vector)
+
+    result = recommend(session, request, query_vector)
+    if request.q and result["status"] == "ok" and result["items"]:
+        from app.services.rag_generation import answer
+
+        requirements = dict(
+            hard_filters=result["applied_hard_filters"], preferences=result["applied_preferences"]
+        )
+        parameters = dict(
+            identifiers=[x["product_id"] for x in result["items"]],
+            kind="recommendation",
+            message=request.q,
+            requirements=requirements,
+            result=result,
+        )
+        if request.defer_explanation and owner:
+            from app.services.ai_jobs import enqueue
+            result['explanation_job_id'] = enqueue(session, owner, parameters)
+            session.commit()
+            return result
+        result['grounded_response'] = answer(session, **parameters)
+        invalid = set(result["grounded_response"].get("invalidated_product_ids", []))
+        if invalid:
+            result["items"] = [x for x in result["items"] if x["product_id"] not in invalid]
+            result["returned"] = len(result["items"])
+            result["degraded_reason"] = "catalog_changed_during_generation"
+    return result

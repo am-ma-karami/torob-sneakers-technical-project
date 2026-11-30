@@ -5,6 +5,7 @@ import {
   ArrowUpLeft,
   BarChart3,
   Eye,
+  FlaskConical,
   Layers3,
   LogOut,
   MousePointer2,
@@ -21,6 +22,7 @@ import {
 import { formatNumber } from "../lib/format";
 import { Loading } from "../components/Shared";
 import "./admin.css";
+import { Evaluations } from "../components/admin/Evaluations";
 
 const sessionKey = ["admin", "session"];
 function defaults() {
@@ -153,6 +155,8 @@ function AdminLogin({
   );
 }
 function AdminWorkspace({ session }: { session: AdminSession }) {
+  const [params] = useSearchParams();
+  const isEval = params.get("section") === "evals";
   const client = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false),
     [error, setError] = useState("");
@@ -191,8 +195,14 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
           </strong>
         </Link>
         <nav aria-label="بخش‌های مدیریت">
-          <Link to="/admin" aria-current="page">
+          <Link to="/admin" aria-current={!isEval ? "page" : undefined}>
             <BarChart3 size={19} aria-hidden="true" /> آمار فروشگاه‌ها
+          </Link>
+          <Link
+            to="/admin?section=evals"
+            aria-current={isEval ? "page" : undefined}
+          >
+            <FlaskConical size={19} aria-hidden="true" /> ارزیابی هوش مصنوعی
           </Link>
         </nav>
         <div className="admin-account">
@@ -209,7 +219,7 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
           {error && <p role="alert">{error}</p>}
         </div>
       </aside>
-      <StoreTraffic />
+      {isEval ? <Evaluations session={session} /> : <StoreTraffic />}
     </div>
   );
 }

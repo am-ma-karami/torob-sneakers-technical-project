@@ -1,0 +1,11 @@
+{
+  "cards_returned": 9,
+  "hard_filter_violations": 0,
+  "cards_ms": 10114.53,
+  "explanation_ms": 10430.5,
+  "text_model_key": "6389ceb89e236191d4505b239c126281ea0dd88e73219132ef5b8a131155c97b",
+  "generation_source": "llm",
+  "validation_status": "validated",
+  "repeated_job_cached": true,
+  "limitations": "One synthetic local HTTP request; no SLA or human fit/relevance claim."
+}

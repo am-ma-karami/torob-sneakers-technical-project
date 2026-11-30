@@ -1,11 +1,32 @@
 """Versioned engineering heuristics, not fit/comfort probabilities."""
-SCORING_VERSION = "rad-recommendations-v2"
+import re
+
+SCORING_VERSION = "rad-recommendations-v4-query-aware"
 CONFIG = {"preference_weight": .8, "semantic_weight": .15, "lexical_weight": .05,
           "no_preferences_semantic_weight": .7, "no_preferences_lexical_weight": .3,
           "image_weight": .2, "text_weight": .8}
 LABELS = {"weight": "وزن", "width": "عرض داخلی", "cushion": "سفتی فوم", "surface": "مسیر",
           "usage": "کاربرد", "breathability": "تنفس‌پذیری", "durability": "سایش زیره",
           "flexibility": "انعطاف", "cushioning": "جذب ضربه"}
+
+
+def retrieval_focus(query, preferences, hard=None):
+    # Technical requirements always win when a request mixes appearance and metrics.
+    if (hard is not None and any(getattr(hard, key) is not None
+            for key in ['weight_min','weight_max','drop_min','drop_max'])):
+        return 'technical'
+    if preferences.model_dump(exclude_none=True, exclude={"priorities"}) or re.search(
+        r"وزن|دراپ|فوم|نرم|سفت|عرض|جذب ضربه|weight|drop|foam|soft|firm|width|breathab", query, re.I
+    ):
+        return "technical"
+    if re.search(r"ظاهر|طراحی|رنگ|حجیم|مینیمال|visual|look|colou?r|chunky|minimalist", query, re.I):
+        return "visual"
+    return "general"
+
+
+CHANNEL_WEIGHTS = {"technical": {"text": 1., "image": 0.},
+                   "visual": {"text": .25, "image": .75},
+                   "general": {"text": .8, "image": .2}}
 
 
 def clamp(value):
@@ -63,7 +84,7 @@ def criterion(doc, key, desired):
                 provenance=provenance)
 
 
-def score_product(doc, preferences, semantic, lexical, has_query):
+def score_product(doc, preferences, semantic, lexical, has_query, *, focus="general"):
     breakdown = []
     for key, desired in preferences.model_dump(exclude_none=True, exclude={"priorities"}).items():
         row = criterion(doc, key, desired)
@@ -73,7 +94,7 @@ def score_product(doc, preferences, semantic, lexical, has_query):
     covered = sum(r["weight"] for r in breakdown if r["score"] is not None)
     preference = sum((r["score"] or 0) * r["weight"] for r in breakdown) / denominator if denominator else 0.
     # Missing channels contribute zero; their absence never raises evidence coverage.
-    sem = sum(semantic.get(k, 0) * CONFIG[k + "_weight"] for k in ("text", "image"))
+    sem = sum(semantic.get(k, 0) * weight for k, weight in CHANNEL_WEIGHTS[focus].items())
     if denominator:
         ranking = (CONFIG["preference_weight"] * preference + CONFIG["semantic_weight"] * sem
                    + CONFIG["lexical_weight"] * lexical) if has_query else preference

@@ -18,7 +18,17 @@ class EmbeddingModel(Base):
     recipe_version: Mapped[str] = mapped_column(String(40))
     configuration: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    __table_args__ = (CheckConstraint("dimensions = 512", name="ck_embedding_model_dimensions"),)
+    __table_args__ = (CheckConstraint("dimensions IN (384, 512)", name="ck_embedding_model_dimensions"),)
+
+
+class ProductTextEmbedding(Base):
+    __tablename__ = 'product_text_embeddings'
+    shoe_id: Mapped[int] = mapped_column(ForeignKey('shoes.id', ondelete='CASCADE'), primary_key=True)
+    model_key: Mapped[str] = mapped_column(ForeignKey('embedding_models.key'), primary_key=True)
+    embedding: Mapped[Any] = mapped_column(VECTOR(384))
+    content_hash: Mapped[str] = mapped_column(String(64))
+    provenance: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    __table_args__ = (CheckConstraint('abs(vector_norm(embedding) - 1) < 0.0001', name='ck_text_embedding_unit_norm'),)
 
 
 class ProductEmbedding(Base):

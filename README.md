@@ -1,5 +1,7 @@
 # راد · RAD — footwear, understood
 
+Current AI implementation and checks: [five-stage reliability delivery](docs/ai-reliability.md), including E5 text retrieval, CLIP appearance, deferred explanations and AI budgets.
+
 A working Persian/RTL footwear discovery and comparison application, now using the Glass Studio dark glass interface. React 19 + TypeScript + Vite + TanStack Query + Motion; FastAPI + PostgreSQL + SQLAlchemy + Alembic + Pydantic Settings. No account is needed to browse or compare.
 
 **Local application:** <http://127.0.0.1:5173> · **API readiness:** <http://127.0.0.1:8000/api/ready> · **Development API docs:** <http://127.0.0.1:8000/api/docs>
@@ -97,3 +99,21 @@ Offline [CLIP embeddings](docs/embeddings.md): all **1167** canonical products n
 [Hybrid search and recommendations](docs/hybrid-search.md): `POST /api/search` merges typed criteria and validated Metis intent, applies mandatory SQL filters, then ranks eligible products using evidence-based preferences and CLIP similarity. The catalog search UI remains on its existing endpoint. Provider credentials are backend-only.
 
 [My shoe](http://127.0.0.1:5173/finder) uses the [shared recommendation engine](docs/hybrid-search.md): typed hard filters, soft preferences and validated text intent produce up to 9 comparable cards through one submit. Manual-only search needs no AI call.
+
+
+[Conversational shoe advisor](docs/conversational-advisor.md): the middle advisor
+card on `/finder` clarifies needs, preserves constraints, asks for confirmation and
+returns nine comparable products. LangChain/Metis GPT-6 Luna and a LangGraph workflow
+reuse the existing deterministic search. Apply migration006 after installing updated
+`requirements.lock`; anonymous conversations expire after24h.
+
+[Evidence-grounded conversational RAG](docs/agentic-rag.md): the advisor now answers
+questions and comparisons about current/previous results, supports scoped refinements
+and similar-but-lighter requests, and links claims to actual products. SQL/ranking
+remain authoritative; invalid model answers use deterministic evidence. The
+[retrieval experiment](docs/retrieval-benchmark.json) supports gated name matching;
+E5-small remains an offline candidate and existing CLIP vectors are preserved.
+
+AI evaluation experiments: [LLMOps admin panel, dataset card and operating guide](docs/llmops-evaluations.md). Choose the target and frozen regression suite to compare a task-balanced quality score /100, exact per-case criteria, latency and usage against a compatible baseline. Live Metis evaluations require an admin click and explicit call cap; automatic checks use no provider API.
+
+Measured eval/system validation: [2026-11-30 judge audit and real-model results](docs/evaluation-validation-2026-11-30.json), including corrupted-output tests, reference corrections, fresh versus replayed results and unknown timeout usage. [2026-11-29 results](docs/evaluation-validation-2026-11-29.json) remain available as historical measurements.

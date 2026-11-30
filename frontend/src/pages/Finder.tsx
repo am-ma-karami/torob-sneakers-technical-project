@@ -19,6 +19,7 @@ import {
   FinderResults,
   type SearchResult,
 } from "../components/finder/FinderResults";
+import { AdvisorWorkspace } from "../components/finder/AdvisorWorkspace";
 import { SemanticSearch } from "./SemanticSearch";
 import { buildFinderSearch } from "../lib/finderSearch";
 import { api } from "../lib/api";
@@ -89,7 +90,11 @@ export function Finder() {
   });
   const result = useQuery({
     queryKey: ["finder-hybrid", applied, revision],
-    queryFn: ({ signal }) => api<SearchResult>("/search", signal, applied),
+    queryFn: ({ signal }) =>
+      api<SearchResult>("/search", signal, {
+        ...applied,
+        defer_explanation: true,
+      }),
     enabled: !!applied,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -432,7 +437,7 @@ export function Finder() {
         <p>روش خودت رو برای پیدا کردن کفش ایده‌آل انتخاب کن.</p>
       </div>
       <SearchModes mode={mode} onChange={changeMode} />
-      {mode && (
+      {mode && mode !== "advisor" && (
         <form
           onSubmit={submit}
           id="finder-filters"
@@ -443,9 +448,7 @@ export function Finder() {
             <span className="fine-print">
               {mode === "advanced"
                 ? "انتخاب دقیق، بر پایهٔ مشخصات واقعی"
-                : mode === "advisor"
-                  ? "نیاز تو، نقطهٔ شروع انتخاب"
-                  : "دقت فیلترها، همراه با توضیح تو"}
+                : "دقت فیلترها، همراه با توضیح تو"}
             </span>
           </div>
           {mode === "hybrid" && (
@@ -455,15 +458,14 @@ export function Finder() {
             </p>
           )}
           <div className="finder-workspace-grid">
-            {mode !== "advisor" &&
-              (mode === "hybrid" ? (
-                <details className="finder-manual-disclosure" open>
-                  <summary>فیلترها و ترجیحات من</summary>
-                  {manual}
-                </details>
-              ) : (
-                manual
-              ))}
+            {mode === "hybrid" ? (
+              <details className="finder-manual-disclosure" open>
+                <summary>فیلترها و ترجیحات من</summary>
+                {manual}
+              </details>
+            ) : (
+              manual
+            )}
             {mode !== "advanced" && (
               <SemanticSearch text={text} onChange={setText} />
             )}
@@ -472,9 +474,7 @@ export function Finder() {
             <p id="finder-input-error" tabIndex={-1} role="alert">
               {mode === "advanced"
                 ? "حداقل یک شرط یا ترجیح انتخاب کن."
-                : mode === "advisor"
-                  ? "نیازت را در کادر توضیح بنویس."
-                  : "برای جست‌وجوی ترکیبی، هم توضیح بنویس و هم حداقل یک شرط یا ترجیح انتخاب کن."}
+                : "برای جست‌وجوی ترکیبی، هم توضیح بنویس و هم حداقل یک شرط یا ترجیح انتخاب کن."}
             </p>
           )}
           <div className="finder-actions">
@@ -487,9 +487,7 @@ export function Finder() {
                 ? "در حال جست‌وجو…"
                 : mode === "advanced"
                   ? "پیدا کردن کفش مناسب"
-                  : mode === "advisor"
-                    ? "پیدا کردن کفش با هوش مصنوعی"
-                    : "پیدا کردن بهترین گزینه‌ها"}
+                  : "پیدا کردن بهترین گزینه‌ها"}
             </button>
             <button
               className="finder-text-action"
@@ -503,6 +501,13 @@ export function Finder() {
             )}
           </div>
         </form>
+      )}
+      {mode === "advisor" && (
+        <AdvisorWorkspace
+          draft={text}
+          onDraftChange={setText}
+          onManual={() => changeMode("advanced")}
+        />
       )}
       {applied && (
         <FinderResults

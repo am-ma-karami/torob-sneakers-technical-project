@@ -1,0 +1,264 @@
+"""Executable per-case rubrics. Unknown/missing criteria never silently pass."""
+
+from typing import Literal
+
+from pydantic import Field, StrictBool, StrictInt
+
+from app.schemas.search import HardFilters, Preferences, StrictModel
+
+TARGETS: dict[str, set[str] | None] = {
+    "all": None,
+    "intent": {"intent", "intent_guard", "merge"},
+    "retrieval": {"retrieval"},
+    "conversation": {"conversation", "reference", "route"},
+    "rag": {"grounding", "grounding_guard", "fault"},
+    "pipeline": {"pipeline"},
+}
+
+
+class IntentExpected(StrictModel):
+    hard: dict
+    preferences: dict
+    preference_alternatives: list[dict] = Field(default_factory=list, max_length=3)
+    unsupported: StrictBool = False
+    size: StrictBool | None = None
+    size_value: str | None = None
+    semantic_contains: list[str] = Field(default_factory=list)
+    unsupported_pattern: str | None = None
+
+
+class AcceptanceExpected(StrictModel):
+    accept: StrictBool
+
+
+class MergeExpected(StrictModel):
+    hard: dict
+    preferences: dict
+    conflict: StrictBool
+
+
+class RouteExpected(StrictModel):
+    kind: Literal["answer", "compare", "refine", "similar", "why_not", "clarify"]
+    positions: list[StrictInt] | None = None
+    scope: Literal["current", "previous"] | None = None
+    attributes: list[str] | None = None
+    catalog_name: str | None = None
+    clear_hard: list[str] | None = None
+    delta_preferences: dict | None = None
+    preserve_hard: StrictBool | None = None
+    preserve_weight: StrictBool | None = None
+
+
+class GroundingExpected(StrictModel):
+    response_type: Literal["answer", "compare", "recommendation", "why_not"]
+    product_ids: list[StrictInt] = Field(min_length=1, max_length=9)
+    attributes: list[str] = Field(min_length=1, max_length=6)
+    rule: Literal["all_requested_facts_and_mandatory_limitations"]
+
+
+class RetrievalExpected(StrictModel):
+    rule: Literal["independent_sql_population", "named_product_top1"]
+    empty: Literal["from_reference_population"] | None = None
+    top1: StrictInt | None = None
+
+
+class TurnExpected(StrictModel):
+    hard: dict
+    preferences: dict
+    phase: str | None = None
+
+
+class ConversationExpected(TurnExpected):
+    turns: list[TurnExpected] = Field(min_length=2, max_length=4)
+
+
+class FaultExpected(StrictModel):
+    rule: Literal[
+        "preserve_cards_provider_failure",
+        "explicit_unknown_values",
+        "reject_catalog_injection",
+        "reject_stale_snapshot",
+        "empty_without_relaxation",
+        "preserve_cards_context_failure",
+    ]
+    output: dict
+
+
+class PipelineExpected(StrictModel):
+    hard: dict
+    preferences: dict
+    status: Literal["ok", "no_matches"]
+    rule: Literal["extract_retrieve_ground_against_catalog"]
+
+
+def validate_expected(task, value, inp):
+    models: dict[str, type[StrictModel]] = {
+        "intent": IntentExpected,
+        "intent_guard": AcceptanceExpected,
+        "merge": MergeExpected,
+        "reference": RouteExpected,
+        "route": RouteExpected,
+        "grounding_guard": AcceptanceExpected,
+        "grounding": GroundingExpected,
+        "retrieval": RetrievalExpected,
+        "conversation": ConversationExpected,
+        "fault": FaultExpected,
+        "pipeline": PipelineExpected,
+    }
+    models[task].model_validate(value)
+    fields: list[tuple[str, type[StrictModel]]] = [
+        ("hard", HardFilters),
+        ("preferences", Preferences),
+        ("delta_preferences", Preferences),
+    ]
+    for key, typ in fields:
+        if key in value:
+            typ.model_validate(value[key])
+    for alternative in value.get("preference_alternatives", []):
+        Preferences.model_validate(alternative)
+        if any(alternative.get(k) != v for k, v in value["preferences"].items()):
+            raise ValueError("Preference alternatives cannot drop or change required preferences")
+        if set(alternative) - set(value["preferences"]) != {"usage"}:
+            raise ValueError("Only explicit redundant activity usage can be optional")
+    for turn in value.get("turns", []):
+        HardFilters.model_validate(turn["hard"])
+        Preferences.model_validate(turn["preferences"])
+    if task == "conversation" and len(value["turns"]) != len(inp["messages"]):
+        raise ValueError("Every conversation turn needs its own expected output")
+    if task in {"route", "reference"} and any(
+        value.get(k) is False for k in ["preserve_hard", "preserve_weight"]
+    ):
+        raise ValueError("Conservation assertions must be explicit true assertions")
+    if task == "fault":
+        policies = {
+            "provider_failure": ("preserve_cards_provider_failure", {"source"}),
+            "unknown_metrics": ("explicit_unknown_values", {"all_claim_values", "minimum_claims"}),
+            "injected_catalog": ("reject_catalog_injection", {"rejected"}),
+            "stale_snapshot": ("reject_stale_snapshot", {"forbidden_values", "forbidden_text"}),
+            "empty_retrieval": ("empty_without_relaxation", {"status", "items"}),
+            "context_failure": ("preserve_cards_context_failure", {"validation_status"}),
+        }
+        policy, keys = policies[inp["kind"]]
+        if value["rule"] != policy or set(value["output"]) != keys:
+            raise ValueError("Fault oracle must describe the exact injected failure")
+    if task == "grounding" and (
+        value["product_ids"] != inp.get("product_ids", [40586, 40390, 32423])
+        or value["attributes"] != inp["attributes"]
+        or value["response_type"] != inp.get("kind", "compare")
+    ):
+        raise ValueError("Grounding oracle must name the requested identities/attributes/type")
+    if task == "retrieval":
+        sql = inp.get("kind") not in {"lexical", "embedding"}
+        if (value["rule"] == "independent_sql_population") != sql:
+            raise ValueError("Retrieval oracle and target differ")
+        if sql and value.get("empty") is None or not sql and value.get("top1") != inp["target"]:
+            raise ValueError("Retrieval needs an explicit empty policy or exact target")
+
+
+def criterion_keys(task, inp, expected):
+    if task == "intent":
+        keys = ["hard_exact", "preferences_exact", "unsupported", "semantic_nonempty"]
+        keys += [
+            name
+            for field, name in [
+                ("size", "purchase_size"),
+                ("semantic_contains", "generation_preserved"),
+                ("unsupported_pattern", "unsupported_meaning"),
+                ("size_value", "size_truth"),
+            ]
+            if field in expected and expected[field] is not None and expected[field] != []
+        ]
+        return keys
+    if task in {"intent_guard", "grounding_guard"}:
+        return ["acceptance"]
+    if task == "merge":
+        return ["hard", "preferences", "conflict"]
+    if task in {"reference", "route"}:
+        keys = [
+            k
+            for k in ["kind", "positions", "scope", "attributes", "catalog_name", "clear_hard"]
+            if k in expected
+        ]
+        if "delta_preferences" in expected:
+            keys += ["delta_preferences", "preserve_hard"]
+        if expected.get("preserve_weight"):
+            keys += ["preserve_weight"]
+        return keys
+    if task == "grounding":
+        return [
+            "response_type",
+            "nonempty",
+            "identities",
+            "values",
+            "wordings",
+            "unique",
+            "mandatory",
+            "followups",
+            "requested_coverage",
+            "source_unchanged",
+            "sql_numeric_truth",
+        ] + (["rank_coverage"] if expected["response_type"] == "recommendation" else [])
+    if task == "retrieval":
+        if inp.get("kind") in {"lexical", "embedding"}:
+            return ["top1"] + (["semantic_available"] if inp["kind"] == "embedding" else [])
+        return ["unique_ids", "hard_constraints", "eligible_count", "result_count", "empty_policy"]
+    if task == "conversation":
+        return ["hard", "preferences", "every_turn"] + (["phase"] if expected.get("phase") else [])
+    if task == "pipeline":
+        return [
+            "hard_exact",
+            "preferences_exact",
+            "status",
+            "result_count",
+            "hard_constraints",
+            "semantic_available",
+            "grounded",
+            "requested_coverage",
+        ]
+    return {
+        "provider_failure": ["cards_preserved", "deterministic", "expected_output"],
+        "unknown_metrics": ["explicit_unknown", "expected_output"],
+        "injected_catalog": ["injection_not_trusted", "expected_output"],
+        "stale_snapshot": ["stale_snapshot_not_trusted", "expected_output"],
+        "empty_retrieval": ["no_matches", "empty", "not_relaxed", "expected_output"],
+        "context_failure": ["preserved", "safe", "expected_output"],
+    }[inp["kind"]]
+
+
+LABELS = {
+    "hard_exact": "شرط‌های قطعی دقیقاً برابر مرجع باشند؛ شرط اضافه یا حذف‌شده مجاز نیست.",
+    "hard": "تمام محدودیت‌های نهایی برابر مرجع باشند.",
+    "preferences_exact": "ترجیح‌ها دقیقاً برابر مرجع باشند.",
+    "preferences": "ترجیح‌های نهایی برابر مرجع باشند.",
+    "unsupported": "نیاز پشتیبانی‌نشده مطابق انتظار تشخیص داده شود.",
+    "semantic_nonempty": "توصیف معنایی خالی نباشد.",
+    "acceptance": "پذیرش یا رد داده دقیقاً برابر خروجی مرجع باشد.",
+    "values": "تمام مقادیر و واحدها با مرجع منجمد برابر باشند.",
+    "requested_coverage": "تمام اطلاعات خواسته‌شده یا نبودِ صریح آن‌ها در پاسخ پوشش داده شود.",
+    "source_unchanged": "منبع فعلی با شواهد منجمد پیش از اجرا یکسان باشد.",
+    "sql_numeric_truth": "ادعاهای عددی با جدول مستقل اندازه‌گیری‌ها تطبیق داشته باشند.",
+    "hard_constraints": "هیچ نتیجه‌ای از مجموعهٔ مستقلِ مجاز خارج نباشد.",
+    "result_count": "تعداد نتایج برابر حداقل 9 و تعداد محصولات مجاز باشد.",
+    "eligible_count": "تعداد محصولات مجاز با شمارش مستقل برابر باشد.",
+    "empty_policy": "خالی یا غیرخالی بودن نتایج مطابق مرجع باشد.",
+    "every_turn": "محدودیت‌ها و ترجیح‌های تک‌تک نوبت‌ها برابر مرجع باشند.",
+    "expected_output": "خروجی شکست کنترل‌شده دقیقاً از سیاست مرجع پیروی کند.",
+    "grounded": "پاسخ نهایی مدل اعتبارسنجی شود؛ fallback پاس مدل محسوب نمی‌شود.",
+    "semantic_available": "بازیابی معنایی واقعی بدون حالت افت کیفیت انجام شود.",
+    "top1": "اولین محصول دقیقاً همان شناسهٔ مرجع باشد.",
+}
+
+
+def rubric(task, inp, expected):
+    return dict(
+        method="deterministic",
+        version="rad-rubric-v2",
+        criteria=[
+            dict(
+                id=key,
+                description=LABELS.get(key, f"{key}: خروجی با مقدار مرجع همین نمونه برابر باشد."),
+                expected=True,
+            )
+            for key in criterion_keys(task, inp, expected)
+        ],
+    )

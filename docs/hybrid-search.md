@@ -1,7 +1,11 @@
-# Shared search and recommendation engine (v2)
+# Shared search and recommendation engine
 
 Implemented 2026-11-27. `/finder` now offers advanced, advisor and hybrid mode
 selection with shared drafts and results; see [frontend experience](finder-experience.md).
+The advisor card now uses a [multi-turn workflow](conversational-advisor.md) with
+LangChain/LangGraph and /api/advisor endpoints. POST /api/search remains available
+for legacy one-shot clients and manual/hybrid forms. Its internal validated-intent
+entrypoint lets the graph reuse eligibility/ranking without a duplicate model call.
 Up to nine existing comparable ShoeCards preserve product detail/comparison behavior.
 Catalog browsing and legacy `/api/finder` remain unchanged.
 
@@ -96,7 +100,7 @@ OpenAI text embeddings are not compared with CLIP embeddings.
 
 ## Deterministic scoring
 
-`rad-recommendations-v2` scores are engineering heuristics, not fit/comfort
+`rad-recommendations-v3-names` scores are engineering heuristics, not fit/comfort
 probabilities. Requested preferences only:
 
 - `match_score = 100 × sum(weight × criterion_score_or_zero) / sum(requested_weights)`.
@@ -202,3 +206,13 @@ semantic description and was rejected; provider variability remains a limitation
 Model selection changes intent extraction only; existing CLIP vectors/encoder and
 SQL filtering/ranking remain unchanged. METIS_MODEL overrides the default; restart
 non-reloading servers after configuration changes. Never commit private .env.
+
+## Grounded RAG extension
+
+See [current RAG implementation](agentic-rag.md). Successful textual /api/search
+adds optional grounded_response after the existing validated engine; advanced/manual
+search still makes no model call. Gated model-name lexical matching is now used only
+for short identifiable names; numeric/soft scoring weights are unchanged. Ranking
+items include evidence_hash for validation against canonical context before/after
+generation. Experimental E5 vectors remain offline; production CLIP512/schema are
+unchanged. Provider/validation failure uses deterministic product explanations.

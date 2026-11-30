@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "query": "برای دویدن کفش سبک",
+      "returned": 9,
+      "elapsed_ms": 4195.03,
+      "focus": "technical",
+      "violations": 0,
+      "degraded_reason": null,
+      "product_ids": [
+        40919,
+        41086,
+        40584,
+        41472,
+        40282,
+        40902,
+        40605,
+        34761,
+        40754
+      ]
+    },
+    {
+      "query": "برای دویدن فوم نرم",
+      "returned": 9,
+      "elapsed_ms": 1053.33,
+      "focus": "technical",
+      "violations": 0,
+      "degraded_reason": null,
+      "product_ids": [
+        41075,
+        40394,
+        38801,
+        37962,
+        39993,
+        40119,
+        39692,
+        39971,
+        38038
+      ]
+    },
+    {
+      "query": "فقط Nike زیر 250 گرم",
+      "returned": 9,
+      "elapsed_ms": 63.54,
+      "focus": "technical",
+      "violations": 0,
+      "degraded_reason": null,
+      "product_ids": [
+        41395,
+        40527,
+        40613,
+        39572,
+        40248,
+        41531,
+        40232,
+        39267,
+        41575
+      ]
+    },
+    {
+      "query": "adidas Adizero EVO SL",
+      "returned": 9,
+      "elapsed_ms": 3170.49,
+      "focus": "general",
+      "violations": 0,
+      "degraded_reason": null,
+      "product_ids": [
+        40586,
+        39493,
+        41082,
+        40384,
+        40625,
+        40621,
+        39959,
+        40797,
+        39958
+      ]
+    },
+    {
+      "query": "کفش با ظاهر حجیم",
+      "returned": 9,
+      "elapsed_ms": 1783.67,
+      "focus": "visual",
+      "violations": 0,
+      "degraded_reason": null,
+      "product_ids": [
+        40860,
+        40518,
+        29696,
+        17499,
+        40365,
+        41445,
+        40324,
+        41233,
+        38918
+      ]
+    }
+  ],
+  "e5_vectors": 1167,
+  "stale_vectors": 0,
+  "clip_vectors": 2334,
+  "passage_max_tokens": 260,
+  "clipped_passages": 0,
+  "model_key": "6389ceb89e236191d4505b239c126281ea0dd88e73219132ef5b8a131155c97b",
+  "limitations": "One-run actual deployed FP16/provenance-recipe smoke; no provider calls, no semantic relevance accuracy claim."
+}

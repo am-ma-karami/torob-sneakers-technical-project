@@ -1,0 +1,18 @@
+"""Current-turn extraction through the common bounded LangChain service."""
+
+from app.schemas.search import SearchIntent
+from app.services.ai_prompts import ADVISOR_TURN
+from app.services.ai_runtime import AIQuotaExceeded
+from app.services.llm import structured
+from app.services.search_intent import IntentUnavailable, intent_instructions, validate_intent
+
+
+def extract_turn(message, previous, question, brands):
+    try:
+        parsed = structured(SearchIntent, intent_instructions(brands) + ADVISOR_TURN,
+                            {"PREVIOUS": previous, "QUESTION": question, "CURRENT_MESSAGE": message})
+        return validate_intent(parsed.model_dump(), message, brands)
+    except AIQuotaExceeded:
+        raise
+    except Exception as error:
+        raise IntentUnavailable("advisor_intent_unavailable") from error

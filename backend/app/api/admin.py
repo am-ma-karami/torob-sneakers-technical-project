@@ -51,6 +51,13 @@ def admin_analytics(query: Annotated[TrafficQuery, Query()], request: Request, s
     return store_metrics(session, query)
 
 
+@router.get("/admin/analytics/ai")
+def ai_analytics(request: Request, session: DB):
+    from app.repositories.ai_metrics import summary
+    require_admin(session, request)
+    return summary(session)
+
+
 @router.post("/analytics/store-impressions", status_code=202)
 def store_impressions(body: ImpressionBatch, request: Request, response: Response, session: DB):
     validate_origin(request)

@@ -2,52 +2,10 @@ import type { Summary } from "../../lib/types";
 import { formatNumber } from "../../lib/format";
 import { ShoeCard } from "../ShoeCard";
 import { ErrorState } from "../Shared";
-const labels: Record<string, string> = {
-  brand: "برند",
-  category: "کاربری",
-  weight_min: "حداقل وزن",
-  weight_max: "حداکثر وزن",
-  drop_min: "حداقل دراپ",
-  drop_max: "حداکثر دراپ",
-  weight: "ترجیح وزن",
-  width: "فضای جلوی پا",
-  cushion: "حس فوم",
-  surface: "مسیر",
-  usage: "کاربرد",
-  breathability: "تنفس‌پذیری",
-  durability: "دوام زیره",
-  flexibility: "انعطاف",
-  cushioning: "جذب ضربه",
-  numeric_range: "بازهٔ عددی",
-};
-const values: Record<string, string> = {
-  light: "سبک",
-  balanced: "متعادل",
-  wide: "جادار",
-  regular: "متوسط",
-  soft: "نرم",
-  firm: "سفت",
-  road: "آسفالت",
-  trail: "طبیعت",
-  jogging: "دویدن روزانه",
-  walking: "پیاده‌روی",
-  treadmill: "تردمیل",
-  hiking: "طبیعت‌گردی",
-  gym: "باشگاه",
-  high: "بیشتر",
-  "running-shoes": "دویدن",
-  "walking-shoes": "پیاده‌روی",
-  "all-day wear": "روزمره",
-};
-function display(value: unknown): string {
-  if (Array.isArray(value)) return value.map(display).join("، ");
-  if (value && typeof value === "object")
-    return Object.entries(value)
-      .filter(([k]) => !k.endsWith("exclusive"))
-      .map(([k, v]) => `${labels[k] ?? k}: ${display(v)}`)
-      .join("، ");
-  return values[String(value)] ?? String(value ?? "نامشخص");
-}
+import { labels, display } from "../../lib/searchLabels";
+import type { GroundedResponse } from "../../lib/advisor";
+import { GroundedAnswer } from "./GroundedAnswer";
+import { DeferredExplanation } from "./DeferredExplanation";
 export type SearchResult = {
   items: (Summary & {
     search_explanation: string;
@@ -57,6 +15,8 @@ export type SearchResult = {
   })[];
   mode: string;
   status: string;
+  grounded_response?: GroundedResponse;
+  explanation_job_id?: string;
   degraded_reason?: string | null;
   applied_hard_filters?: Record<string, unknown>;
   applied_preferences?: Record<string, unknown>;
@@ -119,6 +79,9 @@ export function FinderResults({
       ) : (
         data && (
           <>
+            {data.grounded_response && (
+              <GroundedAnswer response={data.grounded_response} />
+            )}
             <div className="finder-requirements panel">
               <h3>شرط‌ها و ترجیح‌های اعمال‌شده</h3>
               <div className="finder-requirement-chips">
@@ -279,6 +242,12 @@ export function FinderResults({
                   بازبینی انتخاب‌ها
                 </button>
               </div>
+            )}
+            {data.explanation_job_id && (
+              <DeferredExplanation
+                key={data.explanation_job_id}
+                jobId={data.explanation_job_id}
+              />
             )}
           </>
         )

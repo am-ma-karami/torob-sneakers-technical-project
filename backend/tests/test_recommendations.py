@@ -1,6 +1,5 @@
 from types import SimpleNamespace
 
-import httpx
 import pytest
 from app.embeddings.documents import build_document
 from app.models.catalog import Measurement
@@ -114,11 +113,9 @@ def test_invalid_or_ungrounded_ai_fields_are_rejected(payload):
 
 
 def test_malformed_provider_json_becomes_controlled_failure(monkeypatch):
-    from pydantic import SecretStr
-    monkeypatch.setattr(search_intent, "get_settings", lambda: SimpleNamespace(metis_api_key=SecretStr("test-only"), metis_model="test"))
-    client_class = httpx.Client
-    monkeypatch.setattr(search_intent.httpx, "Client", lambda **kwargs: client_class(
-        transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"choices": [{"message": {"content": "not JSON"}}]})), **kwargs))
+    def malformed(*args):
+        raise ValueError("invalid_provider_json")
+    monkeypatch.setattr("app.services.llm.structured", malformed)
     search_intent.extract_intent.cache_clear()
     with pytest.raises(IntentUnavailable):
         search_intent.extract_intent("test request", ("Nike",))
@@ -126,32 +123,13 @@ def test_malformed_provider_json_becomes_controlled_failure(monkeypatch):
 
 
 @pytest.mark.parametrize("model", ["gpt-6-luna", "gpt-4o"])
-def test_provider_generation_options_match_model(monkeypatch, model):
-    from pydantic import SecretStr
-    monkeypatch.setattr(search_intent, "get_settings", lambda: SimpleNamespace(
-        metis_api_key=SecretStr("test-only"), metis_model=model))
-    seen = []
-    def respond(request):
-        import json
-        seen.append(json.loads(request.content))
-        return httpx.Response(200, json={"choices": [{"message": {"content": '{"semantic_query":"shoes"}'}}]})
-    client_class = httpx.Client
-    monkeypatch.setattr(search_intent.httpx, "Client", lambda **kwargs: client_class(
-        transport=httpx.MockTransport(respond), **kwargs))
-    search_intent.extract_intent.cache_clear()
-    try:
-        search_intent.extract_intent("shoes", ("Nike",))
-        assert seen[0]["model"] == model
-        if model == "gpt-6-luna":
-            assert seen[0]["max_completion_tokens"] == 4000
-            assert seen[0]["reasoning_effort"] == "low"
-            assert "max_tokens" not in seen[0] and "temperature" not in seen[0]
-        else:
-            assert seen[0]["max_tokens"] == 1200
-            assert seen[0]["temperature"] == 0
-            assert "max_completion_tokens" not in seen[0]
-    finally:
-        search_intent.extract_intent.cache_clear()
+def test_provider_generation_options_match_model(model):
+    from app.services.llm import generation_options
+    options = generation_options(model)
+    if model == "gpt-6-luna":
+        assert options == {"max_completion_tokens": 4000, "reasoning_effort": "low"}
+    else:
+        assert options == {"max_tokens": 1200, "temperature": 0}
 
 
 def test_soft_preference_scoring_and_missing_coverage_are_separate():

@@ -1,0 +1,186 @@
+{
+  "date": "2026-11-29",
+  "model": "gpt-6-luna",
+  "task_provider_call_cap": 100,
+  "runs": [
+    {
+      "id": "f46e54ab-11e2-43ac-b8a9-c2070551667d",
+      "suite": "rad-shoe-eval-v3",
+      "code_hash": "01ce9310804b3cc4240073287b62ea203ecb1414e14e89302bdc27c44d42d4a1",
+      "scope": "full",
+      "selected_cases": 84,
+      "passed_cases": 76,
+      "quality_score": 92.63,
+      "gate": "fail",
+      "duration_seconds": 244.466,
+      "p50_target_seconds": 2.242,
+      "p95_target_seconds": 6.81,
+      "provider_calls": 90,
+      "input_tokens": 306331,
+      "output_tokens": 15025,
+      "estimated_cost": {
+        "amount": 0.0207993445,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.0207993445,
+        "uncached_assumption_calls": 0
+      },
+      "failures": [
+        {
+          "id": "holdout_drop_negative",
+          "status": "error",
+          "reason": "IntentUnavailable",
+          "failed_checks": []
+        },
+        {
+          "id": "intent_flex_0",
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "hard_exact",
+            "preferences_exact"
+          ]
+        },
+        {
+          "id": "intent_flex_1",
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "preferences_exact"
+          ]
+        },
+        {
+          "id": "intent_inverse_1",
+          "status": "error",
+          "reason": "IntentUnavailable",
+          "failed_checks": []
+        },
+        {
+          "id": "route_ambiguous",
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "attributes"
+          ]
+        },
+        {
+          "id": "route_out_of_range",
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "attributes"
+          ]
+        },
+        {
+          "id": "route_previous",
+          "status": "fail",
+          "reason": null,
+          "failed_checks": [
+            "attributes"
+          ]
+        },
+        {
+          "id": "route_remove_brand",
+          "status": "error",
+          "reason": "ValueError",
+          "failed_checks": []
+        }
+      ]
+    },
+    {
+      "id": "29d89e4c-c9a2-42c4-b0fd-314ebaea5c0f",
+      "suite": "rad-shoe-eval-v4",
+      "code_hash": "235898ab304f276beb3b3ec8fc9ad6da0e5fabd058186ed4877ce687139bdd2f",
+      "scope": "focused_retest",
+      "selected_cases": 8,
+      "passed_cases": 8,
+      "quality_score": 100.0,
+      "gate": "pass",
+      "duration_seconds": 20.562,
+      "p50_target_seconds": 2.238,
+      "p95_target_seconds": 3.37,
+      "provider_calls": 7,
+      "input_tokens": 26643,
+      "output_tokens": 853,
+      "estimated_cost": {
+        "amount": 0.000764302,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.000764302,
+        "uncached_assumption_calls": 0
+      },
+      "failures": []
+    }
+  ],
+  "total": {
+    "provider_calls": 97,
+    "input_tokens": 332974,
+    "output_tokens": 15878,
+    "duration_seconds": 265.029,
+    "estimated_cost_usd": 0.0215636465
+  },
+  "fixes": {
+    "system": [
+      "shock absorption qualitative need remains supported",
+      "forefoot height is not drop; unsupported bounds preserved",
+      "English inverse weight bounds",
+      "negative drop signs",
+      "explicit gym activity cannot disappear",
+      "removal-only brand command is deterministic",
+      "only user-requested or pending attributes enter factual routing"
+    ],
+    "evaluator": [
+      "250 and250.0 have identical field metrics; booleans remain distinct",
+      "optional derived comparisons are not mandatory facts",
+      "explicit bounded reference alternatives allow redundant gym usage",
+      "unrequested default weight removed from generic reference labels",
+      "evaluator faults mark incomplete rather than model wrong"
+    ]
+  },
+  "historical_diagnostic": {
+    "run_id": "2c70f622-5a5c-48d0-807f-23990f70d4bd",
+    "old_field_f1": 0.75,
+    "replayed_field_f1": 1.0,
+    "provider_calls": 0,
+    "original_record_unchanged": true
+  },
+  "limitations": [
+    "Synthetic/audit labels still need human calibration; not population/fit accuracy.",
+    "Deterministic automated graders only; no LLM judge added.",
+    "The84-case full run measured v3 before final system/oracle fixes; do not substitute the v4 eight-case100 score as a full-suite100.",
+    "No final paid full-suite rerun:90+7 calls stayed below the declared100 task cap.",
+    "Different evaluator/reference revisions make formal baseline comparison invalid; original results retained.",
+    "Costs use observed public Metis tariff and actual reported cached/input/output tokens, not confirmed wallet debits.",
+    "The two runs have different case mixes; latency differences are not a paired speed benchmark."
+  ],
+  "verification": {
+    "backend_pytest": {
+      "passed": 294,
+      "warnings": 3
+    },
+    "frontend_unit": {
+      "passed": 32
+    },
+    "frontend_build": "pass_with_existing_3d_chunk_warning",
+    "ruff": "pass",
+    "mypy_modules": 92,
+    "typescript": "pass",
+    "eslint": "pass",
+    "browser": {
+      "passed": 4,
+      "projects": [
+        "desktop",
+        "mobile"
+      ],
+      "fixtures": "synthetic UI; no provider calls"
+    }
+  }
+}

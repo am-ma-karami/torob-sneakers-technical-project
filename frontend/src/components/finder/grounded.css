@@ -1,0 +1,33 @@
+.grounded-answer {
+  margin-block: 20px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.grounded-answer-text {
+  white-space: pre-line;
+  line-height: 2;
+}
+.grounded-answer summary {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 44px;
+  align-content: center;
+}
+.grounded-answer li {
+  padding-block: 8px;
+  line-height: 1.9;
+}
+.grounded-answer a {
+  color: var(--cool);
+  display: inline-block;
+  padding: 8px;
+  min-height: 44px;
+}
+.grounded-products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

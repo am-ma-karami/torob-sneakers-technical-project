@@ -1,5 +1,6 @@
 """Optional local CLIP adapter. Imports torch only when the offline job needs it."""
 
+from pathlib import Path
 from typing import Any
 
 from app.embeddings.spec import DIMENSIONS, MODEL_NAME, MODEL_REVISION
@@ -34,9 +35,15 @@ class ClipEncoder:
         self.batch_size = batch_size
         options: dict[str, Any] = dict(revision=MODEL_REVISION, cache_dir=str(cache_dir), token=False,
                                        trust_remote_code=False, local_files_only=local_files_only)
-        self.tokenizer = CLIPTokenizerFast.from_pretrained(MODEL_NAME, **options)
-        self.processor = CLIPImageProcessor.from_pretrained(MODEL_NAME, **options)
-        self.model = CLIPModel.from_pretrained(MODEL_NAME, **options, use_safetensors=False)
+        source = MODEL_NAME
+        if local_files_only:
+            snapshot = Path(cache_dir) / ('models--' + MODEL_NAME.replace('/', '--')) / 'snapshots' / MODEL_REVISION
+            if not snapshot.is_dir():
+                raise OSError('pinned_clip_weights_not_cached')
+            source = str(snapshot)
+        self.tokenizer = CLIPTokenizerFast.from_pretrained(source, **options, fix_mistral_regex=False)
+        self.processor = CLIPImageProcessor.from_pretrained(source, **options)
+        self.model = CLIPModel.from_pretrained(source, **options, use_safetensors=False)
         if self.model.config.projection_dim != DIMENSIONS or self.model.config.text_config.max_position_embeddings != 77:
             raise ValueError("Unexpected CLIP projection/context configuration")
         self.model.to(device).eval()

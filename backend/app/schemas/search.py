@@ -101,6 +101,7 @@ class SearchRequest(StrictModel):
     filters: CatalogQuery | None = None
     mode: Literal["auto", "advanced", "advisor", "hybrid"] = "auto"
     limit: int = Field(default=9, ge=1, le=48)
+    defer_explanation: bool = False
 
     @field_validator("q")
     @classmethod

@@ -1,0 +1,380 @@
+# RAD evaluation experiments
+
+Revised v5.1 on 2026-11-30. The protected admin module is `/admin?section=evals`.
+This is a task-specific evaluation harness around the existing SQL/retrieval,
+LangChain and LangGraph implementation. It does not add another model framework.
+
+## Operating policy
+
+Automatic evaluations are **contract-only and send no provider requests**. A live
+Metis run must be started by an authenticated admin using the panel's live mode
+and an explicit limit of 1–120 provider admissions. The panel defaults to the live
+regression suite: 60 cases, at most 65 calls for one repetition. The live smoke
+suite has 8 cases and a maximum prediction of 10 calls. Repetitions are 1–3; the
+budget applies to the entire run, not each case. A budget below the predicted
+maximum is allowed and visibly warns that coverage may be incomplete.
+
+Actual live measurements are recorded in the dated validation sections below.
+Existing historical `ai-live-evaluation.json` is an earlier experiment, not evidence for this suite.
+A green contract run proves checked code contracts, **not model quality**.
+
+## Routine workflow after each change
+
+1. Apply any actual schema migrations. `make backend` already uses Uvicorn reload;
+   otherwise restart the backend after Python/model configuration changes. The
+   evaluator refuses to label old imported code as a new source version.
+2. Open `/admin?section=evals` and choose the test target: all stages, intent,
+   retrieval, conversation, grounded RAG, or the full advisor pipeline.
+3. Use live + regression for repeatable model experiments. Choose repetitions and
+   the explicit call cap (the UI shows the predicted maximum), then use automatic
+   compatible baseline or select an existing completed run. The displayed default follows the selected suite (currently 65 for full live regression); a user-edited cap is preserved.
+4. Click once to enqueue. Follow progress/cancel if necessary. There is no paid work
+   on page load. Expand a case to see its exact input, expected output, frozen DB
+   reference, criterion descriptions and actual output.
+5. Read the large **quality /100** card, acceptance gate, coverage, per-stage scores
+   and comparison. Negative latency delta means faster. An incomplete run has no
+   final quality score. If no compatible v2 baseline exists, the first full run is
+   the baseline; repeat the same target/profile after the next approach change.
+
+The v2 primary number has a fixed definition (`task-balanced-exact-v2`):
+
+```text
+case_success = 1 only if every declared criterion passes in every repetition
+stage_score = 100 * successful_cases_in_stage / selected_cases_in_stage
+quality_score = mean(stage_score for each selected stage)
+```
+
+Stages have equal weight, so a large extraction slice cannot mask a weak grounding
+slice. Scores are presentation-rounded only; threshold calculations use exact
+fractions. The critical-zero acceptance rule is separate from the number: a high
+average does not excuse a critical failure. Contract and live have distinct score
+labels and can never be baselines for each other. Each per-criterion score is only
+for diagnosis; primary scoring requires full-case success. Stage scores during
+partial runs are progress observations, not completed model quality.
+
+All current rubrics are deterministic because this application's outputs are structured
+fields, IDs and whitelisted source claims. Adding an LLM judge for these facts would
+add cost and uncertainty without establishing truth. A future free-form helpfulness
+judge needs its own versioned rubric, distinct budget and human calibration; it is
+not implemented or silently substituted for these checks. Subjective purchase/fit
+relevance remains explicitly unjudged.
+
+DB-dependent gold is resolved in `oracles.freeze` when an experiment is created,
+before candidate execution, and stored in each case's `reference`. SQL gold is an
+independent complete set of eligible IDs/counts; empty/nonempty expectations are
+computed from that same frozen population, not a guessed inventory requirement.
+Grounding gold freezes current typed facts, units, allowed wording and every requested
+fact/unknown limitation. The generator must cover all requested facts. Conversation
+cases specify every turn, rather than checking only the final state. Pipeline cases
+freeze expected conditions/counts first; permitted answer facts for returned IDs
+are constructed before generation and stored with the trial. Their rank relevance
+is limited to SQL eligibility, extraction/preferences and evidence checks, not
+human semantic relevance labels.
+
+The central grader rejects missing, extra and non-Boolean criterion results; a target
+cannot pass by returning only one true assertion. Grader/instrumentation failures
+make coverage incomplete instead of falsely grading the model as wrong. A forged `validated` response flag
+cannot pass the pipeline's independent claim/unit/identity/coverage checks. Source
+or corpus drift before/during a run invalidates its completed-quality claim.
+
+## Frozen dataset card
+
+`backend/app/content/evals/shoe-v5.json` contains 160 authored examples. Earlier
+files and historical run snapshots are retained; old scores are not reinterpreted. Labels are
+synthetic or reproductions of audit failures, with `needs_human_review` on every
+case. They are not sampled production traffic, expert adjudications or a measure
+of real-world shopping satisfaction. No visitor conversations or identifiers
+were copied into this dataset.
+
+| Target | Cases | What the oracle checks |
+| --- | ---: | --- |
+| Intent extraction | 51 | Exact hard/soft fields, unsupported needs, generation identity |
+| Intent evidence guard | 20 | Reject invented/conflicting numeric/brand conditions |
+| Intent merging | 12 | Preserve prior constraints; explicit replacements/removals |
+| References | 13 | Current/previous result ordinals, names, ambiguity |
+| Follow-up route | 11 | Question/comparison/refinement and conserved constraints |
+| Grounding guard | 9 | Forged/missing IDs, units/values, omitted mandatory claims |
+| Grounded generation / production RAG | 12 | 8 isolated model-generation cases and 4 real deterministic answer/comparison paths |
+| Retrieval | 16 | Independent SQL eligibility, identity recall/rank and no empty false pass |
+| Multi-turn graph | 6 | Actual graph transitions, soft refinements, explicit conflicts |
+| Fault isolation | 6 | Provider/context failure, empty results, stale snapshot, hostile text |
+| Complete advisor pipeline | 4 | Fresh extraction → SQL/vector retrieval → independently checked grounded response |
+
+The 136 regression, 19 holdout and 5 development cases are separated by semantic
+family. Paraphrases of the same family cannot appear in different splits; schema
+validation enforces this. Smoke is an explicitly marked subset, not a new split.
+Contract mode selects 76 regression cases; live mode selects the remaining 84
+model/embedding cases across all splits (up to 91 calls for one full pass).
+Embedding-only targets consume local models, not Metis calls.
+
+Examples cover Persian/Arabic/Latin digits, kg/g and cm/mm, inclusive/exclusive
+and inverse bounds, real zero values, negation, unspecified/unknown values,
+Persian and English names, exact generations, size as an unverified purchase
+requirement, contradictory requirements, prompt injection, no eligible products,
+partial results and model unavailability. E.g. `conversation_soft` must preserve
+Nike and weight below 250 g after “فوم نرم تری داشته باشه”. Reference cases require
+the actual first and third product IDs, not the model's inferred selection.
+
+Each case records stable ID, family, split, task, tags, critical/quality severity,
+input, explicit expected outcome, review status and a declared call bound. Every case also has a typed task-specific expected
+output and a versioned rubric listing every criterion with its expected Boolean
+result and description. Unknown expected fields, missing rubric criteria and
+unspecified conversation-turn outputs are rejected by schema validation. Dynamic
+catalog facts are read independently from normalized measurement rows; saved
+recommendation snapshot claims are not promoted to current catalog truth.
+
+## Graders, metrics and release interpretation
+
+- Intent: exact field match, source validation, and field-level TP/FP/FN,
+  precision/recall/F1. Micro-F1 aggregates labeled fields only. An empty correct
+  intent has no invented perfect field score when the denominator is zero.
+- Retrieval: SQL conditions are checked against an independent reference population,
+  including expected result count. Identity targets report recall@9 and MRR@9.
+  These measure finding a named item, not human judgments of relevance or fit.
+  Embedding cases skip explicitly if required E5 vectors/assets are unavailable;
+  a lexical fallback is not silently credited as an embedding pass.
+- Grounding: the independent grader checks response type, product IDs, typed values,
+  units, allowed factual wording/follow-ups, mandatory evidence, uniqueness and recommendation
+  order. `True` is not accepted as the numeric value 1. No model grades itself.
+  Public response text/cards/referenced IDs must also agree with those claims.
+  Numeric gold completeness is independently checked against SQL before generation;
+  a production context that omits a requested measurement cannot silently redefine gold.
+  The 8 live grounding cases deliberately test the generator component, including
+  answer/compare formats. Production numeric answers/comparisons bypass generation;
+  the 4 free production-path cases exercise that actual behavior separately.
+- Conversation: the actual graph executes each scripted message and is checked
+  after every turn. Historical result IDs are distinct from current result IDs.
+- Faults: deliberate provider and context failures must preserve valid cards and
+  expose the safe fallback. Context-local provider guards avoid global mocks that
+  could affect other users or conceal unexpected live calls.
+
+A case passes only if **all** its repetitions pass. Errors count as failures;
+skipped/missing trials reduce coverage and never count as passes. The initial
+engineering gate requires full coverage, a task-balanced score of at least 90/100 and **zero
+critical failures**. Any observed critical failure rejects the run even if other
+cases could not execute. Interrupted/cancelled/budget-limited or drifting-source
+runs cannot establish a complete quality claim. These thresholds need human
+calibration; they are not an industry certification or automatic deployment gate.
+
+The panel shows overall coverage, critical IDs, per-case checks/actual outputs,
+per-task/tag slices, field F1, identity retrieval metrics, p50/p95 case latency,
+provider calls and reported token usage. Target p50/p95 and grading time are
+reported separately from total harness time; API quota waits are excluded from
+target timing. Local encoders/query caches are process-local, possibly warm. This
+is an observed latency comparison, not a controlled cold-cache performance benchmark. Missing usage is marked unknown; money
+is not fabricated from unavailable provider pricing. Repetitions measure
+observed stability; all-pass is deliberately conservative.
+
+Wilson intervals assume independent observations. This small curated dataset has
+related cases and is not a random sample of traffic; its interval does not establish
+population accuracy. Paired improvements/regressions are observations on these same
+cases, not a claim of statistical significance. A smoke pass is not a full-suite pass.
+
+## Reproducibility and comparisons
+
+Each persisted run freezes its selected inputs and oracles plus SHA-256 fingerprints
+of the dataset, evaluator implementation, backend source, dependency locks/installed
+library versions and prompt/schema sources. Git HEAD and dirty state are supplementary:
+uncommitted code changes are still detected. The configured model identifier and
+generation options are recorded; a provider alias is not proof of immutable weights.
+
+The corpus fingerprint includes canonical product document hashes, all stored
+CLIP/E5 vector values/model keys/content hashes, observed image SHA/URL versions
+and the allowed brand vocabulary. It does not fetch images or re-embed the catalog.
+An unobserved remote image change is outside that fingerprint's guarantee.
+Source/corpus changes during a run make it incomplete. The worker rejects running
+changed files through an old imported process: restart the backend after edits.
+
+Automatic baseline selection finds the latest earlier completed compatible run
+(up to the last 100 completed runs); the operator can select an older run from the
+paginated history. Compatibility requires identical mode, dataset/evaluator/corpus,
+repetition count, score policy and frozen selected cases/oracles (including resolved references), with full coverage and neither
+gate marked incomplete. Code/model/prompt changes are allowed: they are the treatment
+being compared. Different catalog revisions need a fresh baseline. Comparison returns
+changed/improved/regressed case IDs, quality-score delta, baseline/current scores,
+target and harness latency deltas, call-count and token deltas. Explicit incompatible
+baselines are rejected before any model invocation; automatic selection ignores them.
+
+## Human calibration workflow
+
+Each case output has a separate review form (verdict and 1–5 scores). Review records
+belong to the admin reviewer; they do not silently overwrite expected labels or the
+automatic gate. The UI does not publish reviewer/visitor identities.
+
+Use the following anchors, check the stored inputs and underlying sources, and
+have two domain reviewers independently review a representative selection of hard,
+ambiguous and negative examples before adjudicating disagreements:
+
+| Axis | 1 | 3 | 5 |
+| --- | --- | --- | --- |
+| Relevance | Violates the need or exact identity | Partly aligned; material preferences missing | Satisfies known hard needs and ranks meaningful options |
+| Faithfulness | Invented or contradictory claim | Mostly sourced but incomplete/unclear | Every material claim supported; unknowns explicitly preserved |
+| Helpfulness | Unusable or misleading | Usable with avoidable confusion | Clear actionable Persian answer with appropriate limitations |
+
+Any invented inventory/price/measurement or wrong generation should be rejected
+regardless of an average score. Add adjudicated real failure families to regression;
+create new family-separated holdout examples not used for prompt tuning. The present
+holdout is public to repository collaborators, so it is not a secret unbiased test.
+Version dataset changes and retain prior run snapshots. Do not relabel a failing
+case merely to make the current model green. Human review coverage remains zero
+until actual reviewers do this work; UI test reviews are synthetic and isolated.
+
+## Execution, persistence and safety
+
+Migration `009_evaluation_experiments.py` adds runs, per-case/trial results and
+separate reviewer records. It does not alter catalog data or embedding dimensions.
+Runs/results stay in PostgreSQL across restarts. There is a unique partial index
+allowing at most one queued/running experiment globally. The admin GET history is
+paginated; active-run detection is global, independent of the displayed page.
+
+HTTP handlers only enqueue and commit. The async application worker claims one run
+in a short transaction and evaluates off the event loop. Results/usage/progress are
+committed separately. A 180-second lease with owner nonce prevents stale workers
+publishing a new owner's result. Expired/abandoned work becomes interrupted and is
+**not retried automatically**, avoiding duplicate charges after a crash. Cancellation
+stops subsequent calls; an in-flight request can finish and remains counted.
+Provider admissions are bounded before SDK invocation, no automatic provider retries.
+The worker reads its minute quota and waits before starting a case if its declared
+maximum would exceed the remaining capacity. Waiting polls cancellation and is
+recorded separately from target time; daily/global quota exhaustion stays incomplete.
+Live runs also use evaluation-specific limits (30/minute, 200/day defaults), shared
+application capacity and the global daily cap. This is a call cap, not a currency cap.
+
+All evaluation endpoints require the existing admin session; POSTs require CSRF.
+Raw responses to synthetic cases are bounded before storage; provider exception
+contents, keys, private env files and actual visitor prompts are not stored in the
+eval dataset/report. The console and stored error reasons use error classes/codes.
+
+`EVALUATION_WORKER_ENABLED=true` and `EVALUATION_AUTO_CONTRACT=true` enable a free
+regression experiment once per new backend code/dataset at startup. They never
+start live Metis calls. An existing attempt for that source prevents a restart loop
+from silently repeating failures; retry through the panel after investigation.
+Workers are disabled in test clients; test DB schemas isolate run/review fixtures.
+
+Operator/CI free check, from repository root with the existing environment:
+
+```sh
+PYTHONPATH=backend .venv/bin/python -m app.evaluations --profile regression --output .local/evals/contract.json
+```
+
+The CLI deliberately exposes no live switch. It persists results and exits nonzero
+when the gate does not pass. CI migrates a private fixture DB, imports the four
+public test products, runs this contract suite and uploads a report artifact. CI
+fixture corpus hashes differ from the full local catalog; do not compare them as
+if they were the same retrieval corpus. The GitHub workflow has been edited locally;
+execution on GitHub still requires an authorized commit/push.
+
+## Implementation map and verification
+
+- `evaluations/{schema,contracts,dataset,oracles,grading,targets,runner}.py`: typed cases/provenance,
+  independent grading, actual production targets, bounded persisted execution.
+- `models/evaluations.py`, `repositories/evaluations.py`, `services/evaluations.py`:
+  schema, short persistence operations, creation/detail/comparison/reviews.
+- `api/evaluations.py`, `main.py`: authenticated HTTP and worker lifecycle.
+- `services/ai_runtime.py`: context-local budget/observation guards and separate eval quota.
+- `frontend/src/components/admin/`, `lib/evaluations.ts`, `pages/Admin.tsx`: RTL panel.
+- `backend/tests/test_evaluations.py`: meta-evaluation, limits, auth/CSRF,
+  grading faults, no-network guarantees, runtime drift and lease/crash checks.
+- `frontend/e2e/evaluations.spec.ts`: synthetic browser API fixtures; verifies panel
+  behavior/budgets/reviews/cancel and responsive width, not model performance.
+
+Fresh local contract experiments passed all 72 cases with zero provider calls.
+Final command results and outstanding limitations are recorded in `MEMORY.md`.
+Real-model quality, human relevance labels, private future holdout, provider alias
+stability, large-scale load and public deployment remain unverified by this task.
+
+Design follows task-specific checks, representative edge/adversarial examples,
+component-level evaluation, frozen datasets and human calibration described in
+[OpenAI evaluation guidance](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
+and [LangSmith evaluation concepts](https://docs.langchain.com/langsmith/evaluation-concepts).
+The exact thresholds, cases and safety policies here are RAD engineering decisions.
+
+## v3 validation changes
+
+Real v2 holdout failures drove three regressions: high shock absorption is supported
+qualitative cushioning; forefoot height in mm is not drop; numeric field F1 must
+agree with exact match on 250 vs250.0. The consumed three cases were moved to
+regression before six new synthetic family cases were added to holdout. Original
+experiments/labels are retained; no claim of a private human-adjudicated test set.
+Optional derived comparison facts are no longer required for a plain measurement
+question. Every requested measurement/unknown and mandatory limitation still is.
+
+For focused debugging, authenticated run creation accepts `case_ids` constrained
+to the selected mode/target/profile; an empty, duplicate or unknown list is rejected.
+A focused retest is not an official full-suite comparison or a full-suite pass.
+
+Run provenance freezes a public Metis pricing snapshot. Cached input and cache-write
+token counts are used when available. Unknown cached counts are estimated at normal
+input rates, with assumptions exposed. No explicit cache creation is requested.
+Missing token usage yields unknown monetary amount (known subtotal separate).
+The estimate is in the provider tariff currency, not a confirmed wallet debit or
+invented toman conversion. Public tariff source: [Metis pricing metadata](https://api.metisai.ir/api/v1/meta/providers/pricing),
+linked by the [official pricing page](https://docs.metisai.ir/pricing/).
+Validation results and independent limitations will be recorded in the task report.
+
+## Final measured validation on 2026-11-29
+
+[Machine-readable results](evaluation-validation-2026-11-29.json) distinguish the
+84-case v3 run (76 pass, score92.63, gatefail) from the focused v4 retest (8/8 pass,
+score100). The latter is not a full v4 result or an official paired whole-suite
+comparison: references/graders were corrected between experiments. Original runs
+remain unchanged in the admin history, and focused runs are labeled explicitly.
+
+Additional fixes discovered by that real run: English inverse weight bounds and
+negative drop signs; explicit gym-category recovery; deterministic pure brand
+removal; no invented weight attribute for unspecified comparisons. The two flexible
+gym cases now declare two exact legitimate preference variants (flexibility high,
+with or without redundant usage gym). Alternatives cannot drop required preferences
+or accept arbitrary extra criteria. Generic reference cases request no attribute
+when the user specified none; pending topics and explicit attributes remain enforced.
+The consumed negative-drop family moved to regression.
+
+The two live experiments consumed97/100 authorized calls,332974 input and15878
+output tokens,265.029s summed worker wall time. Public-tariff estimate including
+reported cache use: USD0.0215636465; unknown usage0. This is not a wallet debit.
+The removal-only retest used zero model calls. No paid retries were automatic.
+All current judges remain deterministic; human label calibration and subjective
+semantic relevance/fit assessment have not been claimed completed.
+
+## Judge audit and measured validation on 2026-11-30
+
+[Dated machine-readable report](evaluation-validation-2026-11-30.json) separates
+fresh inference, focused repetitions, and offline regrading. Four initial failing
+tests reproduced Boolean/numeric equality, unsupported follow-ups, missing SQL gold
+facts and truncated deterministic answers. The judge matrix also corrupts values,
+types, units, evidence IDs, product identities, wording, public text/cards/references,
+duplicates, empty output and response type, with valid positive controls.
+
+The free production RAG cases now exercise actual numeric answer/comparison paths,
+not merely isolated generation. Deterministic answers preserve all requested facts;
+neither the old eight-claim truncation nor the large-context twelve-fact truncation
+may hide later products. Recommendation generation retains its existing prompt cap.
+The large deterministic context stays bounded by nine products and six attributes;
+the model draft's twenty-claim limit does not truncate these local responses.
+
+Fresh full live run `8ffd9a2a-a812-4853-8960-ea7241adc067` had81/84 passing cases,
+quality95.18/gatefail: two false-negative references and one actual provider
+ReadTimeout. The references rejected a legitimate redundant `usage=walking` and
+the standard distance abbreviation `km`. v5.1 explicitly permits both exact walking
+variants, still rejects unrelated preferences, and recognizes distance units. The
+consumed distance family moved from holdout to regression; no unseen holdout claim
+is made for it. Original stored records remain unchanged.
+
+The explicit focused retest `5d8886d0-fd56-4904-abf6-aeb0989d675b` ran those three
+cases three times:9/9 trials passed, score100, including all three empty-pipeline
+trials. There was no automatic paid retry. Regrading the saved full-run outputs
+against corrected references gives83/84 and95.83/gatefail because the original
+timeout remains a failure. This is an offline diagnostic, not new model behavior,
+a replacement historical score, or a formal baseline comparison.
+
+Together the paid runs used98/100 budgeted admissions,376.872s worker wall time,
+328800 known input and16486 known output tokens. One timed-out call reported no
+usage, so total tokens/cost are unknown. The known public-tariff estimate subtotal
+is USD0.021717663; the focused run alone is USD0.001078363. Rates were rechecked
+against the public Metis metadata on2026-11-30 and matched the frozen snapshot.
+
+The later large-context boundary correction was validated with free checks, not
+another paid whole-suite run. The report preserves that source distinction. Final
+free contract76/76 passes; backend318 tests pass, Ruff and mypy92 modules pass.
+Frontend code was unchanged and its tests were not rerun in this task. No full
+paid v5.1 result or population-level accuracy claim is inferred from these results.

@@ -1,0 +1,199 @@
+.advisor-panel {
+  max-width: 1000px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 36px);
+}
+.advisor-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.advisor-header h2 {
+  margin: 14px 0;
+}
+.advisor-header p {
+  color: var(--muted);
+  line-height: 2;
+  max-width: 650px;
+}
+.advisor-header .finder-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.advisor-messages {
+  list-style: none;
+  padding: 0;
+  margin-block: 28px;
+  max-height: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.advisor-message {
+  max-width: 90%;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #1d2938;
+}
+.advisor-message.user {
+  align-self: flex-end;
+  background: var(--interactive);
+}
+.advisor-message > span {
+  color: var(--accent);
+  font-size: 0.75rem;
+}
+.advisor-message p {
+  margin: 8px 0 0;
+  line-height: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.advisor-review,
+.advisor-question {
+  margin-block: 24px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  scroll-margin-top: 140px;
+}
+.advisor-review h3,
+.advisor-question h3 {
+  font-size: 1rem;
+  margin: 0 0 16px;
+  line-height: 1.9;
+}
+.advisor-review:focus,
+.advisor-question:focus {
+  outline: 2px solid var(--cool);
+  outline-offset: 4px;
+}
+.advisor-requirements,
+.advisor-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.advisor-requirements > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+.advisor-requirements small {
+  color: var(--accent);
+}
+.advisor-requirements button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.advisor-choices button,
+.advisor-examples button {
+  padding: 12px 16px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #202c3d;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+  line-height: 1.8;
+}
+.advisor-choices button:hover,
+.advisor-examples button:hover {
+  border-color: var(--accent);
+}
+.advisor-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.advisor-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  max-height: 320px;
+  resize: vertical;
+  padding: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  line-height: 2;
+  scroll-margin-top: 140px;
+}
+.advisor-input-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 18px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.advisor-examples {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.advisor-examples button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.85rem;
+}
+.advisor-examples svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.advisor-error {
+  padding: 18px;
+  margin-top: 18px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--paper);
+}
+.advisor-error button {
+  margin-inline-end: 18px;
+}
+.advisor-workspace button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.advisor-result-time {
+  margin-top: 32px;
+}
+@media (max-width: 600px) {
+  .advisor-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .advisor-message {
+    max-width: 100%;
+    padding: 12px 16px;
+  }
+  .advisor-review,
+  .advisor-question {
+    padding: 16px;
+  }
+  .advisor-form .button {
+    width: 100%;
+  }
+}

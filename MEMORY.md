@@ -1,6 +1,6 @@
 # Shoe Discovery App — Shared Project Memory
 
-Verified checkpoint: **2026-11-27 (Asia/Tehran)**. This is repository-local shared
+Verified checkpoint: **2026-11-30 (Asia/Tehran)**. This is repository-local shared
 context, not global memory. Read AGENTS.md too. Code is authoritative; check Git
 status and upstream before working. Relative paths below start at the Git root.
 
@@ -10,19 +10,23 @@ RAD (راد) helps Persian-speaking shoppers discover, understand and compare fo
 then visit a retailer. Browsing needs no account. It is a working local full-stack
 product with a dark RTL interface, catalog, explainable finder, comparison, technical
 diagrams, store listings with toman conversion and a protected admin analytics panel.
-Backend is **FastAPI, not Django**. Offline local CLIP image/specification embeddings
-are implemented. POST /api/search now uses one shared typed recommendation engine for manual, AI advisor
+Backend is **FastAPI, not Django**. Offline local CLIP image/specification embeddings and independent multilingual E5
+text embeddings are implemented. POST /api/search now uses one shared typed recommendation engine for manual, AI advisor
 and hybrid input in /finder. Metis extracts validated Persian/English intent; SQL
-enforces hard constraints, local CLIP scores eligible products, deterministic rules
-rank soft preferences and produce evidence-based explanations. No AI agent/Jev integration.
+enforces hard constraints, E5 text/CLIP appearance score eligible products, deterministic rules
+rank soft preferences and produce evidence-based explanations. The advisor now uses
+LangChain + LangGraph for guided clarification/review/confirmed search, evidence-grounded
+responses, result Q&A/comparison and scoped refinements. No autonomous SQL/tool loop.
+See docs/agentic-rag.md for the current implementation and measured retrieval experiment.
 Public deployment is not verified.
 
 Current local DB was checked on 2026-11-27 after Iranian coverage review: **1167 shoes,
 27048 measurements, 3845 variants, 13070 offer listings**, of which **8246** are
 `ShoeStoreLinks` (**871** domestic, **7375** foreign). **348** models have an Iranian
 link; **819** still lack one. These include historical links, not all currently
-in stock. Alembic revision is **005** with pgvector **0.8.7**. All **1167** canonical
-products have separate 512-dimensional image/text vectors (**2334** total).
+in stock. Fresh technical check on2026-11-29: Alembic **009**, pgvector **0.8.7**, same1167 shoes/27048
+measurements/3845 variants. All1167 canonical products retain separate512D CLIP
+image/text vectors (**2334**) plus **1167** independent384D E5 text vectors;0 stale E5 hashes.
 Runtime process state is transient;
 do not assume servers survive a reboot or a new session.
 
@@ -38,9 +42,10 @@ do not assume servers survive a reboot or a new session.
 - Before initialization, HEAD and freshly fetched upstream both pointed to
   `90714cc` and working/staging trees were clean. All seven local branches had been
   published previously. Saved `baseline/*` branches are historical recovery points.
-- User explicitly authorized committing **all completed changes to date and pushing
-  the current branch on 2026-11-27**, including pending retailer/search/UI work and
-  the category navigation fix. This is not standing authorization for future tasks.
+- User explicitly authorized committing and pushing **all completed work to date
+  on2026-11-30**, including the pending advisor/RAG, retrieval/AI operations and
+  audited LLMOps panel. The earlier2026-11-27 retailer/search/category batch is
+  already in history. This authorization is limited to this delivery batch.
   Preserve established Git author/co-author attribution; recover exact metadata
   from recent commits. Never commit private datasets, local configuration or caches.
 - Fresh sessions must recheck synchronization. Do not infer remote state from this
@@ -56,6 +61,9 @@ do not assume servers survive a reboot or a new session.
   `pg_trgm` and `vector`, Alembic, httpx, NumPy/pgvector Python adapter. Dependencies:
   `pyproject.toml`, `requirements.lock`; optional local CLIP worker packages in
   `requirements-embeddings.lock` (torch/Transformers/Pillow), not HTTP inference.
+- LangGraph1.2.24 and langchain-openai1.8.5 (LangChain Core) are pinned runtime
+  dependencies for the advisor; requirements.lock includes transitive dependencies.
+  Existing package versions were retained; model/provider tracing is disabled.
 - Node 22.12+, React 19, TypeScript, Vite 7, React Router 7, TanStack Query 5,
   Motion 12, Three.js, lucide-react. Lockfile: `frontend/package-lock.json`.
 - Styling is existing CSS, not a new component framework. Fonts are locally bundled
@@ -64,9 +72,10 @@ do not assume servers survive a reboot or a new session.
 | Area | Relevant paths and responsibilities |
 | --- | --- |
 | HTTP startup/config | `backend/app/main.py`, `core/config.py`, `db/session.py` under `backend/app/`: middleware, bounded requests/rate limiting, DB sessions, optional FX lifecycle |
-| Public APIs | `backend/app/api/routes.py`; schemas in `backend/app/schemas/` |
+| Public APIs | `backend/app/api/{routes,advisor}.py`; schemas in `backend/app/schemas/` |
 | Business/data access | `backend/app/services/{catalog,presentation,offers,exchange_rates,analytics}.py`, `backend/app/repositories/` |
-| Persistence/import | `backend/app/models/{catalog,admin,embeddings}.py`, `backend/app/importers/{catalog,store_links,domestic_crawls}.py`, `backend/alembic/versions/` (migrations 001–005); review workflows in `docs/{domestic-crawls,iran-coverage}.md` |
+| Persistence/import | `backend/app/models/{catalog,admin,embeddings,advisor,ai}.py`, `backend/app/importers/{catalog,store_links,domestic_crawls}.py`, `backend/alembic/versions/` (migrations 001–009); review workflows in `docs/{domestic-crawls,iran-coverage}.md` |
+| Agentic RAG | `services/{advisor_graph,advisor_followup,rag_context,rag_generation,llm,ai_prompts,search_lexical}.py`, `schemas/rag.py`, `tests/test_rag.py`; current report `docs/agentic-rag.md`, public metrics `docs/retrieval-benchmark.json`, read-only experiment `scripts/benchmark_retrieval.py` |
 | Offline embeddings | `backend/app/embeddings/{spec,documents,clip,images,__main__}.py`; `repositories/embeddings.py`, `services/embeddings.py`, `tests/test_embeddings.py`; commands/contracts in `docs/embeddings.md` |
 | Frontend entry | `frontend/src/main.tsx` installs Query/Router/Motion/comparison providers; `App.tsx` routes and lazy loads detail/compare/finder/directories/admin |
 | API/state contracts | `frontend/src/lib/{api,types,catalogState,compareValues,format}.ts`, `frontend/src/lib/comparison.tsx` |
@@ -90,13 +99,14 @@ The browser never downloads the raw dataset. No import HTTP endpoint exists.
 | Detail/color: implemented | `pages/Detail.tsx`, `ProductGallery.tsx`; `/shoes/:slug` (`/shoe/:slug` redirects), genuine product photos, explicit colorway URL selection, zoom dialog, measurements, source scores, translated pros/cons when available, fit/brand-size context |
 | Lab charts: implemented | `lib/gallery.ts` separates recognized shock-absorption charts from photo thumbnails; detail renders a separate chart section with one shared explanatory caption, not invented per-image analysis |
 | Comparison: implemented | `pages/Compare.tsx`, `ComparisonPicker.tsx`, `ComparisonTray.tsx`, `lib/comparison.tsx`; `/compare/select` searchable selection → `/compare` results; **2–4** shoes, persistent tray, shareable IDs/colorways, differences-only, technical groups; preserve the established result layout |
-| My shoe/finder: implemented v2 | `pages/Finder.tsx`, `lib/finderSearch.ts`, backend `services/recommendations.py`; three mode selection cards, mode-specific original text and typed hard/soft fields, shared drafts/results, up to 9 comparable cards, score/coverage and explicit conflict/failure states; details below |
+| My shoe/finder: implemented v2 | `pages/Finder.tsx`, `lib/finderSearch.ts`, backend `services/{recommendations,advisor,advisor_graph,advisor_intent}.py`; three mode selection cards, mode-specific original text and typed hard/soft fields, shared drafts/results, up to 9 comparable cards, score/coverage and explicit conflict/failure states; details below |
 | Technical anatomy: implemented schematic | `AnatomyViewer.tsx`, `lib/anatomy.ts`: assembled/exploded/profile/internal-fit SVG modes, Motion, mouse/touch/keyboard layer selection, replay and missing-data gating; not factory CAD or the home GLBs |
 | Retailers: implemented snapshot UI | `StoreOffers.tsx`, offers backend; direct `#stores` anchor, domestic/foreign/all filters, six rows/page, ascending toman price, original foreign currency, explicit errors/unknown states; model-level CSV links, not exact color/size inventory |
 | Domestic crawls: implemented reviewed subset | `backend/app/importers/domestic_crawls.py`, `docs/domestic-crawls.md`: nine registered merchants, 641 exact-reviewed listings from five stores; Allsport's 6727 additional rows remain pending; existing storefront/admin automatically include approved offers |
 | Iranian coverage: applied reviewed batch | `docs/iran-coverage.md`: 54 links from PL Kicks, Mahabad Running, Colobis and Fandug gave 52 models their first Iranian link; source identities and prices use existing store-link services |
 | CLIP embeddings: implemented/populated | `docs/embeddings.md`: pgvector, 1167 canonical primary-photo vectors plus 1167 pooled specification vectors; resumable CLI; POST /api/search reuses these vectors after SQL eligibility; no ANN index or re-embedding |
-| Admin: implemented first module | `/admin`, `pages/Admin.tsx`, `pages/admin.css`, `lib/admin.ts`; protected shoe × store unique viewers/clickers/CTR, dates, search, merchant/market filters, active-only, sorting, pagination, mobile cards; no general catalog/store CRUD yet |
+| Admin: implemented traffic module | `/admin`, `pages/Admin.tsx`, `pages/admin.css`, `lib/admin.ts`; protected shoe × store unique viewers/clickers/CTR, dates, search, merchant/market filters, active-only, sorting, pagination, mobile cards; no general catalog/store CRUD yet |
+| Admin AI evals: implemented | `/admin?section=evals`, `components/admin/`, `lib/evaluations.ts`, backend `app/evaluations/`, schema009; versioned synthetic cases, free contract checks, manually budgeted live Metis runs, compatible baselines and separate human review; `docs/llmops-evaluations.md` |
 
 ## UI/UX and assets to preserve
 
@@ -330,7 +340,8 @@ the full browser suite; it is not an offline smoke check. `TEST_DATABASE_URL` ma
 target a dedicated DB with schema creation/pg_trgm privileges. Never remove schema
 isolation assertions in `backend/tests/conftest.py`.
 
-CI (`.github/workflows/ci.yml`) runs backend migration/lint/mypy/pytest with pgvector PostgreSQL
+CI (`.github/workflows/ci.yml`) runs backend migration/lint/mypy/pytest and free
+contract evaluations/report artifacts with pgvector PostgreSQL
 and frontend lint/typecheck/unit/build; **not browser tests**. Compose configuration
 exists (app on loopback 8080, private DB/backend, explicit importer tools, persistent
 volume); DB image now `pgvector/pgvector:0.8.7-pg18`. Existing former Alpine-image
@@ -340,249 +351,313 @@ expose the backend directly in proxy rate-limit mode. See `docs/commerce-backend
 
 ## Validation evidence and limitations
 
-- **CLIP embeddings, 2026-11-27:** full `.venv/bin/pytest -q` passed **152 tests**;
-  17 embedding tests reran/passed after final token-warning adjustment. Ruff/mypy,
-  `pip check`, editable install and whitespace checks passed. Migration 005's populated
-  upgrade/metadata comparison passed in isolated schemas. Real four-product CLIP smoke
-  run and full 1167-product MPS run completed with zero failures; repeat full run wrote
-  zero vectors, skipped 1167 per modality, loaded no encoder. All 2334 vectors verified
-  dimension 512/unit norm (0.999999886–1.000000153); text chunks use 8–77 tokens.
-  Read-only COPY-row comparison with verified pre-migration backup matched all shoes,
-  measurements, variants, offer listings and observations; no backup restored over DB.
-  Final CLI status confirmed 1167 image/text pairs; running ready/catalog/detail APIs
-  returned 200 with DNT=1. Compose/workflow YAML parsed successfully (not executed).
-  Evidence: `.local/embeddings/{smoke-run,catalog-run,reimport-run,verification,backup-comparison}.json`;
-  backup `.local/backups/before-domestic-crawls-20261127T104924Z.dump`. Frontend/browser
-  and Docker execution not rerun; no production frontend change. Do not imply hybrid
-  retrieval/Persian search quality was tested. See `docs/embeddings.md`.
-- **Iranian coverage/Allsport follow-up, 2026-11-27:** `.venv/bin/pytest -q` passed
-  **135 tests** (four existing deprecation warnings); Ruff and mypy passed. Actual
-  store importer dry run rolled back cleanly, then 54 links applied after verified
-  `pg_dump`/`pg_restore --list`; repeat import changed neither offers nor observations.
-  All 54 new rows passed running API price/stock checks, four merchant redirects and
-  admin-group inclusion. Two existing desktop/mobile store e2e journeys passed;
-  additional private desktop/mobile checks verified new Mahabad Running display,
-  discounted price and contained layout. DNT=1 throughout. Allsport's 6727 pending
-  rows produced zero offers and original source hashes stayed unchanged. No frontend
-  unit/lint/type/build rerun for this follow-up; no production frontend/schema/dependency
-  changes. Research batch and review limitations: `docs/iran-coverage.md`.
-- **Domestic ingestion task, 2026-11-26:** 127 backend tests, 30 frontend unit tests,
-  Ruff/mypy/ESLint/TypeScript and two desktop/mobile store browser journeys passed.
-  New regression coverage includes rolled-back dry runs, unapproved rows, source
-  identity/host/edition/price guards, cross-source preservation, idempotency and
-  storefront/outbound/admin inclusion. Browser legacy assertions now tolerate more
-  domestic results/pagination instead of assuming old listings occupy page one.
-  Applied 641 links after a verified private backup; reimport added zero listings
-  or observations (17755 unchanged). All 12375 earlier offers and 16 original source
-  file hashes were retained. Frontend production build was not rerun; no production
-  frontend code changed. General browser checks used DNT=1.
-- **Prior executed verification**, documented at `46977f6` / `docs/admin-panel.md`
-  on 2026-11-26: 101 backend tests, 30 frontend unit tests, lint/type checks/build,
-  desktop/mobile admin and store journeys passed. Earlier catalog/detail/finder/
-  comparison desktop journeys also passed. This is historical evidence, not a
-  claim they were executed by this initialization or that remote CI passed.
-- Historical reports in README, `docs/verification.md`, `docs/import-report.json`,
-  `docs/glass-studio/assets.md` and `docs/3d-intro/delivery.md` contain old branch,
-  no-push, counts or pre-GLB claims. Current code/newer commerce/admin docs supersede
-  them. Do not revert working GLBs based on an older photographic fallback note.
-- Known limits: approximate 3D geometry, external photo CDN dependency, snapshots
-  rather than live prices/stock, no exact CSV color/size inventory, no order/payment
-  confirmation. The previous build had a nonblocking large Three.js chunk warning.
-  Physical-device performance and public production/container operation need checks.
+Current AI verification is consolidated in the final reliability section below.
+Historical checks and detailed deliveries live in Git and `docs/{verification,
+admin-panel,domestic-crawls,iran-coverage}.md`, `docs/glass-studio/` and `docs/3d-intro/`.
+Earlier reports can contain obsolete branch/count/pre-GLB claims; source/newer docs win.
+Retained limitations: approximate reconstructed 3D geometry, external photo CDN,
+snapshot prices/stock, no exact supplied-CSV size/color inventory, no order/payment
+confirmation. The existing large Three.js build warning remains. Physical-device,
+Docker/nginx and public deployment operation are not verified here.
 
 ## Pending work and handoff
 
-Reviewed domestic ingestion/coverage is implemented and loaded locally, including
-641 crawl links and54 discovery links. Allsport and9299 unapproved rows remain
-private/pending;819 models still lack an Iranian link. No new data import occurred
-in the publication task. Obtain private snapshots/reviews/DB backup separately on
-another machine; source files in Git are not a copy of the production database.
-2334 CLIP vectors and local model weights/reports are not in Git; rerun the documented
-worker or restore a private backup. Catalog remains lexical, while /finder uses the
-shared recommendation engine with three mode-specific forms. Remaining work:
-
-- Human-labeled Persian/English relevance and intent evaluation, heuristic weight
-  calibration, load/cost tests and broader ambiguous/negative-language coverage.
-- Production Docker/nginx/HTTPS, cookie/proxy rate limits and physical-device checks.
-- Further Iranian coverage only after exact identity/current stock/domestic dispatch
-  review; never approve pending rows in bulk or infer exact size/color inventory.
-- Jev remains exploratory with no approved integration contract. Recommendations
-  here are not approval to implement new work.
+New machines need private snapshots/reviewed mappings or a DB backup separately;
+Git is not a copy of the local database, downloaded models or embeddings. Preserve
+reviewed641 crawl/54 discovery links;9299 unapproved rows remain pending and819 models
+still lack Iranian coverage at the commerce checkpoint. Never infer stock/size/color
+or bulk-approve unresolved rows. Catalog stays lexical; /finder has three search modes.
+Remaining external work: human-held-out relevance/fit and heuristic calibration,
+production-scale/provider load, Docker/nginx/HTTPS and physical-device checks.
+AI budgets/logging/retention and isolated load tests are now implemented; do not
+re-plan them as missing. Jev remains exploratory with no approved integration contract.
+These recommendations are not approval for new implementation/publication.
 
 ## Recent significant changes
 
-Use Git history for full implementation history and verified developer attribution.
-- **2026-11-27:** authorized publication batch includes reviewed domestic adapter/
-  registry/docs, three finder experiences/Luna/score presentation and single-choice
-  top category navigation. Feature contracts and fresh checks are documented below.
-- **2026-11-27, bc6babe:** shared typed search/recommendation engine replaces prose
-  filtering/RRF; earlier local embedding/search prerequisites are also queued to push.
-- **2026-11-26:** repository-local AGENTS/MEMORY initialized; docs/demo.md intentionally
-  removed at90714cc. Admin funnel/authentication was delivered at46977f6.
+Use public Git history for detailed history and attribution. Published retail
+and finder deliveries: cdc7882/b362876; last published category fix: b4dba65.
+The current uncommitted extension and actual checks are consolidated below.
 
 ## Shared search/recommendation engine v2 — 2026-11-27
 
-Supersedes the old translation/RRF and appended-filter-prose implementation.
-Current contract and engineering report: `docs/hybrid-search.md`; evaluation CLI:
-`scripts/evaluate_search.py`. Public endpoint remains POST /api/search.
-
-- `backend/app/schemas/search.py`: q optional max1800, limit default9/max48,
-  hard_filters brand/category/weight/drop min/max + exclusive flags; preferences
-  weight/width/foam/surface/usage/breathability/durability/flexibility/cushioning and
-  priorities0.25–4. Strict schema/units, neutral empty input, no implicit category.
-- `services/search_intent.py`: Metis gpt-6-luna JSON intent only when text exists;
-  schema/ontology/source-quote/unit/bound checks, controlled surface-term recovery,
-  bounded guard against missing explicit numerical clauses. English semantic query.
-  Timeout15s, cached128, sanitized errors; no key/provider-body/query logs.
-- `services/search_query.py`: manual authority, numeric intersection, explicit
-  blocking conflicts, manual soft preference priority. No silent relaxation.
-- `repositories/recommendations.py`: SQL filters before retrieval; mandatory numeric
-  values require canonical g/mm metric and lab/manufacturer provenance, unknown and
-  estimates excluded. Actual canonical IDs only; exact eligible-ID pgvector cosine,
-  stale text hash/changed photo URL excluded; no top100 truncation before scoring.
-- `services/recommendation_scoring.py`: centralized v2 heuristics. Requested-weighted
-  match0–100 and evidence coverage separately, missing contributes zero; unspecified
-  preferences unscored. Text rank .8 preference/.15 semantic/.05 exact-name lexical;
-  without preferences .7 semantic/.3 lexical; semantic .8spec/.2photo. Stable ties.
-  Match is engineering evidence, not validated comfort/fit probability.
-- `services/recommendations.py`: common advanced/advisor/hybrid pipeline; manual mode
-  never calls LLM/vector encoder. Final SQL/evidence revalidation and ID deduplication.
-  Text-only provider failure returns none; hybrid labels manual-only fallback.
-  Unsupported mandatory claims need clarification; empty result diagnoses optional
-  adjustments without applying them. Encoder/evidence degradation explicit.
-  Per-result criteria, provenance, missing data and deterministic Persian explanations;
-  optional LLM explanation rewriting intentionally unused (no per-product calls).
-- `services/search.py` retains pinned cached local CLIP encoder with lossless chunks.
-  Old `repositories/search.py` remains offline evaluation baseline only.
-- Frontend `lib/finderSearch.ts`, `pages/{Finder,SemanticSearch}.tsx`: raw text and
-  typed criteria sent separately, no concatenation. Three mode cards now select
-  advanced (manual only), advisor (text only), or hybrid (both), with shared drafts
-  and results; nine common ShoeCards/comparison tray preserved.
-  Legacy /semantic-search redirects to /finder. /api/finder preserved but unused by UI.
-- Compatibility: legacy filters supports only brand/category/weight/drop; other
-  nondefault facets rejected422. Mode/status and score/channel semantics intentionally
-  changed; catalog endpoint unchanged. No dependency, schema, migration, product-vector
-  regeneration or production data changes. Existing2334 CLIP vectors reused.
-
-Fresh validation in this refactor: `.venv/bin/pytest -q` **181 passed**, four existing
-Starlette/Alembic warnings; Ruff and mypy passed (53 source modules). Frontend ESLint,
-32 unit tests, TypeScript and production build passed (existing large Three.js chunk
-warning). Final browser repeat after the numeric guard and degradation notice: all six
-desktop/mobile scenarios passed (11.2s), including manual payloads, real advisor
-results, comparison toggles and visible provider/error fallback.
-
-Read-only actual-catalog evaluation: `.venv/bin/python -m scripts.evaluate_search
---live-ai --output .local/recommendations/evaluation-final.json` **7/8** expected
-intent/status cases, **zero mandatory constraint violations**. Persian/English
-250g and exact/inclusive/exclusive223g cases passed; one hybrid intent/provider
-failure correctly returned labeled manual-only results. An isolated retry produced
-valid hybrid JSON, demonstrating variability rather than guaranteed availability.
-Offline old-RRF baseline violated inferred hard constraints9/9 Persian,9/9 English;
-an earlier completed hybrid case3/9. This uses the same validated semantic query,
-not full historical replay. No general relevance/comfort accuracy claim.
-
-Limits/next: provider extraction can fail or miss ambiguous language; numerical guard
-is bounded, not full grammar. Scoring thresholds need human-labeled calibration;
-CLIP name-heavy pooled docs/image-angle quality and same-URL image freshness remain
-limits. No load benchmark. UI redesign is implemented below; API provides interpreted criteria/conflicts/
-score breakdown/adjustments. Broader intent reliability remains backend work.
-
-Git delivery: six prior local feature commits existed at c74b0b0, fresh fetch at
-refactor start showed6 ahead/0 behind. User's ongoing search task authorized local
-commits with established author/coauthor; no push. Preserve unrelated retailer
-importer/registry/docs/README/store e2e edits and staging. Recheck current Git state.
+Contract: `docs/hybrid-search.md`; shared service `services/recommendations.py`.
+POST /api/search accepts optional q(max1800), hard brand/category/weight/drop intervals
+with exclusive flags and9 soft criteria/priorities. Manual criteria remain typed,
+not concatenated prose. Empty fields are neutral. Unknown/estimated measurements
+cannot satisfy hard lab/manufacturer bounds. SQL precedes exact eligible-ID vector
+scoring, with final SQL/hash revalidation and canonical ID deduplication.
+Numeric constraints intersect; manual soft choices take priority; conflicting needs
+block or require review, never silent relaxation. Preference Match Score is0–100,
+missing data retains its denominator and coverage stays separate. Rank combines
+preferences.8/semantic.15/lexical.05 (without preferences .7/.3); current channel
+weights/text model and v4 version are described below. Stable deterministic ties.
+Manual search never calls LLM/vector inference; text-only intent failure returns no
+unverified results, hybrid manual-only fallback is explicit. Legacy filter fields
+are restricted and validated; catalog endpoints are unchanged. /api/finder remains
+for compatibility, /semantic-search redirects to /finder. Historical evaluator
+`scripts/evaluate_search.py` and `repositories/search.py` remain baselines.
 
 ## My Shoe frontend redesign — 2026-11-27
 
-`docs/finder-experience.md` documents current behavior/limits. `SearchModes.tsx` and
-`FinderResults.tsx` under `frontend/src/components/finder/` are new shared components;
-`pages/Finder.tsx`, `SemanticSearch.tsx` and scoped `finder.css` handle the experience.
-Initial view has three mode cards, subtle advisor emphasis, no automatic search.
-Mode-specific forms share drafts: advanced excludes text; advisor excludes all manual
-fields; hybrid sends original text and typed fields separately. Selection is explicit
-via mode field. Existing form retains mandatory category/brand/weight/drop and soft
-width/weight/foam, plus disclosed supported surface/breathability/flexibility/durability.
-No unsupported stack-height/stability filter. Technical terms have concise help.
-Auto-growing dir=auto textarea, four editable examples, Ctrl/Cmd+Enter (Enter newline),
-400-character limit. Mode switching preserves drafts, clears results and old observer;
-reset clears all drafts/results. Explicit submission revisions and AbortSignal avoid
-stale UI; guarded in-flight submits, no automatic paid retry or focus/reconnect calls.
-Applied criteria shown as chips, edit action focuses existing inputs without reset;
-arbitrary inferred JSON is not directly editable—change the source text. Actual
-manual/text conflicts, unavailable AI + manual alternative, optional empty-adjustment
-counts, valid match scores are visible; evidence coverage remains in the API but is hidden in the UI. No fake results.
-Latest presentation refinement: `components/finder/FinderResults.tsx` omits the
-recommendation heading/explanation/missing-data block for advanced/manual results;
-if no valid preference score exists, no empty block is rendered. Advisor/hybrid
-explanations remain. Data coverage is no longer rendered in any finder mode.
-Preference-score fractions use isolated LTR bdi (`93 / 100`). Shared `ShoeCard.tsx`
-score badge now has dir=ltr, fixing the same source-score order everywhere.
-Fresh refinement checks: production build/TypeScript and ESLint passed; all four
-focused manual/advisor desktop/mobile browser journeys passed (12.1s), verifying
-manual explanation absence, score directions and coverage absence. Existing Three.js
-chunk warning remains; no backend or data edits. Fresh fetch still7 ahead/0 behind;
-no commit/push. Earlier broad test results below belong to the prior redesign.
-Nine existing ShoeCards/details/comparison behavior unchanged; unrelated pages untouched.
-Desktop hybrid manual right/advisor left, mobile stacked/collapsible manual, visible
-focus/native controls, Latin digits and reduced-motion support. No dependency/backend/
-schema/production-data changes. Draft persistence lasts only this mounted page.
-Fresh checks: frontend ESLint, 32 unit tests, TypeScript/build passed (existing large
-Three.js chunk warning). Ten updated desktop/mobile journeys passed with real API
-advanced/advisor/hybrid, hidden-field isolation/reset, comparison and controlled fault/
-empty/conflict cases; two additional layout cases passed (375px, landscape, reduced
-motion, desktop alignment/no overflow). Desktop/mobile screenshots inspected.
-Initial live short-query provider failure was correctly surfaced; repeat used known
-validated query and passed. Provider variability is not fixed by this UI. External
-image CDNs remain slow/unavailable in some screenshot captures. Full backend tests
-not rerun (no backend edits; preceding task181 passed). Fresh fetch before this task:
-7 ahead/0 behind at bc6babe, no staged edits. This UI is included in the current authorized publication batch. Unrelated
-retailer/README/store-e2e edits preserved. Next: user review at /finder; optional
-follow-up refinement and wider provider/relevance evaluation.
+`pages/Finder.tsx` and `components/finder/`: advanced/manual, guided AI advisor,
+and hybrid mode cards share drafts but submit only active-mode fields.9 existing
+ShoeCards/details/comparison tray; manual has no why-recommended block, all scores
+use isolated LTR fractions and data coverage is hidden. Hybrid has manual inputs
+at right/text at left, mobile stacking/collapsible filters. Empty/conflict/provider
+failure is explicit. Advisor now has result Q&A and deferred explanations below cards.
+Preserve RTL/Latin digits, focus, native controls, reduced motion and contained layout.
+Current checks are consolidated below; use Git for historical redesign iterations.
 
 ## Search model configuration — 2026-11-27
 
-User requested GPT-6 Luna for search. Authenticated Metis /openai/v1/models returned
-`gpt-6-luna`; `backend/app/core/config.py` default and ignored local METIS_MODEL now
-select it. `services/search_intent.py` uses max_completion_tokens4000 (includes
-reasoning) and reasoning_effort=low for Luna, omitting unsupported legacy max_tokens
-and temperature. Old configured models retain prior options. No automatic fallback
-to another model. Existing validation/failure behavior preserved. CLIP embeddings,
-SQL eligibility, scores and frontend unchanged by this model switch.
-Fresh checks: 31 recommendation tests passed (one existing Starlette warning), Ruff
-and mypy53 modules passed. Real Persian POST /api/search returned HTTP200, statusok,
-9 products, category running-shoes and weight_max250, no degradation. Earlier probes:
-legacy max_tokens caused400; a corrected English probe had missing semantic text
-and failed closed. This is a smoke check, not general intent/relevance evaluation.
-No keys/provider credentials printed or committed; private .env changed only via
-METIS_MODEL setter. No migration/dependency/data changes. Fresh fetch:7 ahead/0 behind
-at bc6babe. UI and unrelated retailer edits/staging preserved. Model switch is included
-in the current authorized publication batch.
+User-selected Metis model is gpt-6-luna. Common `llm.py` uses completion tokens4000,
+reasoning low,15s timeout,0 retries; legacy models retain compatible options. No automatic
+switch to a different model. Private METIS_API_KEY stays backend-only; never inspect,
+print or document its value. Actual-current evaluation results are linked below.
 
-## Current delivery checkpoint — 2026-11-27
+## Last published delivery checkpoint — 2026-11-27
 
-At task start, fresh origin fetch showed7 ahead/0 behind at bc6babe; staging was
-empty. All seven existing local commits have the established primary author and
-Co-authored-by metadata. User authorized all work to date to be committed/pushed.
-Delivery is organized as reviewed retailer ingestion/docs, finder experiences/Luna/
-score presentation, and the category navigation fix; only public source/tests/docs
-are included. Private .env/.local/raw datasets remain ignored and untracked.
-Fresh pre-publication checks:183 backend tests passed (four existing deprecation
-warnings), Ruff/mypy53 modules passed;32 frontend tests, ESLint and production
-build/TypeScript passed (existing Three.js chunk warning). Initial browser attempts
-failed because local servers were stopped; backend8000/frontend5173 were restarted.
-Reviewed retailer source/tests/docs are committed at cdc7882; finder/Luna/score UI
-at b362876. `frontend/src/pages/Catalog.tsx` top category buttons now replace the
-entire category list (reclick is idempotent); all-shoes clears only categories.
-Top active/aria-pressed states represent exact single-category selection, not each
-member of a sidebar multi-selection. Sidebar checkbox toggleFacet remains unchanged.
-Other filters/sort persist and page resets. Regression in
-`frontend/e2e/category-navigation.spec.ts` covers replacement, same-category reclick,
-all-shoes, sidebar OR add/remove, back navigation and no overflow on all three sizes.
-Fresh browser verification:18 search/store cases passed on desktop/tablet/mobile;
-then all3 final category regressions passed (8.8s). Early category test assumptions
-about Adidas walking inventory/ambiguous labels and immediate controlled-checkbox
-updates were corrected in test code; application checkbox behavior was preserved.
-No production data/schema/dependency change in this navigation fix. Source work is
-included in three logically scoped commits, all using established attribution.
-Push is authorized for this batch; verify exact branch/head against origin when
-checking delivery. Do not infer future authorization from this checkpoint.
+Published source commits cdc7882 (retailers), b362876 (finder/Luna/scores), b4dba65
+(category navigation) have established attribution. Top category buttons replace the
+selection; sidebar retains OR multi-selection; sort/other filters persist. Dedicated
+browser regression covers reclick, all-shoes, sidebar, history and overflow.
+Publication approval was ONLY for that completed batch. Current task has NO commit/
+push authorization. Fresh fetch/check actual HEAD/upstream before any future publication.
+
+## Reliable RAG and retrieval — five-stage delivery (2026-11-28 → 29)
+
+User authorized implementing all five stages with tests: correctness, retrieval/ranking,
+performance/shared LLM, real evaluation and production controls. Implemented locally;
+no commit or push authorized/performed. Preserve all earlier uncommitted advisor work.
+Fresh final fetch:0 ahead/behind at b4dba65; staging untouched/empty. Attribution for any
+future authorized commit must come from public Git history, per AGENTS.md.
+
+Current contract: `docs/ai-reliability.md`; `docs/agentic-rag.md` and
+`docs/conversational-advisor.md` retain historical implementation/measurements and
+link to the newer contract. Main map:
+
+- `schemas/advisor_state.py`: Pydantic schema3, typed needs/results/references and
+  complete current/one prior snapshots. `services/intent_evidence.py`,
+  `search_intent.py`: literal spans, actual category meaning, numeric directions,
+  negative brand/activity/soft needs, mandatory medical omissions. Conflict resolution
+  changes only conflicting dimensions; unrelated hard limits and soft needs survive.
+- `services/advisor_references.py`: deterministic Persian/English ordinals, full names,
+  current/previous scope and pending clarification attributes. Mixed/ambiguous references
+  clarify. Size wishes remain unverified purchase requirements; strict stock/medical
+  promises never become invented model data. Existing activity/review/confirm flow stays.
+- `advisor_graph.py`: seven-node bounded LangGraph workflow; no autonomous tool/SQL loop
+  or per-node checkpointer. `rag_context.py`: current real measurements, original units/
+  provenance, unknowns, source hashes and recomputed snapshot score/explanation checks.
+  `rag_generation.py`: exact allowed claim wording, mandatory limitations and ranked
+  coverage; invalid/failed evidence/context/generation never discards already valid cards.
+  SQL savepoint protects direct/non-HTTP callers; production reads are released before
+  provider waits. Numeric answers/comparisons/why-not are deterministic verified facts.
+- `llm.py`: the ONLY ChatOpenAI constructor/adapter (intent, follow-up, generation).
+  LangChain structured JSON/Pydantic,15s timeout,0 automatic paid retries, tracing off,
+  48k-character payload cap, actual token metadata. Bounded128-entry intent and query
+  caches; no model/embedding downloads in an HTTP request.
+- `embeddings/text.py`: pinned `intfloat/multilingual-e5-small` revision614241f...,
+ 384D masked mean/L2, query/passage prefixes, compact identity/activity and9 technical
+  metrics with units/origins. Download verifies public weights SHA256, handles the
+  standard position buffer, saves FP16 locally with descriptor; pooling is float32.
+  `--prepare-model` is explicit download; `--apply` is resumable incremental generation;
+  default is plan-only. Final local model `.local/embeddings/e5`~246MiB, ignored.
+  Runtime and worker reuse the same recipe. Migrations007–008 are applied locally:
+  independent `product_text_embeddings` plus model descriptor; original CLIP untouched.
+  Current E5 key6389ceb89e236191d4505b239c126281ea0dd88e73219132ef5b8a131155c97b.
+- `repositories/recommendations.py`, `recommendations.py`, `recommendation_scoring.py`:
+  SQL hard eligibility first, fresh exact cosine in the proper vector space, then
+  deterministic engineering preferences/lexical ranking. Technical needs INCLUDING
+  hard numeric limits use text1/image0; appearance-only .25/.75; general .8/.2.
+  E5 unavailable/stale coverage is explicit; a failed optional CLIP channel retains
+  successful E5 scores. Similar anchors keep512D CLIP space; no cross-space averaging.
+  Scoring version v4-query-aware; Match Score remains a heuristic, never fit probability.
+  `clip.py` resolves the pinned local snapshot directly for truly offline runtime.
+- `models/ai.py`, `ai_jobs.py`, `api/explanations.py`, `ai_identity.py`: cookie-owned
+  expiring1h explanation jobs. Browser sends defer_explanation; cards return before
+  generation. Completed jobs are cached; expired running jobs never silently rebill.
+  Frontend DeferredExplanation polls at most30 times and displays BELOW cards, preserving
+  comparison/input usability and avoiding late conversation overwrites. New turns clear
+  the pending explanation ID; job responses never change conversation version/state.
+- `services/advisor.py`: short NOWAIT operation claim/commit before graph work; final
+  publication checks version, nonce and unexpired90s lease. Request ID/digest remains
+  idempotent; late/concurrent/uncertain operations cannot overwrite newer state.
+- `ai_runtime.py`: actual HTTP provider attempts reserve atomic PostgreSQL budgets:
+  12/min/peer,100/day/peer,2000/day/global;2 provider slots/worker. Cache hits free.
+  Shared production AI_HASH_SECRET (>=32 chars) HMACs peer addresses. Separate URL-safe
+  AI_PROXY_SECRET authenticates nginx-only X-Real-IP; spoofed/untrusted headers ignored.
+  Compose/env example/nginx template updated; actual Docker/nginx binaries unavailable,
+  so image/template startup is NOT locally verified. Startup validates production hash
+  secret. Privacy-safe JSON AI logs and protected `/api/admin/analytics/ai` aggregate
+  purposes/model/status/p50/p95/actual tokens without prompts/IDs/cookies/addresses.
+- `ai_maintenance.py`: scheduled300s cleanup of expired sessions/jobs/budgets/30-day
+  metrics in bounded100-row batches with advisory lock/SKIP LOCKED. Optional photo
+  refresh1–50/run (AI_IMAGE_REFRESH_BATCH defaults0) uses existing bounded canonical CDN
+  downloader/cache; observed SHA excludes obsolete images/similar anchors even at the
+  same URL. Failed images back off1h without inventing a hash or starving the queue.
+  Actual1-photo refresh succeeded; one observed version, no prior version change.
+  Other images are NOT claimed freshly byte-verified. Regeneration stays offline via
+  existing CLIP worker --apply --refresh-images, never HTTP inference.
+
+Evaluation and actual verification (no invented accuracy/SLAs):
+
+- Initial audit suite10/10 failed before fixes; phase1 full233 and51 focused incl actual
+  failed SQL passed. Later full236, then251 passed. Final **254 passed** (3 existing Alembic warnings), using
+ `/private/tmp/rad-ai-final-20261129 --capture=sys`. Earlier two final attempts had
+ ENOSPC fixture setup errors despite251 prior passes; only task-owned temporary files/
+ preparation cache were removed. The complete final rerun passed after cleanup.
+- `scripts/benchmark_retrieval.py --expanded`:112 actual-catalog synthetic cases,
+  20 development/20 held-out model families, partial/typo names and bilingual measured
+  proxies/unjudged descriptions,0 hard violations. E5 held-out MRR.93 vs gated CLIP.7937;
+  proxy NDCG.4776 vs.3984. Full public cases/results `docs/retrieval-benchmark-expanded.json`.
+  NOT human relevance/fit labels. Original benchmark FP32/earlier recipe, not deployed
+  FP16/provenance-recipe accuracy. No ANN needed for1167 products.
+- Actual deployed recipe probe `scripts/probe_text_retrieval.py`: five queries ×9 cards,
+ 0 hard violations/degradation,1167 fresh E5/2334 unchanged CLIP vectors; max passage260
+ tokens,0 truncations. Cold technical4.195s, warm broad1.053s, restricted63.5ms;
+ name3.17s including CLIP load; visual1.784s. `docs/text-retrieval-smoke.json`. Incremental
+ rerun wrote0/skipped1167, no encoder loaded. Original/local tokenizer parity6 cases passed.
+- `scripts/evaluate_ai.py --live`: actual Metis8 calls,7 semantic checks passed incl
+ size42, inclusive bounds, soft needs, constraint preservation and first/third refs.
+ `docs/ai-live-evaluation.json` records actual timings/tokens. Earlier5-call attempt
+ aborted before retrieval because007 was not applied; not counted successful. A false-
+ omission harness assertion was corrected against the defined representation, no new
+ call. No token price or human accuracy inferred.
+- `scripts/smoke_ai_http.py --live`: real HTTP2 provider calls,9 strictly eligible Nike
+ under250g cards with E5, separately LLM-validated explanation, repeated job cached.
+ Cold cards10.115s/explanation10.431s separately; `docs/ai-http-smoke.json`. Actual AI
+ metrics recorded both attempts with tokens. These observations are NOT latency SLAs.
+- `tests/test_ai_delivery.py`:100 atomic quota attempts;100 ASGI requests/8 in flight
+ on independent fixture DB sessions (1 advisor200/19 conflicts,80 manual200), no paid
+ calls; `docs/ai-load-evaluation.json`. Not a production capacity test. Current desktop/
+ mobile deferred browser2 passed; category/manual/error/draft regression6 passed.
+ Front32 Vitest, build, TypeScript, ESLint passed; Ruff/mypy78 and pip check passed.
+ Final Ruff/mypy78, compileall and source whitespace/dependency checks passed.
+ Final frontend build passed (2.38s; existing chunk warning). After the final backend
+ restart, /api/health, /api/ready and http://127.0.0.1:5173/finder each returned200.
+ Backend/frontend serve loopback8000/5173; process state is transient. Final source is
+ ready; no pending code/test
+ delivery steps, no commit/push.
+
+Models/data, caches and private backups remain ignored. Catalog/commerce values are
+not invented or reimported. Remaining external measurements: human-held-out relevance,
+visual/fit evaluation, actual Docker/public deployment and production-scale/provider
+load. Operator must set deployment secrets/model assets and opt into scheduled image
+refresh. No claim that these external checks have been performed.
+
+## LLMOps evaluation panel v5.1 and judge audit (2026-11-29 → 30)
+
+Implemented locally at `/admin?section=evals`; guide `docs/llmops-evaluations.md`.
+Automatic startup/CI are contract-only/free; live runs require explicit authenticated
+admin initiation and a bounded call budget. Publication of this completed batch was
+explicitly authorized2026-11-30; no standing authorization for future tasks. Fresh
+fetch showed0/0 at b4dba65 before delivery; unrelated edits/staging preserved.
+
+- Core paths under `backend/app`: `evaluations/{schema,contracts,dataset,oracles,
+  targets,grading,runner,costs}.py`, API/service/repository/model `evaluations.py`,
+  schema009; frontend `components/admin/`, `lib/evaluations.ts`. No new migration,
+  dependency, catalog/vector data or credential changes in the judge audit.
+- Current default `content/evals/shoe-v5.json`, version `rad-shoe-eval-v5.1`:
+  160 synthetic/audit cases,136 regression/19 holdout/5 development,11 task types.
+  Previous JSON versions and immutable run snapshots retained. Consumed failure
+  families leave holdout, including distance-guarantee on2026-11-30. Labels still
+  need human calibration; no population/relevance/fit accuracy claim. All judges
+  deterministic; nondeterministic behavior is actual model inference, not LLM judging.
+- Live84/max91 calls, regression60/max65, smoke8/max10. Free contract76 cases.
+  Eight isolated model-generation tests and four real deterministic production
+  RAG answer/comparison tests are distinct, despite sharing the grounding task.
+  Production numeric Q&A does not use an LLM. `RunInput.case_ids` selects focused
+  known cases only; panel labels focused results and never presents them as full.
+- Rubrics declare exact typed expectations/criterion keys; evaluator-v3 with unchanged
+  task-balanced-exact-v2 score = mean stage fully-passing case percentage (all criteria,
+  all repetitions). Threshold90,critical-zero/full coverage; incomplete has no final
+  score. Field F1 and identity MRR are secondary, not semantic relevance labels.
+  Exact fields now use typed equivalence (250==250.0,True!=1), preserve zero and only
+  normalize false exclusivity flags. Explicit alternatives may add source-grounded
+  redundant activity usage but cannot drop required preferences or add unrelated ones.
+- Frozen SQL gold independently checks full eligible population/counts and numeric
+  reference completeness; missing context facts cannot silently redefine expected
+  outputs. Grounded grading checks units/values/IDs/allowed wordings, uniqueness,
+  mandatory/requested coverage, ranking, allowed follow-ups and public rendered
+  answer/cards/reference IDs; a forged validated flag cannot pass. Every conversation
+  turn has its own expected intent. Source/data/evaluator/prompt/dependency hashes
+  prevent invalid baseline comparisons; code/model changes are allowed treatments.
+- Deterministic production answers in `services/rag_generation.py` no longer truncate
+  after8 facts. `services/rag_context.py` no longer drops facts after12 in large local
+  comparisons:9 products/6 attributes bound cardinality, while recommendation LLM
+  prompt limits remain. Numeric SQL oracle and large-context tests cover omissions.
+- Worker uses short transactions, owner leases, cancellation, no automatic paid retries,
+  separate eval quotas30/min200/day plus global cap. Quota waits excluded from target
+  latency; target/grading/wall timing separate. Grader/instrumentation errors make
+  coverage incomplete, target/provider errors remain failures. Runtime source hash
+  rejects stale imports; restart/reload backend after Python changes.
+- Separate human1–5 reviews never overwrite automatic gold/gates. Source/holdout
+  calibration and subjective helpfulness remain future work; no LLM judge was added.
+- `ai_runtime.py`/`llm.py` capture numeric cached/write/reasoning usage in eval
+  observations only. `costs.py` freezes public Metis pricing from
+  `content/evals/metis-pricing-2026-11-29.json`; rates rechecked unchanged2026-11-30:
+  short input$.11/M,output$.55/M,cachedinput$.011/M, larger tier captured. Missing
+  usage makes total cost unknown, not0; known subtotal separate. USD estimate is not
+  wallet debit or invented toman FX. No prompts/credentials in reports or logs.
+
+Historical real eval-driven fixes (2026-11-29): qualitative high shock absorption
+maps to cushioning-high, not foam softness; stack/width limits are not drop; English
+inverse weight/negative signs; explicit gym category; free pure-brand removal;
+reference attributes come from user/pending topic. F1 numeric equivalence, optional
+derived comparisons and exact redundant gym variants corrected. Original history
+not rewritten. Full v3:76/84,92.63/gatefail,90 calls; focused v4:8/8,100,7 calls.
+Combined97 calls,332974 input+15878 output,265.029s,estimatedUSD.0215636465. No full
+final v4 paid rerun was claimed. Details `docs/evaluation-validation-2026-11-29.json`.
+
+Fresh2026-11-30 verification/report: `docs/evaluation-validation-2026-11-30.json`.
+- Full live `8ffd9a2a-a812-4853-8960-ea7241adc067`:81/84 pass,95.18/gatefail,
+  89 calls,298560 known input/15135 known output tokens,346.847s wall,p50 target3.265s,
+  p95 10.877s. Two reference false negatives (legitimate walking usage;42 km synonym)
+  plus actual provider ReadTimeout on pipeline_empty. One usage record unknown;
+  cost total unknown, known estimate subtotalUSD.0206393. Timeout remains failure.
+- Corrected exact walking variants and distance abbreviation regex; consumed distance
+  family moved to regression. Focused `5d8886d0-fd56-4904-abf6-aeb0989d675b`:three
+  cases ×3 repetitions,9/9 pass,100/gatepass,9 calls,30240 input/1351 output,30.025s,
+  p50 2.974s/p95 3.762s,estimateUSD.001078363. No automatic retries.
+- Combined98/100 task admissions,328800 known input+16486 known output,376.872s,
+  known cost estimate subtotalUSD.021717663 plus one unknown-usage timeout call.
+  Full saved-output offline regrade against corrected references:83/84,95.83/fail;
+  not fresh inference, official baseline or rewritten DB history. Focused100 is not
+  whole-suite100. No complete paid final-v5.1 run; large-context-only correction
+  occurred after paid runs and was checked free, not claimed live-verified.
+- Four initial red tests reproduced bugs;24 new judge tests include valid controls,
+  15 corrupt-output cases and nine-product large-context boundary. Final
+  `.venv/bin/pytest -q --basetemp=/private/tmp/rad-eval-boundary-final-1130 --capture=sys`:
+  **318 passed**,3 existing Alembic path_separator warnings. Ruff backend/scripts
+  pass; mypy92 modules pass; `git diff --check` pass. Frontend unchanged, not rerun this task; previous
+  32 unit/4 eval-browser/build checks are historical2026-11-29 only.
+- Latest source-matching free contract run `95981337-a66e-4ad1-bb2f-0bca7d95e290`:
+  76/76,100/gatepass,zero API calls. DB remains head009. Backend8000 autoreload/
+  Vite5173 runtime status transient. Staging was empty at audit finish. Detailed private
+  receipts/controllers in `.local/evals/validation-20261130/`; no credentials printed.
+
+No pending implementation checks. A future paid full-v5.1 run can establish a fresh
+formal baseline; human relevance labels and broader stability/load tests remain
+separate work. Do not erase timeout history or infer universal accuracy from this set.
+
+## Authorized publication checkpoint (2026-11-30)
+
+The pending integrated advisor/RAG, E5 retrieval, AI operations and LLMOps delivery
+is authorized for normal commit/push on the existing upstream branch. Its119 source,
+test, synthetic-eval and public-documentation files were reviewed; private local
+state/raw inputs remain ignored. No staged changes existed before this batch.
+Established author/co-author attribution is recovered from public Git history,
+without changing global configuration. Consult Git for the resulting commit and
+remote state rather than treating historical uncommitted checkpoints as current.
+
+Fresh publication checks: `npm run lint`, `npm run test` (**32 pass**), `npm run
+build` (TypeScript/Vite pass; existing large3D-chunk warning), and a targeted
+Playwright desktop/mobile run (**16 pass**, excluding live-provider cases).
+An initial22-case browser attempt was intentionally interrupted after12 passes;
+it included live-provider checks and is not claimed as a completed suite. The
+subsequent16-case no-provider run completed. Backend318/Ruff/mypy92 and final
+contract76/76 results immediately above are from the preceding audit on unchanged
+application source; they were not needlessly rerun for this Git-only delivery.
+Candidate secret-pattern scan found0 matches; `.env`, `.local/`, raw inputs and
+browser artifacts are excluded. No destructive Git/history operations authorized.

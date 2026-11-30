@@ -24,6 +24,17 @@ services:
       DATA_DIR: /data
       ENVIRONMENT: production
       RATE_LIMIT_BACKEND: proxy
+      METIS_API_KEY: ${METIS_API_KEY:-}
+      METIS_MODEL: ${METIS_MODEL:-gpt-6-luna}
+      AI_HASH_SECRET: ${AI_HASH_SECRET:?Set a private AI_HASH_SECRET of at least 32 characters}
+      AI_PROXY_SECRET: ${AI_PROXY_SECRET:?Set a separate private AI_PROXY_SECRET}
+      EVALUATION_WORKER_ENABLED: ${EVALUATION_WORKER_ENABLED:-true}
+      EVALUATION_AUTO_CONTRACT: ${EVALUATION_AUTO_CONTRACT:-true}
+      EVALUATION_CALLS_PER_MINUTE: ${EVALUATION_CALLS_PER_MINUTE:-30}
+      EVALUATION_CALLS_PER_DAY: ${EVALUATION_CALLS_PER_DAY:-200}
+      AI_CALLS_PER_MINUTE: ${AI_CALLS_PER_MINUTE:-12}
+      AI_CALLS_PER_DAY: ${AI_CALLS_PER_DAY:-100}
+      AI_GLOBAL_CALLS_PER_DAY: ${AI_GLOBAL_CALLS_PER_DAY:-2000}
       FX_AUTO_REFRESH: "true"
       ADMIN_COOKIE_SECURE: ${ADMIN_COOKIE_SECURE:-false}
       ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
@@ -38,6 +49,8 @@ services:
       retries: 15
     restart: unless-stopped
   frontend:
+    environment:
+      AI_PROXY_SECRET: ${AI_PROXY_SECRET:?Set a separate private AI_PROXY_SECRET}
     build:
       context: .
       dockerfile: frontend/Dockerfile

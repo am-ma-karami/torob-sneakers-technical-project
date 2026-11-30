@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6-luna",
+  "currency": "USD",
+  "fixed_call": 0.0,
+  "tiers": [
+    {
+      "context_max": 270000,
+      "input_token": 1.1e-07,
+      "output_token": 5.5e-07,
+      "cache_write_token": 1.375e-07,
+      "cached_input_token": 1.1e-08
+    },
+    {
+      "input_token": 2.2e-07,
+      "output_token": 8.25e-07,
+      "cache_write_token": 2.75e-07,
+      "cached_input_token": 2.2e-08
+    }
+  ],
+  "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+  "observed_at": "2026-11-29T12:14:59.870863+00:00",
+  "method": "public_metis_tariff_not_wallet_billing"
+}

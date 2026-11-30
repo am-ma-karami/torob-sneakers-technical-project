@@ -53,4 +53,3 @@ def advance(body: AdvisorTurn, request: Request, response: Response, session: Da
         if getattr(error.orig, "sqlstate", None) == "55P03":
             raise HTTPException(409, "پیام قبلی هنوز در حال بررسی است؛ کمی بعد دوباره تلاش کن.") from None
         raise
-

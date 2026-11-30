@@ -661,3 +661,10 @@ contract76/76 results immediately above are from the preceding audit on unchange
 application source; they were not needlessly rerun for this Git-only delivery.
 Candidate secret-pattern scan found0 matches; `.env`, `.local/`, raw inputs and
 browser artifacts are excluded. No destructive Git/history operations authorized.
+
+Publication verification: implementation commit `7f08226` was pushed normally to
+`origin/feat/volumetric-shoe-intro` on2026-11-30 and a fresh fetch confirmed identical
+local/remote SHA (0 ahead/0 behind). A final housekeeping commit records this evidence
+and removes a pre-existing extra EOF blank line in `api/advisor.py`; no executable
+behavior changes. The staged whitespace check covers newly tracked files as well.
+The user authorization remains limited to this completed delivery, not future work.

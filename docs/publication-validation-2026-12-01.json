@@ -57,7 +57,7 @@
         "seconds": 41.03,
         "paid_calls": 0
       },
-      "response": "Preserve original failure; add bounded JUnit failure annotations and artifact upload without retrying/skipping/weakening tests. Follow diagnostic CI run before final delivery."
+      "response": "JUnit annotations added in218547e exposed the exact load-test failure in run46559496541; controlled reproduction confirmed the finalization row-lock race, fixed in6f9b6d6 and verified by successful run46560507024."
     },
     "diagnostic_run": {
       "id": 46559496541,
@@ -83,7 +83,13 @@
         "architecture": "0 new violations;5 historical exceptions",
         "secrets": "pass"
       },
-      "final_remote_check": "Follow pushed repair workflow; do not infer success from earlier runs."
+      "final_remote_check": {
+        "id": 46560507024,
+        "head_sha": "6f9b6d6e19a4ff12920fbb9d88943a6b9d78def9",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/am-ma-karami/torob-sneakers-technical-project/actions/runs/46560507024"
+      }
     }
   },
   "live_full": {
@@ -401,9 +407,9 @@
     "schema_changed": false,
     "catalog_or_vectors_changed": false,
     "historical_eval_records_replaced": false,
-    "runtime_hash_matches_prior_harness_audit": true,
     "post_live_runtime_hash": "19c2810121316aa3cbfd15b77f7d66eda35f3217f5033595d5e4c3ff3b0080dd",
-    "post_live_application_change": "Advisor repository finalization lock wait only; no prompt, evaluator, retrieval/ranking or model settings changed."
+    "post_live_application_change": "Advisor repository finalization lock wait only; no prompt, evaluator, retrieval/ranking or model settings changed.",
+    "live_run_hash_matches_prior_harness_audit": true
   },
   "remaining": [
     "Repair and re-evaluate intermittent hiking/size extraction validation failure.",

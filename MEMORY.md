@@ -727,24 +727,16 @@ Do not claim universal correctness, human accuracy or production SLAs from this 
 
 ## Authorized publication / CI / actual-model validation (2026-12-01)
 
-User subsequently authorized normal push, follow/fix GitHub CI and budgeted final
-Live evaluation; public deployment remains unauthorized/out of scope.09af43f was
-pushed from clean state with a fresh fetch. First GitHub run46556532766: backend
-success, frontend browser step failed after lint/types/unit/build/install passed.
-Dry-run reproduction found installer default cache differed from config's project
-`.local/playwright`.419e21d fixes job-level PLAYWRIGHT_BROWSERS_PATH for install AND
-execution; both jobs in actual rerun46557368776 succeeded. No checks skipped/weakened.
-Public raw CI logs returned403 requiring repository admin rights; actual step status
-and successful rerun were verified through public REST. Branch API protected=false;
-branch protection was not configured, so D08 stays partial. Normal pushes verified09af,419e21d and91c3763; fresh final fetch/ls-remote matched91c3763
-with0/0 and clean worktree before the diagnostic follow-up. Later docs-only run46558589624
-passed frontend but failed pytest; no raw logs available unauthenticated, browser requires
-sign-in and no noninteractive API credential existed. Local reproduction with
-PYTHONHASHSEED=1:338 passed/41.03s, no paid calls. Do not invent a flaky-test root cause.
-Add CI JUnit XML plus always-run bounded failure/error annotations and artifact upload,
-so a repeat exposes exact failing tests through the public check API; no retry/skip or
-application change. YAML/Python/annotation escaping checked; follow diagnostic CI before
-final delivery. Prior419e21d CI success and91c3763 failure remain distinct observations.
+User authorized normal push, CI fixes and a bounded actual-model evaluation; no
+public deployment.09af43f harness was pushed;419e21d fixed Playwright installer/config
+cache mismatch and CI46557368776 passed. Later docs-only91c3763 pytest failed; diagnostic
+218547e added JUnit artifacts/public failure annotations (no retry/skip), and run46559496541
+identified the advisor load-test failure. Controlled reproduction confirmed the actual
+finalization lock race;6f9b6d6 fixes it. BOTH jobs in exact-commit CI46560507024 completed
+successfully. All commits preserve established author/co-author metadata. Public raw
+logs required sign-in/admin access; no credentials printed/persisted, no permissions
+changed. Branch protected=false observed; branch protection remains partial/unmodified.
+Local/remote delivery uses normal pushes/fresh fetch; verify current sync on each task.
 
 Full protected-admin Live run115ff3ed-fc44-42a0-a77f-8a868548a729 on clean419e21d,
 source52f7b2d3… (same app/evaluator/prompt/corpus as final harness audit):84 cases,
@@ -785,7 +777,10 @@ long lock409 within DB timeout; duplicate IDs never re-run graph.28 targeted pas
 complete339 passed/42.41s before final parametrization, then2 final variants passed/2.74s.
 Ruff/mypy96/architecture/secrets/diff checks passed. Fresh free contractb7348953-f9d5-47a8-
 a148-52e988da9ab9:76/76,100/gatepass,0calls, currenthash19c2810121316aa3cbfd15b77f7d66eda35f3217f5033595d5e4c3ff3b0080dd.
-Push repair with memory/report, follow final340-test remote CI and verify sync.
+Repair6f9b6d6 plus memory/report pushed normally; actual remote CI46560507024 passed
+both jobs with the final parameter variants enabled (340 backend tests collected).
+Final evidence-only docs update preserves this verified runtime source checkpoint;
+no remaining implementation checks or further paid runs are authorized automatically.
 Next repair should reproduce hiking/size rejection
 with controlled output capture, preserve safety/expected size semantics and measure a
 new explicitly budgeted full run; do not relabel focused results as full-suite accuracy.

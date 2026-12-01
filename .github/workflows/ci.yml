@@ -46,6 +46,8 @@ jobs:
       - run: pytest -q
   frontend:
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.local/playwright
     defaults:
       run:
         working-directory: frontend

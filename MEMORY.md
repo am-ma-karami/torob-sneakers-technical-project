@@ -40,9 +40,9 @@ do not assume servers survive a reboot or a new session.
 - Completed work through2026-11-30 was explicitly authorized, committed and pushed:
   implementation `7f08226`, housekeeping `e1d3527`. Final local/remote SHAs matched;
   fresh2026-12-01 task-start fetch confirmed0/0 at `e1d3527`, clean worktree/staging.
-- On2026-12-01 the user explicitly authorized **local commits** for the completed
-  harness/checklist work and said to wait for a later request before pushing.
-  Push remains unauthorized for this batch; preserve the established attribution.
+- On2026-12-01 the user subsequently authorized pushing the harness/checklist,
+  following/fixing GitHub Actions and a fully budgeted live evaluation. Commit09af43f
+  was pushed normally. Preserve attribution; no production deployment authorized.
 - Preserve established author/co-author metadata from public Git history, never
   invent identities or change global configuration. Keep private datasets/caches/
   `.env`/`.local` out of Git. Preserve unrelated edits and staging; fetch before delivery.
@@ -747,3 +747,22 @@ violations,5 known adapters; no credential findings), targeted
 20 passed/1.08s. Reviewed48 files exactly match the47-file prior audited delivery
 plus the new checklist; app hash matches the338-test audit. New documentation links
 validated and unrelated staging was empty. Local commit requested; push withheld.
+
+## Publication / CI / live validation — in progress (2026-12-01)
+
+User explicitly asked to push and carry out CI plus budgeted final Live evaluation.
+Started clean at09af43f, fresh fetch1/0, normal push succeeded (local/remote0/0).
+GitHub Actions run46556532766 started on exact09af43f. Frontend lint/types/unit/build
+and browser installation passed, browser execution failed; public annotations expose
+exit1 only and raw-log REST access returned403 (repository admin permission needed).
+Static/dry-run reproduction found installer default cache differs from config's
+project `.local/playwright`. Set frontend job PLAYWRIGHT_BROWSERS_PATH to the same
+`${{ github.workspace }}/.local/playwright` for install AND test; no dependency or
+application behavior changes. First run backend job142332904058 completed successfully, including all pytest checks.
+Need publish/verify browser-path fix rerun; do not infer frontend success yet.
+Prepare fresh ignored controller/100-call ledger at `.local/evals/publication-20261201/`.
+No live call started yet. Must announce100 total cap, run full84/max91 through protected
+admin API after code CI is stable, inspect results and explicitly bounded retests if
+needed. No autonomous paid retries; do not expose private admin credentials.
+Finish with public measured report/checklist/MEMORY update and attributed authorized
+commits/push; follow final CI and verify remote. Public deployment remains out of scope.

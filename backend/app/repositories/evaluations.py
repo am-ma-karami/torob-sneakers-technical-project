@@ -25,10 +25,15 @@ def recover(session):
     )
 
 
-def claim(session):
+def claim(session, *, identifier=None, mode=None):
+    conditions = [EvaluationRun.status == "queued"]
+    if identifier is not None:
+        conditions.append(EvaluationRun.id == identifier)
+    if mode is not None:
+        conditions.append(EvaluationRun.mode == mode)
     row = session.scalar(
         select(EvaluationRun)
-        .where(EvaluationRun.status == "queued")
+        .where(*conditions)
         .order_by(EvaluationRun.created_at)
         .with_for_update(skip_locked=True)
         .limit(1)

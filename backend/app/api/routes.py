@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from pydantic import PositiveInt
 from sqlalchemy import select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -33,8 +34,13 @@ def health():
 
 @router.get("/ready")
 def ready(repo: Repo, response: Response):
-    repo.session.execute(text("SELECT 1"))
-    count = repo.count()
+    try:
+        repo.session.execute(text("SELECT 1"))
+        count = repo.count()
+    except SQLAlchemyError:
+        repo.session.rollback()
+        response.status_code = 503
+        return {"status": "unavailable"}
     if not count:
         response.status_code = 503
     return {"status": "ready" if count else "empty", "shoes": count}

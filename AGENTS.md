@@ -3,6 +3,10 @@
 These instructions apply only to this repository and its descendants. Do not copy
 project context into global Codex instructions, user configuration or global memory.
 
+RAD is a Persian RTL shoe discovery product: React/TypeScript + FastAPI/SQLAlchemy,
+PostgreSQL/pgvector, bounded LangGraph and a shared LangChain/Metis adapter.
+Use [docs/index.md](docs/index.md) to select focused architecture/setup/eval context.
+
 ## Before every task
 
 1. Read [MEMORY.md](MEMORY.md) first. Use its file map to inspect relevant code;
@@ -29,6 +33,30 @@ project context into global Codex instructions, user configuration or global mem
   ownership and unknown values. Never invent inventory, current prices or metrics.
 - Do not inspect or print private credential contents to populate documentation.
   Never commit `.env`, `.local/`, raw datasets, credentials or private backups.
+
+## Executable engineering contracts
+
+- Provider clients belong only in `services/llm.py`. SQL owns eligibility, Python
+  owns ranking/scores and verified facts own displayed claims. The LLM supplies
+  validated proposals; it never owns IDs, SQL, authorization or ranking.
+- Run `make architecture` and `make secrets` for boundary/credential checks.
+  Use `make doctor` (no network/AI) or `make doctor-db` (read-only DB diagnostics).
+- `make test` runs backend and frontend unit/service tests without paid inference.
+  `make test-e2e` is separate and needs isolated loopback servers; `@live` cases
+  require explicit opt-in and must never be enabled in ordinary CI.
+- For prompt, ranking, state or graph changes, reproduce a failure first; run the
+  relevant tests and `make eval-offline`. Live quality is verified only by a new
+  explicitly budgeted admin evaluation, never inferred from mocks or old reports.
+- Do not weaken gold, move consumed cases back into holdout, remove guards or label
+  a subset score as whole-suite accuracy. Preserve historical evaluation records.
+- Keep migrations forward/versioned and inspect the current Alembic chain first.
+  Never re-embed/replace working vectors or mutate production data as a test setup.
+- Graph changes must preserve bounded paths, owner/version/idempotency checks and
+  unrelated requirements. Ranking changes require measured comparison and distinct
+  Match Score/retrieval similarity semantics. Keep prompts/options fingerprinted.
+- Definition of Done and the scoped feedback loop are in
+  [docs/development-harness.md](docs/development-harness.md). Report actual checks,
+  limitations and unverified external claims; update MEMORY before finishing.
 
 ## After every project-modifying task
 

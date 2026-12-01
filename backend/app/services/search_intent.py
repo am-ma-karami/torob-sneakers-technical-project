@@ -4,6 +4,7 @@ import json
 import re
 from functools import lru_cache
 
+from app.core.observability import timed
 from app.core.taxonomy import CATEGORIES, normalize
 from app.schemas.search import Preferences, SearchIntent, canonical_brands
 from app.services.ai_runtime import AIQuotaExceeded
@@ -120,6 +121,7 @@ def recover_absorption(intent, query):
         ]
 
 
+@timed("intent_validation")
 def validate_intent(raw, query, brands):
     intent = SearchIntent.model_validate(raw)
     intent.hard_filters = canonical_brands(intent.hard_filters, brands)

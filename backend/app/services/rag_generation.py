@@ -5,6 +5,8 @@ import logging
 from contextlib import nullcontext
 from time import monotonic
 
+from app.core.ai_errors import EvidenceValidationError
+from app.core.observability import event, timed
 from app.schemas.rag import GroundedDraft
 from app.schemas.search import HardFilters
 from app.services.ai_prompts import GROUND
@@ -14,19 +16,21 @@ from app.services.rag_context import build, retrieve
 logger = logging.getLogger(__name__)
 
 
+@timed("grounded_generation")
 def generate(context):
     return structured(GroundedDraft, GROUND, context)
 
 
+@timed("response_validation")
 def validate(context, draft, session):
     draft = GroundedDraft.model_validate(draft.model_dump() if hasattr(draft, "model_dump") else draft)
     if draft.response_type != context["response_type"]:
-        raise ValueError("response_type_changed")
+        raise EvidenceValidationError("RESPONSE_TYPE_CHANGED")
     seen, ordered = set(), []
     for claim in draft.claims:
         fact = context["facts"].get(claim.evidence_id)
         if not fact or claim.evidence_id in seen:
-            raise ValueError("invalid_evidence_reference")
+            raise EvidenceValidationError("INVALID_EVIDENCE_REFERENCE")
         for field in ("product_ids", "field", "value", "unit"):
             if json.dumps(getattr(claim, field), sort_keys=True, allow_nan=False) != json.dumps(
                 fact[field], sort_keys=True, allow_nan=False
@@ -35,20 +39,20 @@ def validate(context, draft, session):
                 # Normalise only equivalent finite numerical representations.
                 a, b = getattr(claim, field), fact[field]
                 if field != "value" or type(a) not in (int, float) or type(b) not in (int, float) or a != b:
-                    raise ValueError("unsupported_or_modified_fact")
+                    raise EvidenceValidationError({"unit": "INVALID_UNIT", "value": "UNSUPPORTED_MEASUREMENT", "product_ids": "INVALID_PRODUCT_REFERENCE", "field": "UNSUPPORTED_MEASUREMENT"}[field])
         if claim.text not in fact["wordings"]:
-            raise ValueError("unsupported_wording")
+            raise EvidenceValidationError("UNSUPPORTED_WORDING")
         seen.add(claim.evidence_id)
         if len(claim.product_ids) == 1:
             for sid in claim.product_ids:
                 if sid not in ordered:
                     ordered.append(sid)
     if not set(context["required_fact_ids"]) <= seen:
-        raise ValueError("missing_required_limitation")
+        raise EvidenceValidationError("MISSING_REQUIRED_LIMITATION")
     if context["response_type"] == "recommendation" and ordered != context["ranked_ids"]:
-        raise ValueError("ranking_or_coverage_changed")
+        raise EvidenceValidationError("RANKING_MODIFICATION")
     if any(s not in context["suggested_followups"] for s in draft.suggested_followups):
-        raise ValueError("unsupported_followup")
+        raise EvidenceValidationError("UNSUPPORTED_FOLLOWUP")
     # Re-read actual source facts after the model call, rather than trusting stale context.
     validate_sources(context, session)
     return draft
@@ -68,7 +72,7 @@ def validate_sources(context, session):
         or current["docs"][p["product_id"]].content_hash != p["content_hash"]
         for p in context["products"]
     ):
-        raise ValueError("source_changed_during_generation")
+        raise EvidenceValidationError("STALE_EVIDENCE", "source_changed_during_generation")
 
 
 def fallback(context):
@@ -157,6 +161,7 @@ def _answer(
         draft = validate(context, generate(context), session)
         output = public(context, draft, "llm")
     except Exception as error:
+        event("rag_fallback", fallback=True, error_category=getattr(error, "code", type(error).__name__))
         # Source changes trigger a fresh, deterministic context. No repeated paid call.
         try:
             validate_sources(context, session)
@@ -198,6 +203,7 @@ def _answer(
     return output
 
 
+@timed("rag_answer")
 def answer(session, **parameters):
     """Explanation failures must never discard already validated search cards."""
     try:
@@ -209,6 +215,7 @@ def answer(session, **parameters):
         from app.services.ai_runtime import in_request
         if session is not None and in_request(session):
             session.rollback()
+        event("rag_unavailable", fallback=True, error_category="CONTEXT_UNAVAILABLE")
         logger.warning("rag unavailable stage=evidence_or_context type=%s", type(error).__name__)
         rows = (parameters.get("result") or {}).get("items", [])[:9]
         products = [dict(product_id=x["product_id"], name=x["name"], slug=x["slug"]) for x in rows]

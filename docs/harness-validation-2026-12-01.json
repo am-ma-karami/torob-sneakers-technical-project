@@ -1,0 +1,309 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Tehran",
+  "base_commit": "e1d3527844e9a85fd0ec0ce532308ee5e432b1c7",
+  "branch": "feat/volumetric-shoe-intro",
+  "fresh_start_sync": {
+    "ahead": 0,
+    "behind": 0
+  },
+  "initial_worktree": "clean",
+  "source_hash": "52f7b2d3a4adab3d4c41ddc3506205e13dd9801ffae6b52c1903763e8deb3ac9",
+  "evaluator_hash": "f9d99514d6f6f8c8fa4d22ea8153a6fe628b80ec5db3894b0387d0bd65f255a6",
+  "prompt_hash": "899752cd4f60f96a6b6a825b3336c0ffb5723b98940d8cffbdcdd0b7211111a5",
+  "source_dirty": true,
+  "commit_or_push_performed": false,
+  "baseline": {
+    "backend_passed": 318,
+    "backend_warnings": 3,
+    "backend_seconds": 40.35,
+    "prior_free_contract": "76/76; historical 2026-11-30"
+  },
+  "reproduced": {
+    "initial_failed_tests": 6,
+    "hostile_source_failed_tests": 2,
+    "offline_queue_scope_missing": true,
+    "live_billing_used_for_reproduction": false,
+    "original_H1_H4": "already fixed before this task; all rechecked in full suite"
+  },
+  "verification": {
+    "backend": {
+      "discovered": 338,
+      "executed": 338,
+      "passed": 338,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 0,
+      "seconds": 40.6,
+      "new_regression_tests": 20
+    },
+    "frontend_unit": {
+      "files": 12,
+      "passed": 32
+    },
+    "ruff": "pass",
+    "mypy": {
+      "modules": 96,
+      "status": "pass"
+    },
+    "eslint": "pass",
+    "typescript": "pass",
+    "build": "pass_with_existing_large_3d_chunk_warning",
+    "pip_check": "pass",
+    "architecture": {
+      "new_violations": 0,
+      "explicit_historical_adapter_exceptions": 5
+    },
+    "secrets": "worktree_scan_pass_no_values_echoed",
+    "browser": {
+      "default_discovered_combinations": 87,
+      "selected_unique_executed": 16,
+      "passed": 16,
+      "standalone_frontend_only_repeated_cases": 4,
+      "standalone_repeated_passed": 4,
+      "remaining_default_unexecuted": 71,
+      "live_definitions_opt_in_only": 3,
+      "live_executed": 0,
+      "attempted_select_live_without_opt_in": "no tests selected; no provider call"
+    },
+    "github_new_workflow_execution": "unverified_not_pushed",
+    "docker_execution": "unverified",
+    "public_deployment": "not_performed",
+    "make_health": "health ok; ready1167",
+    "new_doc_links": "pass",
+    "docker_binary_available": false,
+    "offline_duplicate_queue_attempt": "CLI creation refused an active automatic free run; followed and saved that same source-matching completed run instead."
+  },
+  "evaluation": {
+    "id": "5f03147d-03ed-46aa-92bc-f83128ebb447",
+    "suite": "rad-shoe-eval-v5.1",
+    "dataset": 160,
+    "split_counts": {
+      "regression": 136,
+      "holdout": 19,
+      "development": 5
+    },
+    "contract_selected": 76,
+    "contract_passed": 76,
+    "contract_score": 100.0,
+    "contract_gate": "pass",
+    "formal_comparison": {
+      "metric_deltas": {
+        "quality_score": 0.0,
+        "target_p50_ms": 0.33,
+        "target_p95_ms": 17.62,
+        "p50_ms": 1.28,
+        "p95_ms": 17.27,
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "baseline_score": 100.0,
+      "current_score": 100.0,
+      "comparable": true,
+      "reasons": [],
+      "baseline_id": "a6ffaf6e-c6a3-4822-a2ac-41dd2a68a96e",
+      "improved": [],
+      "regressed": [],
+      "changed": [],
+      "delta_percentage_points": 0.0,
+      "interpretation": "paired_observation_not_statistical_significance"
+    },
+    "wall_ms": 10633.4,
+    "target_p50_ms": 3.38,
+    "target_p95_ms": 500.87,
+    "live_model": "not_run_in_this_task",
+    "last_live_report": "evaluation-validation-2026-11-30.json",
+    "human_calibration": "unverified"
+  },
+  "usage": {
+    "real_provider_calls": 0,
+    "real_provider_tokens": 0,
+    "api_cost": 0,
+    "mock_usage_excluded": true
+  },
+  "runtime_limits": {
+    "metis_timeout_seconds": 15.0,
+    "ai_input_token_budget": 64000,
+    "ai_max_output_tokens": 4000,
+    "ai_max_calls_per_operation": 4,
+    "ai_max_concurrency": 2
+  },
+  "diagnostics": {
+    "paid_calls": 0,
+    "database_checked": true,
+    "migration_expected": "009",
+    "ai_configured": true,
+    "ai_operational": "unverified_without_explicit_live_eval",
+    "e5_assets_present": true,
+    "clip_assets_present": true,
+    "environment": "development",
+    "limits": {
+      "input_token_upper_bound": 64000,
+      "output_tokens": 4000,
+      "calls_per_operation": 4,
+      "provider_concurrency": 2,
+      "timeout_seconds": 15.0
+    },
+    "configuration_valid": true,
+    "libraries": {
+      "fastapi": "0.165.0",
+      "sqlalchemy": "2.0.58",
+      "langchain-openai": "1.8.5",
+      "langgraph": "1.2.24",
+      "pgvector": "0.4.2"
+    },
+    "database_available": true,
+    "migration_actual": "009",
+    "catalog_count": 1167,
+    "vector_extension": "0.8.7",
+    "migration_current": true
+  },
+  "bounded_load": {
+    "requests": 100,
+    "concurrency": 8,
+    "paid_calls": 0,
+    "environment": "isolated schema, ASGI, four fixture shoes, mocked intent",
+    "groups": {
+      "advisor_race": {
+        "statuses": {
+          "200": 1,
+          "409": 19
+        },
+        "p50_ms": 12.04,
+        "p95_ms": 34.55
+      },
+      "manual_search": {
+        "statuses": {
+          "200": 80
+        },
+        "p50_ms": 60.3,
+        "p95_ms": 143.17
+      }
+    }
+  },
+  "new_dependencies": [],
+  "new_migrations": [],
+  "embedding_or_catalog_mutations": [],
+  "files_changed": [
+    ".env.example",
+    ".github/workflows/ci.yml",
+    "AGENTS.md",
+    "MEMORY.md",
+    "Makefile",
+    "README.md",
+    "alembic.ini",
+    "backend/app/api/routes.py",
+    "backend/app/core/ai_errors.py",
+    "backend/app/core/config.py",
+    "backend/app/core/observability.py",
+    "backend/app/core/testing.py",
+    "backend/app/evaluations/__main__.py",
+    "backend/app/evaluations/dataset.py",
+    "backend/app/evaluations/runner.py",
+    "backend/app/main.py",
+    "backend/app/repositories/evaluations.py",
+    "backend/app/repositories/recommendations.py",
+    "backend/app/schemas/advisor_state.py",
+    "backend/app/services/advisor.py",
+    "backend/app/services/advisor_followup.py",
+    "backend/app/services/advisor_graph.py",
+    "backend/app/services/advisor_intent.py",
+    "backend/app/services/ai_runtime.py",
+    "backend/app/services/llm.py",
+    "backend/app/services/rag_context.py",
+    "backend/app/services/rag_generation.py",
+    "backend/app/services/recommendations.py",
+    "backend/app/services/requirement_changes.py",
+    "backend/app/services/search.py",
+    "backend/app/services/search_intent.py",
+    "backend/tests/conftest.py",
+    "backend/tests/test_advisor.py",
+    "backend/tests/test_harness.py",
+    "compose.yaml",
+    "docs/architecture.md",
+    "docs/development-harness.md",
+    "docs/harness-engineering.md",
+    "docs/harness-load-2026-12-01.json",
+    "docs/harness-validation-2026-12-01.json",
+    "docs/index.md",
+    "frontend/e2e/advisor.spec.ts",
+    "frontend/e2e/semantic-search.spec.ts",
+    "frontend/playwright.config.ts",
+    "scripts/check_architecture.py",
+    "scripts/check_staged_secrets.py",
+    "scripts/doctor.py"
+  ],
+  "limitations": [
+    "No fresh paid model-quality evaluation; contract100 does not establish model accuracy.",
+    "No subjective human relevance/fit calibration; synthetic gold is unchanged.",
+    "No new remote CI execution, Docker/TLS/public deployment or actual backup restoration.",
+    "Pip compatibility is not a complete dependency vulnerability audit.",
+    "Diagnostic stages are bounded local logs, not persisted traces or production p99/RSS/pool-utilization measurements.",
+    "Five explicit repository presentation adapters remain legacy architectural debt.",
+    "Conservative visible-text byte/token admission bound is not exact provider-side billed token accounting.",
+    "Resource quotas do not establish an independent hard monetary wallet ceiling.",
+    "Loopback cannot distinguish mislabeled production tunnels; separate low-privilege test credentials remain required.",
+    "Finite covered invariant tests are not a universal proof against all language ambiguity or indirect injection.",
+    "Final contract run formally matches the first new-protocol run in this task (100 to100), not the historical pre-task evaluator protocol or live-model quality."
+  ],
+  "local_mvp_ready": true,
+  "public_production_ready": false,
+  "catalog_evidence_checks": {
+    "kind": "engineer_verified_SQL_and_actual_context_not_human_relevance_labels",
+    "products": 3,
+    "checks": [
+      {
+        "product_id": 32423,
+        "name": "Nike P-6000",
+        "field": "drop_mm",
+        "value": 9.0,
+        "unit": "mm",
+        "origin": "lab_measured"
+      },
+      {
+        "product_id": 32423,
+        "name": "Nike P-6000",
+        "field": "weight_g",
+        "value": 292.0,
+        "unit": "g",
+        "origin": "lab_measured"
+      },
+      {
+        "product_id": 40390,
+        "name": "Nike Pegasus 41",
+        "field": "drop_mm",
+        "value": 11.4,
+        "unit": "mm",
+        "origin": "lab_measured"
+      },
+      {
+        "product_id": 40390,
+        "name": "Nike Pegasus 41",
+        "field": "weight_g",
+        "value": 281.0,
+        "unit": "g",
+        "origin": "lab_measured"
+      },
+      {
+        "product_id": 40586,
+        "name": "adidas Adizero EVO SL",
+        "field": "drop_mm",
+        "value": 8.0,
+        "unit": "mm",
+        "origin": "lab_measured"
+      },
+      {
+        "product_id": 40586,
+        "name": "adidas Adizero EVO SL",
+        "field": "weight_g",
+        "value": 223.0,
+        "unit": "g",
+        "origin": "lab_measured"
+      }
+    ],
+    "stale_999_weight_not_accepted": true,
+    "missing_snapshot_limitation_required": true,
+    "provider_calls": 0
+  }
+}

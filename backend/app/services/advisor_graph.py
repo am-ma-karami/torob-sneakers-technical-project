@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 
+from app.core.observability import timed
 from app.core.taxonomy import normalize
 from app.schemas.advisor_state import validated_state
 from app.schemas.search import HardFilters, Preferences, SearchIntent, SearchRequest
@@ -78,6 +79,7 @@ def remove_choices(state):
     ]
 
 
+@timed("graph_interpret")
 def interpret(state: FlowState, config: RunnableConfig):
     conversation, request = state["conversation"], state["request"]
     conversation["rag_response"] = None
@@ -93,6 +95,13 @@ def interpret(state: FlowState, config: RunnableConfig):
         raise InvalidTurn("ابتدا تعارض شرط‌ها را با انتخاب یکی از گزینه‌ها حل کن.")
     message = request["message"]
     add_message(conversation, "user", message)
+    from app.services.advisor_followup import patch
+    from app.services.requirement_changes import removal_only
+
+    removal = removal_only(message, conversation["intent"])
+    if removal:
+        conversation["intent"] = patch(SearchIntent.model_validate(conversation["intent"]), removal).model_dump()
+        return {"conversation": conversation, "incoming": {}, "selection": ""}
     neutral = {
         normalize(v)
         for v in ("ترجیحی ندارم", "ترجیح خاصی ندارم", "فرقی ندارد", "فرقی نداره", "no preference")
@@ -132,6 +141,7 @@ def combine(old, incoming):
     return intent, [c for c in conflicts if c["blocking"]]
 
 
+@timed("graph_merge")
 def merge(state: FlowState):
     c, selection = state["conversation"], state["selection"]
     old = SearchIntent.model_validate(c["intent"])
@@ -210,6 +220,7 @@ def merge(state: FlowState):
     return {"conversation": c}
 
 
+@timed("graph_decide")
 def decide(state: FlowState):
     c = state["conversation"]
     intent = SearchIntent.model_validate(c["intent"])
@@ -254,6 +265,7 @@ def decide(state: FlowState):
     return {"conversation": c}
 
 
+@timed("graph_recommend")
 def recommend(state: FlowState, config: RunnableConfig):
     from app.services.recommendations import search
     from app.services.search import query_vector
@@ -334,6 +346,7 @@ def collect_purchase(c, message, incoming):
     incoming.unsupported_requirements = list(dict.fromkeys(remaining))
 
 
+@timed("graph_route_intent")
 def route_intent(state: FlowState, config: RunnableConfig):
     from app.services import advisor_followup
     from app.services.search_intent import IntentUnavailable
@@ -355,13 +368,15 @@ def route_intent(state: FlowState, config: RunnableConfig):
     c["followup"] = decision.model_dump() if decision else {"kind": "clarify"}
     if decision and decision.kind == "clarify":
         c["pending_followup"] = dict(
-            kind=decision.clarification_kind or "answer", attributes=decision.attributes, scope=decision.scope
+            kind=decision.clarification_kind or "answer", attributes=decision.attributes, scope=decision.scope,
+            question=message,
         )
     elif decision:
         c["pending_followup"] = None
     return {"conversation": c}
 
 
+@timed("graph_refine_search")
 def refine_search(state: FlowState, config: RunnableConfig):
     import re
 
@@ -416,6 +431,7 @@ def clarify_followup(
     return {"conversation": c}
 
 
+@timed("graph_respond")
 def respond(state: FlowState, config: RunnableConfig):
     from app.repositories.recommendations import eligible
     from app.schemas.rag import FollowupDecision

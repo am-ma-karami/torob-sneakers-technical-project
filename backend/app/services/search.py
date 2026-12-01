@@ -6,6 +6,7 @@ from functools import lru_cache
 from types import SimpleNamespace
 
 from app.core.config import ROOT
+from app.core.observability import timed
 from app.embeddings.clip import ClipEncoder
 
 _lock = threading.Lock()
@@ -21,6 +22,7 @@ def encoder():
 
 
 @lru_cache(maxsize=128)
+@timed("clip_query_encoding")
 def query_vector(english):
     # Serialized local inference bounds memory/CPU use across concurrent requests.
     with _lock:
@@ -40,6 +42,7 @@ def text_encoder():
 
 
 @lru_cache(maxsize=128)
+@timed("e5_query_encoding")
 def text_query_vector(text):
     with _lock:
         vector = text_encoder().encode([text], query=True)[0]

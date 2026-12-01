@@ -4,28 +4,31 @@ import re
 
 from sqlalchemy import func, or_, select
 
+from app.core.observability import timed
 from app.core.taxonomy import normalize
 from app.models.catalog import Shoe
 from app.schemas.rag import FollowupDecision
 from app.schemas.search import SearchIntent
 from app.services.advisor_references import resolve
 from app.services.ai_prompts import ROUTE
-from app.services.intent_evidence import literal
 from app.services.llm import structured
+from app.services.requirement_changes import removal_only, validate_removals
 from app.services.search_intent import intent_instructions, validate_intent
 
 
+@timed("followup_routing")
 def route(message, conversation, brands):
-    # A completely explicit removal-only command needs no generative interpretation.
-    clauses = [x.strip() for x in re.split(r"[؛;،,.]", literal(message)) if x.strip()]
-    pure_brand_removal = r"(?:محدودیت )?برند(?: دیگر| دیگه)?(?: را)?\s+(?:مهم نیست|اهمیت ندارد|حذف کن)|(?:remove|clear)(?: the)? brand(?: constraint| filter| restriction)?"
-    if clauses and all(re.fullmatch(pure_brand_removal, clause, re.I) for clause in clauses):
-        return FollowupDecision(
-            kind="refine",
-            clear_hard=["brand"],
-            clear_quote=message,
-            delta=SearchIntent(semantic_query="Remove the brand constraint only"),
-        )
+    direct = removal_only(message, conversation["intent"])
+    if direct:
+        return direct
+    # Pure factual questions and pending ordinal answers do not need a model.
+    question = re.search(r"چقدر|چنده|کدام|کدوم|مقایسه|تفاوت|فرق|\?|؟|how much|how heavy|which|compare|difference", message, re.I)
+    change = re.search(r"می.?خوا[هم]|میخوام|میخواهم|باید|باشه|باشد|حداکثر|حداقل|زیر|کمتر از|بیشتر از|want|need|must|instead|remove|clear|حذف", message, re.I)
+    if (question or conversation.get("pending_followup")) and not change:
+        kind = "compare" if re.search(r"مقایسه|compare|فرق|تفاوت|difference", message, re.I) else "answer"
+        resolved = resolve(message, conversation, FollowupDecision.model_validate({"kind": kind}))
+        if resolved.positions and (resolved.attributes or kind == "compare"):
+            return resolved
     lists = {
         key: [
             dict(product_id=x.get("product_id", x.get("shoe_id")), name=x["name"], position=i + 1)
@@ -58,34 +61,7 @@ def route(message, conversation, brands):
             decision.delta.semantic_query = "Explicit requirement removal"
         decision.delta = validate_intent(decision.delta.model_dump(), message, brands)
         if decision.clear_hard or decision.clear_preferences:
-            quote = decision.clear_quote
-            if not quote or normalize(quote) not in normalize(message):
-                raise ValueError("ungrounded_requirement_removal")
-            terms = {
-                "brand": r"برند|brand|نایک|adidas|nike|asics|فقط|only",
-                "category": r"برای|دسته|دویدن|کوه|پیاده|running|walking|category",
-                "weight": r"وزن|گرم|weight|grams?",
-                "drop": r"دراپ|drop",
-                "width": r"پنجه|عرض|width|roomy|toe",
-                "cushion": r"فوم|نرم|سفت|foam",
-                "surface": r"مسیر|آسفالت|تریل|road|trail",
-                "usage": r"کاربرد|استفاده|usage",
-                "breathability": r"تنفس|breath",
-                "durability": r"دوام|durab",
-                "flexibility": r"انعطاف|flexib",
-                "cushioning": r"ضربه|cushion",
-            }
-            if any(
-                not re.search(terms.get(key.split("_")[0], r"(?!)"), quote, re.I)
-                for key in [*decision.clear_hard, *decision.clear_preferences]
-            ):
-                raise ValueError("unrelated_requirement_removal")
-            removal = r"مهم نیست|اهمیت ندارد|فرقی نداره|فرقی ندارد|حذف|نمی.?خوام|بدون محدودیت|remove|doesn.t matter|not important|no.{0,15}limit"
-            replacement = r"به جای|بجای|عوض|تغییر|جایگزین|instead|replace|change"
-            for key in [*decision.clear_hard, *decision.clear_preferences]:
-                marker = removal + "|" + replacement + (r"|فقط|only" if key == "brand" else "")
-                if not re.search(marker, quote, re.I):
-                    raise ValueError("requirement_removal_not_explicit")
+            validate_removals(message, decision)
     if decision.catalog_name and normalize(decision.catalog_name) not in normalize(message):
         raise ValueError("ungrounded_product_name")
     return resolve(message, conversation, decision)

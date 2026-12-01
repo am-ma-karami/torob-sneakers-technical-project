@@ -17,7 +17,8 @@ from app.api.advisor import router as advisor_router
 from app.api.evaluations import router as evaluations_router
 from app.api.explanations import router as explanations_router
 from app.api.routes import router
-from app.core.config import get_settings
+from app.core.config import get_settings, validate_runtime
+from app.core.observability import CorrelationMiddleware
 from app.core.security import BodyLimitMiddleware
 from app.services.ai_runtime import AIQuotaExceeded
 from app.services.catalog import NotFound
@@ -29,8 +30,7 @@ settings = get_settings()
 async def lifespan(app):
     from app.services.ai_maintenance import maintenance_loop
 
-    if settings.environment == 'production' and len(settings.ai_hash_secret.get_secret_value()) < 32:
-        raise RuntimeError('production_ai_hash_secret_required')
+    validate_runtime(settings)
     from app.services.exchange_rates import refresh_loop
 
     task = asyncio.create_task(refresh_loop()) if settings.fx_auto_refresh else None
@@ -69,6 +69,7 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(BodyLimitMiddleware)
+app.add_middleware(CorrelationMiddleware)
 
 windows: OrderedDict[str, deque] = OrderedDict()
 

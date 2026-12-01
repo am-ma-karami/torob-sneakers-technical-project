@@ -10,6 +10,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from sqlalchemy import select
 
+from app.core.observability import timed
 from app.models.advisor import AdvisorSession
 from app.models.ai import AIJob
 from app.repositories import advisor as repository
@@ -65,6 +66,7 @@ def get_or_create(session, token):
     return row, new_token
 
 
+@timed("session_turn")
 def turn(session, token, request):
     started = monotonic()
     hashed = token_hash(token)

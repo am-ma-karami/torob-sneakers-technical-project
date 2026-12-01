@@ -4,7 +4,16 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = path.resolve(
   process.cwd(),
   "../.local/playwright",
 );
+const live = process.env.RAD_E2E_LIVE === "1";
+if (live && process.env.RAD_E2E_ALLOW_PAID !== "I_ACCEPT_BOUNDED_PAID_TESTS") {
+  throw new Error("Live browser tests require explicit paid-test acknowledgement; prefer the budgeted admin evaluator.");
+}
+const target = new URL(process.env.E2E_BASE_URL || "http://127.0.0.1:5173");
+if (!["127.0.0.1", "localhost", "[::1]"].includes(target.hostname)) {
+  throw new Error("Browser tests refuse non-loopback targets. Use isolated local test infrastructure.");
+}
 export default defineConfig({
+  grepInvert: live ? undefined : /@live/,
   testDir: "e2e",
   timeout: 45000,
   expect: { timeout: 10000 },

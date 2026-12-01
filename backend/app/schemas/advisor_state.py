@@ -39,6 +39,7 @@ class PendingFollowup(StrictModel):
     kind: Literal["answer", "compare", "similar"] = "answer"
     scope: Literal["current", "previous"] = "current"
     attributes: list[str] = Field(default_factory=list, max_length=6)
+    question: str | None = Field(default=None, max_length=400)
 
 
 class AdvisorState(StrictModel):
@@ -76,6 +77,10 @@ class AdvisorState(StrictModel):
             (self.result, self.current_products),
             (self.previous_result, self.previous_products),
         ]:
+            if len({p.product_id for p in products}) != len(products):
+                raise ValueError("Duplicate snapshot references")
+            if result is not None and len({p.product_id for p in result.items}) != len(result.items):
+                raise ValueError("Duplicate snapshot products")
             if result is not None and products:
                 if [p.product_id for p in products] != [p.product_id for p in result.items]:
                     raise ValueError("References must preserve their own result snapshot order")
@@ -84,6 +89,9 @@ class AdvisorState(StrictModel):
 
 def validated_state(raw):
     values = dict(raw)
+    version = values.get("schema_version", 1)
+    if type(version) is not int or version not in {1, 2, 3}:
+        raise ValueError("Unsupported conversation state version")
     values["schema_version"] = 3
     if values.get("result_requirements") is None and values.get("result"):
         values["result_requirements"] = values["intent"]

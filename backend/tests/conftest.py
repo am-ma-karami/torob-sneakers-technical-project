@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from app.core.config import get_settings
+from app.core.testing import validate_test_database
 from app.db.session import Base, get_session
 from app.main import app, windows
 from app.models import embeddings  # noqa: F401
@@ -16,6 +17,15 @@ from sqlalchemy.orm import sessionmaker
 @pytest.fixture(autouse=True)
 def no_background_evaluation_worker(monkeypatch):
     monkeypatch.setattr(get_settings(), "evaluation_worker_enabled", False)
+    monkeypatch.setattr(get_settings(), "ai_diagnostics_enabled", False)
+
+
+@pytest.fixture(autouse=True)
+def forbid_live_model_client(monkeypatch):
+    # Tests can replace this boundary with an explicit fake. No accidental billing.
+    def blocked(**kwargs):
+        pytest.fail("Live model client blocked in pytest; use an explicit fake or the budgeted admin evaluator")
+    monkeypatch.setattr("app.services.llm.ChatOpenAI", blocked)
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +41,10 @@ def store(tmp_path, monkeypatch):
     schema = "rad_test_" + uuid.uuid4().hex
     import os
 
-    url = os.environ.get("TEST_DATABASE_URL", get_settings().database_url)
+    url = validate_test_database(
+        os.environ.get("TEST_DATABASE_URL", get_settings().database_url),
+        environment=get_settings().environment, explicit="TEST_DATABASE_URL" in os.environ,
+    )
     admin = create_engine(url)
     with admin.begin() as con:
         con.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))

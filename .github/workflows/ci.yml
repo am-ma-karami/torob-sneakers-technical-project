@@ -1,5 +1,7 @@
 name: Quality checks
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -16,6 +18,10 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://rad:ci-only-password@127.0.0.1:5432/rad_test
+      TEST_DATABASE_URL: postgresql+psycopg://rad:ci-only-password@127.0.0.1:5432/rad_test
+      METIS_API_KEY: ''
+      EVALUATION_WORKER_ENABLED: 'false'
+      FX_AUTO_REFRESH: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,6 +30,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.lock
       - run: pip install -r requirements.lock && pip install --no-deps -e .
+      - run: pip check
+      - run: python scripts/check_architecture.py
+      - run: python scripts/check_staged_secrets.py --worktree
       - run: ruff check backend scripts
       - run: mypy backend/app
       - run: alembic upgrade head
@@ -52,3 +61,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
+      - run: npm exec playwright -- install --with-deps chromium
+      - name: Start local frontend for mocked admin evaluation journey
+        run: |
+          mkdir -p ../.local
+          npm run dev > ../.local/vite-ci.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ > /dev/null
+      - run: npm exec playwright -- test e2e/evaluations.spec.ts --project=desktop --project=mobile --trace=off

@@ -1,6 +1,6 @@
 # Shoe Discovery App — Shared Project Memory
 
-Verified checkpoint: **2026-11-30 (Asia/Tehran)**. This is repository-local shared
+Verified checkpoint: **2026-12-01 (Asia/Tehran)**. This is repository-local shared
 context, not global memory. Read AGENTS.md too. Code is authoritative; check Git
 status and upstream before working. Relative paths below start at the Git root.
 
@@ -32,28 +32,22 @@ do not assume servers survive a reboot or a new session.
 
 ## Repository and collaboration checkpoint
 
-- Root on the original workstation: `/Users/parsaalikhani/Desktop/AI Product Engineer`.
-  Use `git rev-parse --show-toplevel` on another checkout; do not create a nested repo.
-- Active/upstream branch: `feat/volumetric-shoe-intro` /
-  `origin/feat/volumetric-shoe-intro`; also GitHub's default branch at this checkpoint.
+- Root: `/Users/parsaalikhani/Desktop/AI Product Engineer`; verify with Git on another
+  checkout, never initialize a nested repository. Active/upstream/default branch at
+  checkpoint: `feat/volumetric-shoe-intro` / `origin/feat/volumetric-shoe-intro`.
 - Repository: <https://github.com/am-ma-karami/torob-sneakers-technical-project>.
-  Origin fetch uses HTTPS; push uses `git@github.com:am-ma-karami/torob-sneakers-technical-project.git`.
-  Existing SSH authentication worked; HTTPS push previously lacked credentials.
-- Before initialization, HEAD and freshly fetched upstream both pointed to
-  `90714cc` and working/staging trees were clean. All seven local branches had been
-  published previously. Saved `baseline/*` branches are historical recovery points.
-- User explicitly authorized committing and pushing **all completed work to date
-  on2026-11-30**, including the pending advisor/RAG, retrieval/AI operations and
-  audited LLMOps panel. The earlier2026-11-27 retailer/search/category batch is
-  already in history. This authorization is limited to this delivery batch.
-  Preserve established Git author/co-author attribution; recover exact metadata
-  from recent commits. Never commit private datasets, local configuration or caches.
-- Fresh sessions must recheck synchronization. Do not infer remote state from this
-  checkpoint or rewrite history to remove a normally deleted file.
-- At domestic-ingestion task start, fresh fetch showed 0 ahead/behind at `d5e8c3e`.
-  Fresh fetch on 2026-11-27 again showed 0 ahead/behind at that commit, with no staged
-  changes. The domestic importer/host registry/tests/docs changes described below are currently
-  included in the current authorized delivery batch; use Git for exact commit/push state.
+  HTTPS fetch, SSH push. Existing SSH authentication worked. Verify actual remotes.
+- Completed work through2026-11-30 was explicitly authorized, committed and pushed:
+  implementation `7f08226`, housekeeping `e1d3527`. Final local/remote SHAs matched;
+  fresh2026-12-01 task-start fetch confirmed0/0 at `e1d3527`, clean worktree/staging.
+- On2026-12-01 the user explicitly authorized **local commits** for the completed
+  harness/checklist work and said to wait for a later request before pushing.
+  Push remains unauthorized for this batch; preserve the established attribution.
+- Preserve established author/co-author metadata from public Git history, never
+  invent identities or change global configuration. Keep private datasets/caches/
+  `.env`/`.local` out of Git. Preserve unrelated edits and staging; fetch before delivery.
+- Git history is the detailed delivery record; older branch/recovery checkpoints and
+  historical uncommitted statements below are not authoritative current sync state.
 
 ## Stack and architecture map
 
@@ -641,30 +635,115 @@ No pending implementation checks. A future paid full-v5.1 run can establish a fr
 formal baseline; human relevance labels and broader stability/load tests remain
 separate work. Do not erase timeout history or infer universal accuracy from this set.
 
-## Authorized publication checkpoint (2026-11-30)
+## Harness engineering — completed local delivery (2026-12-01)
 
-The pending integrated advisor/RAG, E5 retrieval, AI operations and LLMOps delivery
-is authorized for normal commit/push on the existing upstream branch. Its119 source,
-test, synthetic-eval and public-documentation files were reviewed; private local
-state/raw inputs remain ignored. No staged changes existed before this batch.
-Established author/co-author attribution is recovered from public Git history,
-without changing global configuration. Consult Git for the resulting commit and
-remote state rather than treating historical uncommitted checkpoints as current.
+Comprehensive user-requested runtime/evaluation/development audit and justified
+implementation. Full Persian report with28-capability initial/final table, defects,
+6 actual Mermaid diagrams, changed files and production assessment:
+`docs/harness-engineering.md`; machine report `docs/harness-validation-2026-12-01.json`.
+New focused onboarding `docs/index.md`, workflow/DoD `docs/development-harness.md`,
+AGENTS rules and portable README commands. The audit initially finished before Git
+publication; the subsequent checklist request authorizes local commits only. No push,
+deployment or new paid inference was performed.
+No dependencies, migrations, catalog/vector edits, ranking-weight or UI changes.
 
-Fresh publication checks: `npm run lint`, `npm run test` (**32 pass**), `npm run
-build` (TypeScript/Vite pass; existing large3D-chunk warning), and a targeted
-Playwright desktop/mobile run (**16 pass**, excluding live-provider cases).
-An initial22-case browser attempt was intentionally interrupted after12 passes;
-it included live-provider checks and is not claimed as a completed suite. The
-subsequent16-case no-provider run completed. Backend318/Ruff/mypy92 and final
-contract76/76 results immediately above are from the preceding audit on unchanged
-application source; they were not needlessly rerun for this Git-only delivery.
-Candidate secret-pattern scan found0 matches; `.env`, `.local/`, raw inputs and
-browser artifacts are excluded. No destructive Git/history operations authorized.
+- Before fixes:318 backend tests passed/3 Alembic warnings/40.35s. Six red tests
+  reproduced field-local removal leakage, ignored pre-results weight removal,
+  needless numeric router calls, duplicate snapshot IDs, future state downgrade and
+  full system/schema budget bypass. Two hostile/medical-source examples also red;
+  missing offline-worker queue filter independently reproduced without billing.
+- `services/requirement_changes.py` validates each clear operation against its own
+  clause; explicit weight/brand/drop removal works before/after results. Pure factual
+  ordinal questions use deterministic routing. Ambiguous compound language remains
+  conservative/clarified, not silent relaxation. State rejects duplicate identities
+  and unsupported future versions; pending follow-up preserves its original question.
+- `services/llm.py`: complete rendered text/system/schema budget before client creation
+  or admission; UTF-8 token upper bound64000 with128 reserve is conservative visible
+  text accounting, not exact billed usage/provider wrapper proof. Configurable output
+  cap4000,timeout15s,per-operation4 calls,per-process2 concurrency. No automatic paid
+  retries. Provider remains Metis/gpt-6-luna with LangChain; SQL/ranking stay independent.
+- `core/observability.py`: own request ID, bounded128 content-free JSON events/request,
+  stages including nodes/intent/SQL/evidence/encoding/ranking/generation/validation/
+  total session. No raw text/cookies/addresses/secrets. Encoder cache hits may bypass
+  inner miss-only timing. `core/ai_errors.py` stable evidence categories; no persistent
+  stage trace table/service. Existing aggregate AI metrics retained.
+- `core/testing.py` refuses production mode and unsafe DB targets before engine/schema
+  creation. Local tests still use disposable random schemas; separate low-privilege
+  credentials are necessary for tunnels/mislabeled DBs. Pytest blocks real model
+  construction unless explicitly replaced by fake. `make test` no longer invokes
+  browsers. Browser config and per-test guards keep3 @live cases opt-in/loopback.
+- Contract CLI now claims only its own ID AND contract mode, preventing a race into
+  another queued admin live run. Default background worker still executes authorized
+  admin work. Eval provenance records effective output/options/limits and runner/costs
+  fingerprints. Dataset/gold unchanged:160 total,76 free contracts. New regression
+  cases are20 software tests, not fabricated model-quality labels.
+- Production config validates secure cookies, hash secret and explicit origins.
+  Compose keeps production default/secure cookies; HTTP previews need explicit dev
+  settings. `/ready` returns safe503 on DB failure; `scripts/doctor.py` has no paid
+  calls/downloads/data import and optional read-only DB diagnostics. Local DB head009,
+  vector0.8.7,1167 products; CLIP/E5 assets present, not proof of operational inference.
+- Make targets for doctor/health/architecture/secrets/unit/browser/offline eval; AST
+  checker enforces provider/layer boundaries with5 named historical presentation
+  adapter exceptions. Secret scanner handles provider/private-key patterns and private
+  paths without echoing values; it is not complete DLP. `.codex/config.toml` is the
+  intentional tracked repository config exception, still content-scanned.
+- CI adds read-only permissions, blank provider key, isolated DB, pip check, architecture/
+  secret gates and frontend-only mocked admin browser checks. New CI not pushed/run
+  remotely; no branch protection or real Docker/TLS/restore verification claimed.
 
-Publication verification: implementation commit `7f08226` was pushed normally to
-`origin/feat/volumetric-shoe-intro` on2026-11-30 and a fresh fetch confirmed identical
-local/remote SHA (0 ahead/0 behind). A final housekeeping commit records this evidence
-and removes a pre-existing extra EOF blank line in `api/advisor.py`; no executable
-behavior changes. The staged whitespace check covers newly tracked files as well.
-The user authorization remains limited to this completed delivery, not future work.
+Fresh final checks (all actual, no live API): full pytest338 pass/0 warnings/40.60s,
+including100-request/8-slot ASGI isolated mocked load: advisor1 success/19 expected409,
+manual80 success; advisor p50/p95=12.04/34.55ms, manual60.3/143.17ms. Public report
+`docs/harness-load-2026-12-01.json`; not provider or production capacity latency.
+An intermediate full run334 pass/3 fail exposed incomplete test Settings fake and
+source-error-message compatibility; corrected, targeted55 and final338 passed.
+Ruff pass,mypy96 pass,pip check pass (not CVE audit); frontend ESLint/TypeScript/build
+pass (existing large3D chunk warning),32 unit pass. Browser default discovery87,
+16 selected desktop/mobile pass;4 same eval cases rerun with unreachable backend
+also pass. Remaining71 default combinations and9 opt-in live instances not executed.
+Selecting a live test without opt-in ran none; no paid or hidden retry was made.
+`make architecture secrets doctor`, `make health`, new doc links and diff check pass.
+Read-only real-catalog cross-check also matched6 SQL weight/drop facts for EVO SL,
+Pegasus41 and P-6000 against current RAG context; injected stale999g explanations
+required unverified-snapshot limitations and were not accepted as current weight.
+This is engineer-verified source truth, not human relevance/comfort labels.
+
+Current-source free eval `5f03147d-03ed-46aa-92bc-f83128ebb447`:76/76,100/gatepass,
+0 calls/tokens/API cost,10.633s wall,p50/p95 target3.38/500.87ms. Formal comparison
+with first current-protocol run a6ffaf6e:100→100, no case regression; p95 delta+17.62ms
+is an observation, not an SLA or controlled speed claim. Pre-task evaluator protocol
+is not comparable. A duplicate CLI creation was correctly refused while this automatic
+free run was active; that same completed source-matching run was followed/saved. Latest live evidence remains Nov30 report
+above, not new model quality. No new human calibration, CVE audit, production p99/RSS/
+pool utilization or wallet-cost guarantee. Private raw receipts/JUnit/doctor under
+`.local/harness-20261201/`; temporary frontend5180 stopped, user5173 service preserved.
+
+No pending local implementation checks. Local MVP ready within tested scope; public
+production **not ready** until fresh budgeted Live/human relevance/security/dependency
+review, actual HTTPS/proxy/cookie deployment, Docker, backup restore and production
+capacity/budget checks. Medium next work: persistent stage observability/monetary
+ceilings if required, retire5 old adapters, broader language/legacy-snapshot coverage.
+Do not claim universal correctness, human accuracy or production SLAs from this suite.
+
+## 45-item checklist and local commit authorization (2026-12-01)
+
+User asked to verify the exact screenshot checklist and commit completed work, with
+push explicitly deferred. `docs/harness-checklist.md` maps all45 items to source/
+evidence: runtime14/18 verified, eval6/10, development8/11, operations5/6. Total33
+verified within local tested scope,10 partial,2 unverified; this is not model accuracy.
+Partial: cost/security/observability/performance, dataset/retrieval/ranking/current
+Live validation, old architecture adapters and remote CI gates. New GitHub Actions
+execution and public production readiness stay unticked. Human labels, budgeted
+fresh Live and actual deployment evidence cannot be replaced by synthetic passes.
+Documentation index links this mapping. The application hash still matches the
+338-test/76-contract audit; no runtime/UI behavior changed in this checklist task.
+Stage only the reviewed completed harness delivery plus its checklist/memory, with
+no unrelated pre-existing staging (none existed). Author/co-author recovered from
+recent Git commits. Never push this batch until the user separately requests it.
+
+Fresh checklist-delivery checks: `make architecture secrets` pass (0 new import
+violations,5 known adapters; no credential findings), targeted
+`pytest -q backend/tests/test_harness.py --basetemp=/private/tmp/rad-checklist-commit-1201 --capture=sys`:
+20 passed/1.08s. Reviewed48 files exactly match the47-file prior audited delivery
+plus the new checklist; app hash matches the338-test audit. New documentation links
+validated and unrelated staging was empty. Local commit requested; push withheld.

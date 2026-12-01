@@ -10,7 +10,7 @@ from typing import Any
 
 from app.core.config import ROOT, get_settings
 from app.evaluations.schema import EVALUATOR_VERSION, EvalSuite
-from app.services.llm import generation_options
+from app.services.llm import effective_options
 
 APP_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ROOT if (ROOT / "requirements.lock").is_file() else Path.cwd()
@@ -58,6 +58,8 @@ def source_provenance():
             "evaluations/grading.py",
             "evaluations/oracles.py",
             "evaluations/targets.py",
+            "evaluations/runner.py",
+            "evaluations/costs.py",
         ]
     }
 
@@ -98,7 +100,11 @@ def source_provenance():
         dirty=None if dirty == "unavailable" else bool(dirty),
         libraries=packages,
         model=get_settings().metis_model,
-        options=generation_options(get_settings().metis_model),
+        options=effective_options(get_settings()),
+        runtime_limits={key: getattr(get_settings(), key) for key in [
+            "metis_timeout_seconds", "ai_input_token_budget", "ai_max_output_tokens",
+            "ai_max_calls_per_operation", "ai_max_concurrency",
+        ]},
         prompt_hash=digest(
             [
                 ADVISOR_TURN,

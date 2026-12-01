@@ -1,6 +1,7 @@
 import logging
 from time import monotonic
 
+from app.core.observability import event, stage, timed
 from app.core.taxonomy import normalize
 from app.embeddings.spec import MODEL_KEY
 from app.repositories import recommendations as repository
@@ -20,6 +21,7 @@ from app.services.search_query import merge_requirements
 logger = logging.getLogger(__name__)
 
 
+@timed("recommendation_search")
 def search(session, request, vector_encoder, *, validated_intent: SearchIntent | None = None):
     started = monotonic()
     known = repository.known_brands(session)
@@ -156,21 +158,22 @@ def search(session, request, vector_encoder, *, validated_intent: SearchIntent |
                     semantic[sid]['text'] = text_scores[sid]
         if not any(semantic.values()):
             response['degraded_reason'] = 'no_fresh_semantic_evidence'
-    lexical_scores = catalog_scores(query, [product.name for product in products])
-    ranked = []
-    for product, lexical in zip(products, lexical_scores):
-        scores = score_product(
-            docs[product.id], preferences, semantic.get(product.id, {}), lexical, bool(query), focus=focus
+    with stage("ranking"):
+        lexical_scores = catalog_scores(query, [product.name for product in products])
+        ranked = []
+        for product, lexical in zip(products, lexical_scores):
+            scores = score_product(
+                docs[product.id], preferences, semantic.get(product.id, {}), lexical, bool(query), focus=focus
+            )
+            ranked.append((product, scores))
+        ranked.sort(
+            key=lambda row: (
+                -row[1]["ranking_score"],
+                -(row[1]["data_coverage"] or 0),
+                -(row[0].score or 0),
+                row[0].id,
+            )
         )
-        ranked.append((product, scores))
-    ranked.sort(
-        key=lambda row: (
-            -row[1]["ranking_score"],
-            -(row[1]["data_coverage"] or 0),
-            -(row[0].score or 0),
-            row[0].id,
-        )
-    )
     # Final SQL revalidation: only real, still-eligible canonical IDs may leave the service.
     limit = min(request.limit, 9) if request.q else request.limit
     final_ids = [p.id for p, _ in ranked[:limit]]
@@ -193,6 +196,7 @@ def search(session, request, vector_encoder, *, validated_intent: SearchIntent |
                 explanation_source="deterministic_evidence",
             )
         )
+    event("recommendation_result", candidate_count=len(products), returned=len(response["items"]), status=response["status"])
     response.update(
         returned=len(response["items"]),
         candidate_count=len(products),

@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     fx_auto_refresh: bool = False
     metis_api_key: SecretStr = SecretStr("")
     metis_model: str = "gpt-6-luna"
+    metis_timeout_seconds: float = Field(default=15, ge=1, le=60)
+    ai_input_token_budget: int = Field(default=64000, ge=1000, le=200000)
+    ai_max_output_tokens: int = Field(default=4000, ge=32, le=8000)
+    ai_max_calls_per_operation: int = Field(default=4, ge=1, le=8)
+    ai_max_concurrency: int = Field(default=2, ge=1, le=16)
+    ai_diagnostics_enabled: bool = True
     evaluation_worker_enabled: bool = True
     evaluation_auto_contract: bool = True
     evaluation_calls_per_minute: int = Field(default=30, ge=1, le=120)
@@ -55,3 +61,13 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def validate_runtime(settings):
+    if settings.environment == "production":
+        if len(settings.ai_hash_secret.get_secret_value()) < 32:
+            raise RuntimeError("production_ai_hash_secret_required")
+        if not settings.admin_cookie_secure:
+            raise RuntimeError("production_secure_cookies_required")
+        if "*" in settings.cors_origins:
+            raise RuntimeError("production_explicit_origins_required")

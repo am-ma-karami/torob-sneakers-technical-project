@@ -2,6 +2,7 @@
 
 from sqlalchemy import select
 
+from app.core.observability import timed
 from app.embeddings.spec import MODEL_KEY
 from app.models.ai import ProductImageVersion
 from app.models.catalog import Brand, Measurement, Shoe
@@ -45,6 +46,7 @@ def conditions(hard, legacy=None):
     return result
 
 
+@timed("sql_filter")
 def eligible(session, hard, legacy=None, identifiers=None):
     statement = select(Shoe).where(*conditions(hard, legacy)).order_by(Shoe.id)
     if identifiers is not None:
@@ -52,11 +54,13 @@ def eligible(session, hard, legacy=None, identifiers=None):
     return list(session.scalars(statement))
 
 
+@timed("catalog_evidence")
 def evidence(session, products):
     ids = [p.id for p in products]
     return {doc.shoe_id: doc for doc in documents(session, ids)} if ids else {}
 
 
+@timed("vector_retrieval")
 def semantic_scores(session, docs, vector):
     values: dict[int, dict[str, float]] = {sid: {} for sid in docs}
     if not docs:
@@ -93,6 +97,7 @@ def has_multilingual_text(session, docs):
         ProductTextEmbedding.model_key == KEY, ProductTextEmbedding.shoe_id.in_(list(docs))).limit(1)) is not None
 
 
+@timed("text_vector_retrieval")
 def multilingual_scores(session, docs, vector):
     from app.embeddings.text import KEY
     rows = session.execute(select(ProductTextEmbedding.shoe_id, ProductTextEmbedding.content_hash,

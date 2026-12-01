@@ -1,0 +1,98 @@
+# تطبیق چک‌لیست 45 موردی Harness Engineering
+
+تاریخ بررسی: `2026-12-01`. این فایل دقیقاً همان45 عنوانِ تصاویر کاربر را به کد، تست
+و محدودیت‌های موجود وصل می‌کند. دامنهٔ تیک‌ها **MVP محلی و موارد آزموده‌شده** است؛
+هیچ تیکی تضمین همهٔ ورودی‌ها، کیفیت انسانی یا آمادگی انتشار عمومی نیست.
+
+- **✓ تأییدشده:** قابلیت پیاده شده و شاهد مشخص در محدودهٔ گفته‌شده دارد.
+- **◐ ناقص:** پایهٔ قابلیت وجود دارد، اما بخش مهمی از آن/اعتبارسنجی‌اش باقی است.
+- **○ تأییدنشده:** برای نسخه/محیط هدف هنوز شاهد اجرا یا آمادگی کافی نداریم.
+
+| بخش | تأییدشده | ناقص | تأییدنشده | کل |
+| --- | ---: | ---: | ---: | ---: |
+| AI Runtime Harness | 14 | 4 | 0 | 18 |
+| Evaluation Harness | 6 | 4 | 0 | 10 |
+| Development Harness | 8 | 2 | 1 | 11 |
+| Operational Harness | 5 | 0 | 1 | 6 |
+| جمع | **33** | **10** | **2** | **45** |
+
+این33/45 «امتیاز دقت مدل» نیست؛ تعداد قابلیت‌های قابل تیک با دامنه و شواهد تعریف‌شده است.
+
+## AI Runtime Harness — 14/18
+
+| ID | عنوان تصویر | وضعیت | پیاده‌سازی و شاهد / باقیمانده |
+| --- | --- | --- | --- |
+| R01 | Input Guardrails | ✓ | Pydantic، BodyLimitMiddleware، Origin و محدودیت طول؛ تست‌های API و امنیت در مجموعه338تایی |
+| R02 | Intent Validation | ✓ | search_intent.validate_intent و intent_evidence؛ معنا/عدد/واحد/نفی/شاهد؛ H2 و رگرسیون‌ها |
+| R03 | Typed State | ✓ | schemas/advisor_state؛ نسخهٔ شناخته‌شده، هویت/ترتیب و رد ID تکراری؛ test_harness |
+| R04 | Requirement Delta Management | ✓ | requirement_changes، advisor_followup.patch و advisor_graph.combine؛ حذف محلیِ هر فیلد و حفظ سایر شروط؛ بیان مبهم محافظه‌کارانه رد می‌شود |
+| R05 | Product Reference Resolution | ✓ | advisor_references.resolve؛ شماره/نام، فعلی/قبلی، pending و رفع ابهام؛ تست مرجع و H4 |
+| R06 | Snapshot Integrity | ✓ | دو snapshot مالک‌دار با نیاز/نسخه/زمان/ترتیب و hash؛ H3/H4 و کنترل واقعیِ223g در برابر توضیح999g |
+| R07 | Context Engineering | ✓ | rag_context.build و بودجهٔ full prompt در llm؛ نیاز/محدودیت حفظ می‌شود؛ حد UTF-8 محافظه‌کارانه است، نه توکن billed دقیق |
+| R08 | RAG Grounding | ✓ | retrieve/build/validate؛ شواهد جاری با واحد و منشأ، مرجع SQL مستقل و محدودیت دادهٔ گمشده |
+| R09 | Output Validation | ✓ | rag_generation.validate و public؛ متن از claims مجاز، کنترل مقدار/واحد/ID/wording/ترتیب/تازگی |
+| R10 | Hallucination Prevention | ✓ | رد ادعای ساختگی در نمونه‌های پوشش‌داده‌شده، wording مجاز و unknown صریح؛ تضمین معناییِ نامحدود ادعا نمی‌شود |
+| R11 | Error Recovery | ✓ | خرابی evidence/context/provider کارت معتبر را حذف نمی‌کند؛ tests/test_reliability و test_ai_delivery |
+| R12 | Deterministic Fallback | ✓ | rag_generation.fallback، پاسخ عددی بدون generation و عدم تکرار خودکار عملیات پولی نامطمئن |
+| R13 | LangChain Integration | ✓ | services/llm.py تنها adapter مجاز؛ structured output، timeout، usage و domain validation |
+| R14 | LangGraph Orchestration | ✓ | گراف محدود با عمق8، قرارداد turn معتبر، مالکیت/نسخه/idempotency و پایان صریح |
+| R15 | Cost Control | ◐ | سقف call/input/output/concurrency، quota و cap ادمین موجود؛ سقف پولیِ اتمیک مستقل از تغییر تعرفه/کیف پول نداریم |
+| R16 | Security & Privacy | ◐ | guardها، session/Origin/cookie، logs بدون متن/secret و تست‌های منفی موجود؛ بازبینی کامل وابستگی/محیط تولید و HTTPS هنوز لازم است |
+| R17 | Observability | ◐ | X-Request-ID و stage/error/count/usage در JSON logs و آمار محافظت‌شده؛ trace store دائمی و سنجه‌های کامل تولید نداریم |
+| R18 | Performance Optimization | ◐ | مسیر قطعی، cache، توضیح جدا و اندازه‌گیری محلی موجود؛ cold/warm، RSS، p99 و ظرفیت واقعیِ همین نسخه کامل بررسی نشده‌اند |
+
+## Evaluation Harness — 6/10
+
+| ID | عنوان تصویر | وضعیت | پیاده‌سازی و شاهد / باقیمانده |
+| --- | --- | --- | --- |
+| E01 | Evaluation Dataset | ◐ |160 نمونهٔ نسخه‌دار با expected/rubric و split؛ برچسب‌های مصنوعی/ممیزی نیازمند کالیبراسیون انسانی‌اند |
+| E02 | Intent Evaluation | ✓ | exact match و field F1، موارد عدد/نفی/واحد/شرط اضافه؛ داورهای مستقل و تست‌های آن‌ها |
+| E03 | Retrieval Evaluation | ◐ | جمعیت مستقل SQL، هویت top1/MRR و benchmark قبلی موجود؛ relevance معنایی/تصویری انسانی کافی نداریم |
+| E04 | Ranking Evaluation | ◐ | eligibility/ترتیب/عدم کنترل LLM و قواعد قطعی تست شده‌اند؛ درست‌بودن ترتیب برای خریدار نیازمند gold انسانی است |
+| E05 | Grounding Evaluation | ✓ | value/unit/identity/wording/coverage/source و خطای جعلی tested؛ خروجی عمومی نیز کنترل می‌شود |
+| E06 | Conversation Evaluation | ✓ | expected هر turn، حفظ/تغییر نیاز، conflict، مرجع و state؛ graph واقعی با مدل جعلی و شواهد Live تاریخی |
+| E07 | Offline Evaluation | ✓ |76/76 روی نسخهٔ نهایی؛ CLI فقط ID خودش و mode=contract را claim می‌کند؛ صفر API |
+| E08 | Live LLM Evaluation | ◐ | زیرساخت ادمین با cap و سابقهٔ اجرای واقعی موجود؛ اجرای کاملِ بودجه‌دار روی نسخهٔ نهاییِ این harness هنوز انجام نشده |
+| E09 | Regression Quality Gates | ✓ | exact case success، critical-zero، coverage کامل، baseline سازگار؛100→100 در دو اجرای سازگار همین نوبت |
+| E10 | Benchmark Reports | ✓ | JSON نسخه/مدل/prompt/corpus/زمان/usage/خطا و محدودیت‌ها؛ گزارش‌های تاریخی از نتایج تازه جدا هستند |
+
+## Development Harness — 8/11
+
+| ID | عنوان تصویر | وضعیت | پیاده‌سازی و شاهد / باقیمانده |
+| --- | --- | --- | --- |
+| D01 | AGENTS.md | ✓ | قواعد دائمی، مرزها، فرمان‌ها، migration/prompt/ranking/graph/eval و DoD |
+| D02 | MEMORY.md | ✓ | وضعیت جاری، تصمیم‌ها، نقشهٔ فایل‌ها، شواهد و محدودیت‌ها؛ محرمانه‌ها خارج‌اند |
+| D03 | Architecture Documentation | ✓ | index، گزارش جامع و6 نمودار واقعی، مستندات RAG/graph/search/state و workflow |
+| D04 | Architecture Enforcement | ◐ | AST در تست و CI، صفر تخلف جدید؛5 استثنای نام‌دارِ adapterهای نمایشی قدیمی باقی است |
+| D05 | Developer Commands | ✓ | Makefile: doctor/health، lint/test/build، معماری/secrets و eval؛ setup/import/migrate صریح و جدا |
+| D06 | Automated Testing | ✓ |338 backend،32 frontend و مسیرهای browser منتخب؛ مدل واقعی پیش‌فرض مسدود، هدف DB محافظت‌شده؛ همه87 ترکیب مرورگر اجرا نشده‌اند |
+| D07 | GitHub Actions | ○ | workflow نوشته و معادل محلی آن تست شده؛ نسخهٔ جدید تا زمان push در GitHub اجرا نشده است |
+| D08 | CI Quality Gates | ◐ | گیت‌های عملی محلی و فایل CI موجود؛ تأیید اجرای remote و branch protection تنظیم/تأیید نشده |
+| D09 | Agent Feedback Loops | ✓ | baseline→reproduce→targeted test→اصلاح→گیت→docs/memory؛ بدون loop خودمختار یا مجوز دورزدن guard |
+| D10 | Development Environment Safety | ✓ | رد production/DB نامناسب پیش از engine، schemaهای موقت، secrets خارج Git و @live opt-in؛ credential مستقل همچنان لازم است |
+| D11 | Definition of Done | ✓ | docs/development-harness.md و ارجاع در AGENTS؛ تست/خطا/امنیت/مستندات/محدودیت و وضعیت انتشار |
+
+## Operational Harness — 5/6
+
+| ID | عنوان تصویر | وضعیت | پیاده‌سازی و شاهد / باقیمانده |
+| --- | --- | --- | --- |
+| O01 | Health Checks | ✓ | /health و /ready،503 امن در خرابی DB؛ doctor و make health بدون LLM؛ schema009 و1167 مدل تأیید شده |
+| O02 | Resource Limits | ✓ | بدنه/ورودی/خروجی/call/timeout و concurrency محدود؛ حد concurrency در هر process است |
+| O03 | Concurrency Management | ✓ | owner/version/lease/idempotency، transaction کوتاه، quota اتمیک؛ آزمون رقابت نشست و100 admission |
+| O04 | Session Cleanup | ✓ | ai_maintenance دوره‌ای با batch محدود برای نشست/job/budget/metrics؛ تست حفظ نشست فعال و پاک‌سازی منقضی |
+| O05 | Load Testing | ✓ | تست محلیِ ایزوله100 درخواست با8 همزمانی و مدل جعلی؛1 موفق/19 conflict مورد انتظار advisor و80 دستی موفق؛ نتیجه ظرفیت تولید نیست |
+| O06 | Production Readiness | ○ | Local MVP قابل استفاده است؛ Docker/TLS/proxy/restore/بار واقعی/کیف پول و تأیید کیفیت نهایی هنوز مانع انتشار عمومی‌اند |
+
+## شواهد و نحوهٔ تکمیل باقی‌مانده
+
+- [گزارش جامع و پاسخ17 پرسش آمادگی](harness-engineering.md)
+- [گزارش ماشینی و hash کد آزموده‌شده](harness-validation-2026-12-01.json)
+- [تست بار محدود و سنجه‌های واقعی آن](harness-load-2026-12-01.json)
+- [راهنمای eval و معنای امتیازها](llmops-evaluations.md)
+- [فرمان‌ها و Definition of Done](development-harness.md)
+
+برای تیک‌زدن E08 باید ادمین اجرای Live جدید با سقف مشخص انجام دهد؛ صرف وجود دکمه یا
+امتیاز76 تست قطعی کافی نیست. برای D07 باید پس از push اجرای workflow واقعاً موفق شود؛
+خود push نیز branch protection را فعال نمی‌کند. برای O06 شواهد محیط واقعی استقرار و
+موارد High گزارش لازم‌اند. برای E01/E03/E04 دادهٔ انسانیِ داوری‌شده لازم است و با
+تولید خودکار برچسب جایگزین نمی‌شود. در این بررسی هیچ paid run یا push اجرا نشده است.

@@ -5,9 +5,10 @@ const selectMode = (page: import("@playwright/test").Page, name: string) =>
     .getByRole("button", { name, exact: false })
     .click();
 
-test("hybrid search keeps typed filters and nine comparable grounded results", async ({
+test("@live hybrid search keeps typed filters and nine comparable grounded results", async ({
   page,
 }, info) => {
+  test.skip(process.env.RAD_E2E_LIVE !== "1" || process.env.RAD_E2E_ALLOW_PAID !== "I_ACCEPT_BOUNDED_PAID_TESTS", "Live provider tests require explicit acknowledgement");
   test.setTimeout(90000);
   await page.goto("/finder");
   await selectMode(page, "جست‌وجوی ترکیبی");

@@ -8,9 +8,10 @@ const openAdvisor = async (page: import("@playwright/test").Page) => {
   await expect(page.locator("#advisor-query")).toBeEnabled();
 };
 
-test("real advisor clarifies, preserves constraints, confirms and resumes on refresh", async ({
+test("@live real advisor clarifies, preserves constraints, confirms and resumes on refresh", async ({
   page,
 }, info) => {
+  test.skip(process.env.RAD_E2E_LIVE !== "1" || process.env.RAD_E2E_ALLOW_PAID !== "I_ACCEPT_BOUNDED_PAID_TESTS", "Live provider tests require explicit acknowledgement");
   test.setTimeout(120000);
   await openAdvisor(page);
   let searches = 0;
@@ -102,9 +103,10 @@ test("real advisor clarifies, preserves constraints, confirms and resumes on ref
   await expect(page).toHaveURL(new RegExp(href!));
 });
 
-test("advisor retries a lost response idempotently and reset clears stored state", async ({
+test("@live advisor retries a lost response idempotently and reset clears stored state", async ({
   page,
 }) => {
+  test.skip(process.env.RAD_E2E_LIVE !== "1" || process.env.RAD_E2E_ALLOW_PAID !== "I_ACCEPT_BOUNDED_PAID_TESTS", "Live provider tests require explicit acknowledgement");
   test.setTimeout(90000);
   await openAdvisor(page);
   let first = true;

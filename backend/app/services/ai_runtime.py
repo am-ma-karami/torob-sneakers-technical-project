@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
+from app.core.observability import event
 from app.models.ai import AIBudget, AIMetric
 
 _request: ContextVar[dict | None] = ContextVar("ai_request", default=None)
@@ -23,7 +24,7 @@ _observations: ContextVar[list | None] = ContextVar("ai_observations", default=N
 _observation_limit = ContextVar('ai_observation_limit', default=32)
 _provider_details: ContextVar[dict | None] = ContextVar("ai_provider_details", default=None)
 _call_guard: ContextVar[object] = ContextVar('ai_call_guard', default=None)
-_slots = BoundedSemaphore(2)
+_slots = BoundedSemaphore(get_settings().ai_max_concurrency)
 _development_secret = secrets.token_bytes(32)
 logger = logging.getLogger('rad.ai')
 if not logger.handlers:
@@ -78,7 +79,7 @@ def request_scope(session, request, *, quota_class="public"):
         except ValueError:
             pass
     subject = hmac.new(secret, peer.encode(), hashlib.sha256).hexdigest()
-    context = dict(session=session, subject=subject,
+    context = dict(session=session, subject=subject, calls=0,
         factory=sessionmaker(session.get_bind(), expire_on_commit=False))
     if quota_class == 'evaluation':
         context.update(minute_limit=settings.evaluation_calls_per_minute,
@@ -136,6 +137,12 @@ def record_token_details(metadata):
 
 @contextmanager
 def provider_call(purpose, model):
+    context = _request.get()
+    if context:
+        if context["calls"] >= get_settings().ai_max_calls_per_operation:
+            event("ai_rejected", error_category="OPERATION_CALL_LIMIT", purpose=purpose)
+            raise AIQuotaExceeded("سقف پردازش این درخواست رسیده است؛ درخواست را ساده‌تر کن.")
+        context["calls"] += 1
     guard = _call_guard.get()
     if callable(guard):
         guard(purpose, model)
@@ -143,7 +150,6 @@ def provider_call(purpose, model):
     if not _slots.acquire(blocking=False):
         logger.info(json.dumps(dict(event='ai_rejected', reason='concurrency', purpose=purpose)))
         raise AIQuotaExceeded("هوش مصنوعی در حال پاسخ به درخواست‌های دیگر است؛ کمی بعد دوباره تلاش کن.")
-    context = _request.get()
     started = monotonic()
     outcome = dict(status="ok", input_tokens=None, output_tokens=None)
     details: dict = {}
@@ -160,6 +166,8 @@ def provider_call(purpose, model):
         raise
     finally:
         _slots.release()
+        event("ai_call", purpose=purpose, model=model, **outcome,
+              elapsed_ms=round((monotonic()-started)*1000, 2))
         logger.info(json.dumps(dict(event='ai_call', purpose=purpose, model=model,
             elapsed_ms=round((monotonic()-started)*1000,2), **outcome)))
         observations = _observations.get()

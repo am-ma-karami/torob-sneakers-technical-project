@@ -1,0 +1,22 @@
+# RAD documentation map
+
+Start with repository `MEMORY.md` for the current checkpoint, then read only the
+relevant row. Source, migrations and fresh checks override historical reports.
+
+| Task | Read | Code map |
+| --- | --- | --- |
+| Exact 45-item screenshot checklist | [harness-checklist.md](harness-checklist.md) | 33 verified within local scope,10 partial,2 unverified; per-item evidence |
+| Harness audit / current gaps | [harness-engineering.md](harness-engineering.md) | core/observability, services/llm, tests/test_harness |
+| Safe development / Definition of Done | [development-harness.md](development-harness.md), root AGENTS.md | Makefile, scripts/doctor, check_architecture, check_staged_secrets |
+| Fresh checkout / database | [setup.md](setup.md), [embeddings.md](embeddings.md) | config.py, db/session.py, alembic/versions |
+| Search / SQL / ranking | [hybrid-search.md](hybrid-search.md), [finder-experience.md](finder-experience.md) | services/recommendations, recommendation_scoring, search_intent |
+| Advisor / graph / state | [conversational-advisor.md](conversational-advisor.md) | services/advisor_graph, advisor_followup, requirement_changes, schemas/advisor_state |
+| RAG / evidence / historical answers | [agentic-rag.md](agentic-rag.md) | services/rag_context, rag_generation, core/ai_errors |
+| Eval workflow / gold / metrics | [llmops-evaluations.md](llmops-evaluations.md) | app/evaluations, api/evaluations, components/admin |
+| AI operation controls | [ai-reliability.md](ai-reliability.md), current harness report | ai_runtime, ai_jobs, ai_maintenance |
+| Commerce / sources | [data-contract.md](data-contract.md), [store-links.md](store-links.md), [domestic-crawls.md](domestic-crawls.md) | importers, repositories/offers |
+| UI / photography / 3D | [design-system.md](design-system.md), 3d-intro/ | frontend/components, styles, shoe-studio |
+
+Dated JSON reports are observations for their recorded source/dataset, not perpetual
+accuracy certificates. The current report is `harness-validation-2026-12-01.json`.
+Raw inputs, credentials, local caches and detailed private receipts stay outside Git.

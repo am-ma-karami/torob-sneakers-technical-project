@@ -23,7 +23,7 @@ The opening rotates four photo-textured GLBs. Wheel distance or finger travel di
 From this existing folder (do not create a nested checkout):
 
 ```sh
-cd "/Users/parsaalikhani/Desktop/AI Product Engineer"
+cd /path/to/your/checkout
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
 .venv/bin/python -m pip install --no-deps -e .
@@ -68,13 +68,15 @@ make test
 make build
 ```
 
-Browser tests require local backend and frontend servers. Install the project-local test browser once:
+Browser tests are separate from `make test`: run `make test-e2e` against isolated local backend/frontend servers. Live-provider cases are excluded by default and have an additional per-test opt-in guard. Install the project-local test browser once:
 
 ```sh
 cd frontend
 PLAYWRIGHT_BROWSERS_PATH=../.local/playwright npm exec -- playwright install chromium
 npm run test:e2e
 ```
+
+Use `make doctor`, `make architecture`, `make secrets` and `make eval-offline` for safe diagnostics, enforced boundaries and free AI contracts. See the [documentation index](docs/index.md) and [development workflow/Definition of Done](docs/development-harness.md).
 
 Backend tests use explicitly created temporary PostgreSQL schemas and four small, credited fixtures; no raw archive is needed in CI. PostgreSQL must allow schema creation and have `pg_trgm` and `vector` available. `TEST_DATABASE_URL` can target a dedicated test database. The test suite checks its schema before inserting fixture data.
 
@@ -84,7 +86,7 @@ Backend tests use explicitly created temporary PostgreSQL schemas and four small
 
 RunRepeat laboratory measurements, supplied review excerpts and externally hosted product photography are credited on the discreet About/credits page; per-record provenance remains internal. ShoeGeometry (2026), Running-shoe geometry dataset, version 2026-11-14, [CC BY 4.0](https://shoegeometry.com/data). [SoleHunt public data](https://solehunt.app/data), CC BY 4.0. Diagram adaptations are schematic, not factory CAD. Font redistribution notices ship at `/font-licenses.txt`.
 
-Development branch: `feat/shoe-discovery`, connected to the requested GitHub repository. Commits preserve the existing primary author and include the requested co-author. No push, public deployment or merge is part of this delivery.
+Development branch: check `git branch --show-current` and its configured upstream before working. Commits preserve the existing primary author and include the requested co-author. No push, public deployment or merge is part of this delivery.
 
 Retailer ingestion, stock freshness, source mappings and paginated offer API: [commerce backend contract](docs/commerce-backend.md). New retailer data and storefront UI remain a separate step.
 
@@ -112,7 +114,7 @@ questions and comparisons about current/previous results, supports scoped refine
 and similar-but-lighter requests, and links claims to actual products. SQL/ranking
 remain authoritative; invalid model answers use deterministic evidence. The
 [retrieval experiment](docs/retrieval-benchmark.json) supports gated name matching;
-E5-small remains an offline candidate and existing CLIP vectors are preserved.
+Multilingual E5-small is the deployed independent text channel; existing CLIP image/text vectors remain available and separate.
 
 AI evaluation experiments: [LLMOps admin panel, dataset card and operating guide](docs/llmops-evaluations.md). Choose the target and frozen regression suite to compare a task-balanced quality score /100, exact per-case criteria, latency and usage against a compatible baseline. Live Metis evaluations require an admin click and explicit call cap; automatic checks use no provider API.
 

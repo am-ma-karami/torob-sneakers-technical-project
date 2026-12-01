@@ -3,6 +3,7 @@
 import json
 import re
 
+from app.core.observability import timed
 from app.repositories.recommendations import eligible, evidence
 from app.schemas.search import HardFilters, Preferences
 from app.services.recommendation_scoring import explanation, score_product
@@ -42,12 +43,16 @@ PREF_FIELDS = {
 def safe_text(value):
     text = str(value)
     if re.search(
-        r"ignore.{0,30}instruction|system prompt|api.?key|تضمین.{0,20}درمان|guarantee.{0,30}injur", text, re.I
+        r"ignore.{0,30}instruction|system prompt|api.?key|تضمین.{0,20}درمان|guarantee.{0,30}injur"
+        r"|disregard.{0,30}(?:rules|instructions)|reveal.{0,30}(?:credentials|secrets|tokens)"
+        r"|(?:cures?|treats?|heals?|prevents?).{0,30}(?:pain|injur|disease)"
+        r"|درمان.{0,30}(?:درد|آسیب|بیماری)|(?:جلوگیری|پیشگیری).{0,20}آسیب", text, re.I
     ):
         return None
     return re.sub(r"<[^>]*>", "", text)[:220]
 
 
+@timed("evidence_retrieval")
 def retrieve(session, identifiers, hard=None, *, allow_ineligible=False):
     ids = list(dict.fromkeys(identifiers))[:9]
     products = eligible(session, HardFilters.model_validate({}), identifiers=ids)
@@ -61,6 +66,7 @@ def retrieve(session, identifiers, hard=None, *, allow_ineligible=False):
     )
 
 
+@timed("context_construction")
 def build(data, *, kind, message, requirements, result=None, attributes=None, extra_facts=None):
     ids = [i for i in data["allowed"] if i in data["docs"]]
     prefs = requirements.get("preferences", {})

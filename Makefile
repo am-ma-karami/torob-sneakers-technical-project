@@ -1,32 +1,55 @@
-.PHONY: migrate import backend frontend test lint build
+PYTHON := .venv/bin/python
+export PYTHONPATH := backend
+.PHONY: setup migrate import backend frontend test test-backend test-frontend test-e2e lint build architecture secrets doctor doctor-db health eval-offline eval-live check rates import-stores embeddings embeddings-status
+setup:
+	@test -d .venv || python3 -m venv .venv
+	$(PYTHON) -m pip install -r requirements.lock
+	$(PYTHON) -m pip install --no-deps -e .
+	npm --prefix frontend ci
 migrate:
 	.venv/bin/alembic upgrade head
 import:
-	.venv/bin/python -m app.importers.catalog
+	$(PYTHON) -m app.importers.catalog
 backend:
 	.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 frontend:
 	npm --prefix frontend run dev
+architecture:
+	$(PYTHON) scripts/check_architecture.py
+secrets:
+	$(PYTHON) scripts/check_staged_secrets.py --worktree
+doctor:
+	$(PYTHON) scripts/doctor.py
+doctor-db:
+	$(PYTHON) scripts/doctor.py --database
+health:
+	$(PYTHON) -c 'import urllib.request; [print(urllib.request.urlopen("http://127.0.0.1:8000/api/" + p, timeout=5).read().decode()) for p in ("health", "ready")]'
 lint:
 	.venv/bin/ruff check backend scripts
 	.venv/bin/mypy backend/app
 	npm --prefix frontend run lint
 	npm --prefix frontend run typecheck
-test:
+test-backend:
 	.venv/bin/pytest -q
+test-frontend:
 	npm --prefix frontend run test
-	npm --prefix frontend run test:e2e
+test: test-backend test-frontend
+# Deliberately separate: requires an isolated local running backend/frontend.
+# @live cases are excluded by default in Playwright configuration.
+test-e2e:
+	npm --prefix frontend run test:e2e -- $(ARGS)
 build:
 	npm --prefix frontend run build
-
-.PHONY: rates import-stores
+eval-offline:
+	$(PYTHON) -m app.evaluations --profile regression --output .local/evals/contract.json
+eval-live:
+	@echo 'Open http://127.0.0.1:5173/admin?section=evals and explicitly choose live mode and a call cap. No API called by this command.'
+check: architecture secrets lint test build
 rates:
-	.venv/bin/python -m app.services.exchange_rates
+	$(PYTHON) -m app.services.exchange_rates
 import-stores:
-	.venv/bin/python -m app.importers.store_links $(FILE)
-
-.PHONY: embeddings embeddings-status
+	$(PYTHON) -m app.importers.store_links $(FILE)
 embeddings:
-	.venv/bin/python -m app.embeddings --apply $(ARGS)
+	$(PYTHON) -m app.embeddings --apply $(ARGS)
 embeddings-status:
-	.venv/bin/python -m app.embeddings --status
+	$(PYTHON) -m app.embeddings --status

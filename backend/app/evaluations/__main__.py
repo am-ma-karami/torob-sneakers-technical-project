@@ -18,7 +18,9 @@ with SessionLocal() as session:
     run = create(session, RunInput(mode="contract", profile=args.profile), origin="cli-ci")
 deadline = monotonic() + 180
 while True:
-    run_next()
+    # Another worker may finish this run before we poll. Never consume a newly
+    # queued admin live run while fulfilling a contract-only CLI command.
+    run_next(identifier=run["id"], mode="contract")
     with SessionLocal() as check:
         current = detail(check, run["id"])
     if current["status"] not in ["queued", "running"] or monotonic() > deadline:

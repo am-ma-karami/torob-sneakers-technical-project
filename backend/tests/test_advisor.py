@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -181,6 +180,7 @@ def test_concurrent_turn_is_rejected_without_waiting(client, store):
 @pytest.mark.parametrize("message,hard", [("حداکثر وزن ۲۵۰ گرم", {"weight_max": 250}),
                                            ("Weight no more than 250 grams", {"weight_max": 250})])
 def test_langchain_adapter_uses_schema_and_current_turn_evidence(monkeypatch, message, hard):
+    from app.core.config import Settings
     seen = []
     class FakeModel:
         def __init__(self, **options):
@@ -193,7 +193,7 @@ def test_langchain_adapter_uses_schema_and_current_turn_evidence(monkeypatch, me
             return SearchIntent(hard_filters=HardFilters.model_validate(hard), semantic_query="light shoes",
                                 evidence={"hard_filters.weight_max": message})
     monkeypatch.setattr("app.services.llm.ChatOpenAI", FakeModel)
-    monkeypatch.setattr("app.services.llm.get_settings", lambda: SimpleNamespace(metis_model="gpt-6-luna", metis_api_key=SecretStr("test-only")))
+    monkeypatch.setattr("app.services.llm.get_settings", lambda: Settings(_env_file=None, metis_model="gpt-6-luna", metis_api_key=SecretStr("test-only")))
     result = advisor_intent.extract_turn(message, {}, None, ["Nike"])
     assert result.hard_filters.weight_max == 250
     assert seen[0]["max_completion_tokens"] == 4000 and seen[0]["max_retries"] == 0

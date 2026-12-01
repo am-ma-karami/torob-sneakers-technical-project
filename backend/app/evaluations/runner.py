@@ -244,10 +244,10 @@ def process(factory, identifier, stop=None, executor=execute):
         session.commit()
 
 
-def run_next(factory=SessionLocal, stop=None):
+def run_next(factory=SessionLocal, stop=None, *, identifier=None, mode=None):
     with factory.begin() as session:
         repository.recover(session)
-        row = repository.claim(session)
+        row = repository.claim(session, identifier=identifier, mode=mode)
         identifier = row.id if row else None
         owner = row.lease_owner if row else None
     if not identifier:

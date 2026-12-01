@@ -736,8 +736,15 @@ Dry-run reproduction found installer default cache differed from config's projec
 execution; both jobs in actual rerun46557368776 succeeded. No checks skipped/weakened.
 Public raw CI logs returned403 requiring repository admin rights; actual step status
 and successful rerun were verified through public REST. Branch API protected=false;
-branch protection was not configured, so D08 stays partial. Normal push verified09af
-and419e21d on remote; follow documentation delivery CI and verify final sync as well.
+branch protection was not configured, so D08 stays partial. Normal pushes verified09af,419e21d and91c3763; fresh final fetch/ls-remote matched91c3763
+with0/0 and clean worktree before the diagnostic follow-up. Later docs-only run46558589624
+passed frontend but failed pytest; no raw logs available unauthenticated, browser requires
+sign-in and no noninteractive API credential existed. Local reproduction with
+PYTHONHASHSEED=1:338 passed/41.03s, no paid calls. Do not invent a flaky-test root cause.
+Add CI JUnit XML plus always-run bounded failure/error annotations and artifact upload,
+so a repeat exposes exact failing tests through the public check API; no retry/skip or
+application change. YAML/Python/annotation escaping checked; follow diagnostic CI before
+final delivery. Prior419e21d CI success and91c3763 failure remain distinct observations.
 
 Full protected-admin Live run115ff3ed-fc44-42a0-a77f-8a868548a729 on clean419e21d,
 source52f7b2d3… (same app/evaluator/prompt/corpus as final harness audit):84 cases,

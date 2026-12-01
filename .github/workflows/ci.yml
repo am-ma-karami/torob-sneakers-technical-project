@@ -43,7 +43,28 @@ jobs:
         with:
           name: ai-contract-evaluation
           path: .local/evals/ci-contract.json
-      - run: pytest -q
+      - run: pytest -q --junitxml=.local/test-results/backend.xml
+      - name: Report backend test failures
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          report = Path('.local/test-results/backend.xml')
+          if report.exists():
+              def escape(value):
+                  return value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              for case in ET.parse(report).iter('testcase'):
+                  for failure in [*case.findall('failure'), *case.findall('error')]:
+                      title = case.get('classname', '') + '.' + case.get('name', '')
+                      message = failure.get('message', '') + '\n' + (failure.text or '')[-6000:]
+                      print('::error title=' + escape(title) + '::' + escape(message))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: .local/test-results/backend.xml
   frontend:
     runs-on: ubuntu-latest
     env:

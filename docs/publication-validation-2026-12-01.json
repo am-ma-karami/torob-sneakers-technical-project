@@ -43,7 +43,22 @@
       ]
     },
     "branch_protected_observed": false,
-    "branch_protection_changed": false
+    "branch_protection_changed": false,
+    "subsequent_documentation_run": {
+      "id": 46558589624,
+      "head_sha": "91c3763709b22d34b7928129c4b019e1b48ccb03",
+      "frontend": "success",
+      "backend": "failure",
+      "failed_step": "pytest",
+      "details_unavailable": "Public annotations provide only exit1; raw REST logs require authenticated repository access; browser also requires sign-in; no noninteractive existing GitHub API credential found.",
+      "local_reproduction": {
+        "command": "PYTHONHASHSEED=1 pytest -q --capture=sys --junitxml=...",
+        "passed": 338,
+        "seconds": 41.03,
+        "paid_calls": 0
+      },
+      "response": "Preserve original failure; add bounded JUnit failure annotations and artifact upload without retrying/skipping/weakening tests. Follow diagnostic CI run before final delivery."
+    }
   },
   "live_full": {
     "id": "115ff3ed-fc44-42a0-a77f-8a868548a729",
@@ -364,7 +379,8 @@
   "remaining": [
     "Repair and re-evaluate intermittent hiking/size extraction validation failure.",
     "Branch protection not enabled; CI success does not enforce required checks before direct pushes/merges.",
-    "Human relevance/fit calibration, complete dependency security review, production TLS/proxy/cookies, Docker verification, backup restoration and actual capacity/billing validation remain unverified."
+    "Human relevance/fit calibration, complete dependency security review, production TLS/proxy/cookies, Docker verification, backup restoration and actual capacity/billing validation remain unverified.",
+    "One later remote pytest run failed without public detail although prior remote and fresh local338 tests passed; diagnostic reporting added, root cause not yet asserted."
   ],
   "public_deployment_performed": false,
   "public_production_ready": false

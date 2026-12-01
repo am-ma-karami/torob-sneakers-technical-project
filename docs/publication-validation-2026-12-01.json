@@ -58,6 +58,32 @@
         "paid_calls": 0
       },
       "response": "Preserve original failure; add bounded JUnit failure annotations and artifact upload without retrying/skipping/weakening tests. Follow diagnostic CI run before final delivery."
+    },
+    "diagnostic_run": {
+      "id": 46559496541,
+      "head_sha": "218547ea7b9a1cdd0db03b97c673918ac08831f2",
+      "frontend": "success",
+      "backend": "failure",
+      "failed_test": "backend.tests.test_ai_delivery.test_http_load_with_real_database_and_no_paid_calls",
+      "observed": "0 successful advisor turns instead of exactly1; exact annotation exposed by JUnit reporter."
+    },
+    "concurrency_repair": {
+      "root_cause": "Admitted turn finalization also used NOWAIT. A competing admission briefly holding the same session row could make the sole admitted turn fail409 as well.",
+      "reproduction_before": "Controlled independent session row lock at graph completion caused409 instead of expected200. Test failed before application change.",
+      "fix": "Admission retains NOWAIT; only finalization waits, with transaction-local PostgreSQL lock_timeout=2s. Owner/version/lease/idempotency checks remain. No provider retry.",
+      "local_validation": {
+        "targeted_existing_and_new_tests": 28,
+        "targeted_seconds": 7.03,
+        "full_suite_before_parameter_expansion": 339,
+        "full_suite_seconds": 42.41,
+        "final_short_and_timeout_parameter_cases": 2,
+        "parameter_seconds": 2.74,
+        "ruff": "pass",
+        "mypy_modules": 96,
+        "architecture": "0 new violations;5 historical exceptions",
+        "secrets": "pass"
+      },
+      "final_remote_check": "Follow pushed repair workflow; do not infer success from earlier runs."
     }
   },
   "live_full": {
@@ -366,22 +392,41 @@
     "comparable_baseline": "No compatible final-protocol full live baseline; no formal improvement claim. New full run establishes a baseline.",
     "remaining_defect": "intent_hiking_size produced IntentUnavailable caused by ValueError twice across four total trials; exact rejected payload/rule is not retained in bounded diagnostic output, so no unproven root cause is asserted. Keep safety validation and expected output unchanged; investigate in a separately measured repair.",
     "human_quality": "No human calibration or population-accuracy claim. Intent micro-F1 excludes target errors and is not end-to-end accuracy.",
-    "judge": "Deterministic project graders over actual model outputs, no LLM-as-judge calls."
+    "judge": "Deterministic project graders over actual model outputs, no LLM-as-judge calls.",
+    "live_scope_after_repair": "Full paid evaluation is for pre-lock-repair application hash52f7b2d3; current19c28101 hash has source-matched76/76 free contracts and concurrency tests. No second full paid run or population-accuracy claim for repaired hash."
   },
   "changes": {
-    "application_code_changed": false,
+    "application_code_changed": true,
     "dependencies_changed": false,
     "schema_changed": false,
     "catalog_or_vectors_changed": false,
     "historical_eval_records_replaced": false,
-    "runtime_hash_matches_prior_harness_audit": true
+    "runtime_hash_matches_prior_harness_audit": true,
+    "post_live_runtime_hash": "19c2810121316aa3cbfd15b77f7d66eda35f3217f5033595d5e4c3ff3b0080dd",
+    "post_live_application_change": "Advisor repository finalization lock wait only; no prompt, evaluator, retrieval/ranking or model settings changed."
   },
   "remaining": [
     "Repair and re-evaluate intermittent hiking/size extraction validation failure.",
     "Branch protection not enabled; CI success does not enforce required checks before direct pushes/merges.",
-    "Human relevance/fit calibration, complete dependency security review, production TLS/proxy/cookies, Docker verification, backup restoration and actual capacity/billing validation remain unverified.",
-    "One later remote pytest run failed without public detail although prior remote and fresh local338 tests passed; diagnostic reporting added, root cause not yet asserted."
+    "Human relevance/fit calibration, complete dependency security review, production TLS/proxy/cookies, Docker verification, backup restoration and actual capacity/billing validation remain unverified."
   ],
   "public_deployment_performed": false,
-  "public_production_ready": false
+  "public_production_ready": false,
+  "post_repair_contract": {
+    "id": "b7348953-f9d5-47a8-a148-52e988da9ab9",
+    "code_hash": "19c2810121316aa3cbfd15b77f7d66eda35f3217f5033595d5e4c3ff3b0080dd",
+    "evaluator_hash": "f9d99514d6f6f8c8fa4d22ea8153a6fe628b80ec5db3894b0387d0bd65f255a6",
+    "suite_hash": "b23404d1c49162745db36a0ca65d8615ad2d12cc8f2485e6165b1efd1c29b3da",
+    "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+    "summary": {
+      "quality_score": 100.0,
+      "passed_cases": 76,
+      "selected_cases": 76,
+      "coverage": 1.0,
+      "gate": "pass",
+      "calls": 0,
+      "target_p50_ms": 3.09,
+      "target_p95_ms": 496.21
+    }
+  }
 }

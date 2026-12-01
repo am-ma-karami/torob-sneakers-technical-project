@@ -146,6 +146,47 @@ def test_admin_ai_metrics_requires_auth(client):
     assert client.get('/api/admin/analytics/ai').status_code == 401
 
 
+@pytest.mark.parametrize('release_delay, expected_status', [(.2, 200), (None, 409)])
+def test_admitted_turn_handles_competing_admission_lock(client, store, monkeypatch, release_delay, expected_status):
+    from threading import Event, Timer
+
+    locked, release = Event(), Event()
+    local_factory = factory(store)
+    state = client.get('/api/advisor/session').json()
+    calls = []
+    competitors = []
+
+    def competing_admission():
+        with local_factory() as other:
+            other.scalar(select(AdvisorSession).with_for_update())
+            locked.set()
+            assert release.wait(5)
+            other.rollback()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        def finish_graph(saved, *args, **kwargs):
+            calls.append(1)
+            competitors.append(pool.submit(competing_admission))
+            assert locked.wait(5)
+            if release_delay is not None:
+                Timer(release_delay, release.set).start()
+            return saved
+
+        monkeypatch.setattr(advisor_graph, 'run', finish_graph)
+        request = dict(request_id=str(uuid4()), version=state['version'], message='برای دویدن')
+        try:
+            response = client.post('/api/advisor/turn', json=request)
+        finally:
+            release.set()
+            for future in competitors:
+                future.result(timeout=5)
+        assert response.status_code == expected_status
+        if expected_status == 200:
+            assert response.json()['version'] == 1
+        assert client.post('/api/advisor/turn', json=request).status_code == expected_status
+        assert calls == [1]
+
+
 def test_http_load_with_real_database_and_no_paid_calls(store, monkeypatch):
     import asyncio
     import json

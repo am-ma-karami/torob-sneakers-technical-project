@@ -763,7 +763,10 @@ Task total87 actual admissions of announced100 cap,289931 input/13872 output tok
 Metis tariff, freshly confirmed unchanged; actual wallet debit unverified. No automatic
 paid retries or LLM-judge calls. Private controller/receipts at ignored
 `.local/evals/publication-20261201/`; results accessible through authenticated admin.
-No dependencies/migrations/catalog/vector/application-code changes in this follow-up.
+No dependencies/migrations/catalog/vector changes. Application change after the Live run
+is solely the session finalization locking repair below; no LLM prompt/evaluator/model/
+retrieval/ranking changes. Full Live83/84 is PRE-repair hash52f7b2d3, never relabel it
+as a new full paid run for the current hash.
 
 `docs/publication-validation-2026-12-01.json` records actual CI/model/cost evidence.
 Historical audit remains unchanged. `docs/harness-checklist.md` now35 verified/9 partial/
@@ -771,6 +774,18 @@ Historical audit remains unchanged. `docs/harness-checklist.md` now35 verified/9
 model answers pass. D08 branch protection partial; O06 public production still unverified.
 Index/eval guide link latest evidence. Fresh `make architecture secrets`, `git diff --check`,
 report totals/CI/source-hash assertions and local documentation link checks passed.
+Diagnostic run46559496541 on218547e exposed the exact HTTP load test failure:
+0 successful advisor turns instead of1. Root cause deterministically reproduced: graph
+completion under a competing short row lock makes NOWAIT finalization fail409 too.
+Fix `repositories/advisor.find(wait=True)` only at finalization; initial admission still
+NOWAIT. PostgreSQL transaction-local lock_timeout=2s bounds the wait, while current
+owner/version/lease and idempotency checks remain. No model retry or longer LLM transaction.
+Added controlled lock-holder test: failed409 before fix; after fix short lock200 and
+long lock409 within DB timeout; duplicate IDs never re-run graph.28 targeted passed/7.03s,
+complete339 passed/42.41s before final parametrization, then2 final variants passed/2.74s.
+Ruff/mypy96/architecture/secrets/diff checks passed. Fresh free contractb7348953-f9d5-47a8-
+a148-52e988da9ab9:76/76,100/gatepass,0calls, currenthash19c2810121316aa3cbfd15b77f7d66eda35f3217f5033595d5e4c3ff3b0080dd.
+Push repair with memory/report, follow final340-test remote CI and verify sync.
 Next repair should reproduce hiking/size rejection
 with controlled output capture, preserve safety/expected size semantics and measure a
 new explicitly budgeted full run; do not relabel focused results as full-suite accuracy.

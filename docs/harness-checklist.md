@@ -52,7 +52,7 @@
 | E05 | Grounding Evaluation | ✓ | value/unit/identity/wording/coverage/source و خطای جعلی tested؛ خروجی عمومی نیز کنترل می‌شود |
 | E06 | Conversation Evaluation | ✓ | expected هر turn، حفظ/تغییر نیاز، conflict، مرجع و state؛ graph واقعی با مدل جعلی و شواهد Live تاریخی |
 | E07 | Offline Evaluation | ✓ |76/76 روی نسخهٔ نهایی؛ CLI فقط ID خودش و mode=contract را claim می‌کند؛ صفر API |
-| E08 | Live LLM Evaluation | ✓ | اجرای کامل115ff3ed روی hash نهایی:83/84، امتیاز تجمیعی99.67، گیت قبول؛ خطای کوه/سایز حفظ شد. بازآزمایی همان نمونه2/3 موفق و گیت مردود؛ قابلیت eval تأیید شده، نه بی‌خطابودن مدل |
+| E08 | Live LLM Evaluation | ✓ | اجرای کامل115ff3ed پیش از اصلاح قفل نشست:83/84، امتیاز تجمیعی99.67، گیت قبول؛ خطای کوه/سایز حفظ شد. بازآزمایی همان نمونه2/3 موفق و گیت مردود؛ قابلیت eval تأیید شده، نه بی‌خطابودن مدل؛ اصلاح قفلِ بعدی76/76 قطعی دارد و اجرای پولی کامل دوباره نشده |
 | E09 | Regression Quality Gates | ✓ | exact case success، critical-zero، coverage کامل، baseline سازگار؛100→100 در دو اجرای سازگار همین نوبت |
 | E10 | Benchmark Reports | ✓ | JSON نسخه/مدل/prompt/corpus/زمان/usage/خطا و محدودیت‌ها؛ گزارش‌های تاریخی از نتایج تازه جدا هستند |
 
@@ -65,7 +65,7 @@
 | D03 | Architecture Documentation | ✓ | index، گزارش جامع و6 نمودار واقعی، مستندات RAG/graph/search/state و workflow |
 | D04 | Architecture Enforcement | ◐ | AST در تست و CI، صفر تخلف جدید؛5 استثنای نام‌دارِ adapterهای نمایشی قدیمی باقی است |
 | D05 | Developer Commands | ✓ | Makefile: doctor/health، lint/test/build، معماری/secrets و eval؛ setup/import/migrate صریح و جدا |
-| D06 | Automated Testing | ✓ |338 backend،32 frontend و مسیرهای browser منتخب؛ مدل واقعی پیش‌فرض مسدود، هدف DB محافظت‌شده؛ همه87 ترکیب مرورگر اجرا نشده‌اند |
+| D06 | Automated Testing | ✓ |ممیزی338 backend، سپس339 محلی و2 حالت قفلِ نهایی؛32 frontend و مسیرهای browser منتخب؛ مدل واقعی پیش‌فرض مسدود، هدف DB محافظت‌شده؛ همه87 ترکیب مرورگر اجرا نشده‌اند |
 | D07 | GitHub Actions | ✓ | اجرای واقعی46557368776 روی419e21d: هر دو job موفق؛ lint/types/unit/build و تست مرورگر منتخب، migration/import/eval قطعی و pytest در GitHub اجرا شدند |
 | D08 | CI Quality Gates | ◐ | گیت‌های محلی و remote موفق؛ API شاخه protected=false نشان می‌دهد، پس merge بدون گیت هنوز از راه branch protection ممنوع نشده است |
 | D09 | Agent Feedback Loops | ✓ | baseline→reproduce→targeted test→اصلاح→گیت→docs/memory؛ بدون loop خودمختار یا مجوز دورزدن guard |
@@ -93,7 +93,12 @@
 - [فرمان‌ها و Definition of Done](development-harness.md)
 
 E08 و D07 با شواهد جدید تکمیل شدند: اجرای واقعی مدل و هر دو job گیتهاب انجام شد.
-رفع خطای مسیر مرورگر در419e21d بدون حذف تست/گیت انجام شد. مجموع87 فراخوانی از سقف100،
+رفع خطای مسیر مرورگر در419e21d بدون حذف تست/گیت انجام شد. شکست بعدیِ تست بار با
+JUnit دقیق تشخیص داده شد: قفل NOWAIT در ذخیرهٔ نتیجه با درخواست رقیب برخورد می‌کرد.
+این ایراد با انتظار محدود2 ثانیه فقط در ذخیره اصلاح شد؛ ورودی رقیب همچنان سریع409 می‌گیرد.
+بازتولید قبل از اصلاح شکست خورد و بعد از آن339 تست کامل محلی و2 حالت قفل موفق بودند؛
+eval قطعیِ hash جدید76/76 است. اجرای پولی84 مورد قبل از این اصلاح قفل انجام شده و
+نباید امتیاز آن را اجرای کاملِ hash جدید نامید. مجموع87 فراخوانی از سقف100،
 289931 توکن ورودی و13872 خروجی؛ هزینهٔ تعرفه‌ای برآوردی `$0.020343037`، نه تأیید برداشت
 کیف پول. زمان اجرای کامل361.93 ثانیه؛ p50/p95 هدف3.69/9.49 ثانیه. داورهای این اجرا
 قطعی‌اند؛ پاسخ‌ها از مدل واقعی متیس `gpt-6-luna` هستند. خطای پردازش «برای کوه سایز42»

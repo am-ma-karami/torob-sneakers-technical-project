@@ -405,3 +405,15 @@ p50/p953.69/9.49s; focused-run wall17.77s. No automatic paid retries, code/promp
 corpus/re-embedding changes or hidden model-judge charges occurred in this validation.
 See [sanitized measured report](publication-validation-2026-12-01.json); detailed
 receipts remain ignored locally and are visible through authenticated admin run detail.
+
+
+A later remote load test exposed a real HTTP/session finalization race. A controlled
+lock-holder reproduced409 instead of200 before the fix. Only finalization now waits
+with transaction-local PostgreSQL lock_timeout=2s; admission stays NOWAIT. The complete
+local suite339 passed, then both final short-lock and timeout parameter cases passed.
+Free contract run `b7348953-f9d5-47a8-a148-52e988da9ab9` on new application hash
+`19c2810121316aa3cbfd15b77f7d66eda35f3217f5033595d5e4c3ff3b0080dd`
+passed76/76,100,0 calls. Prompt/evaluator/retrieval/model options did not change.
+The paid84-case result above belongs to the pre-lock-fix hash; it is not a new full
+paid evaluation of the repaired hash. Total paid admissions remain87, with no paid
+retries for the transport-only change. The independent hiking/size defect remains.

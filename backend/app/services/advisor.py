@@ -109,7 +109,7 @@ def turn(session, token, request):
             state["turns"] += 1
         # Any pending explanation is an insert owned by this operation; flush/commit it
         # with the resulting state below. All model calls already completed.
-        row = repository.find(session, hashed, lock=True)
+        row = repository.find(session, hashed, lock=True, wait=True)
         operation = session.get(AIJob, operation_id, populate_existing=True)
         if (row is None or row.expires_at <= datetime.now(timezone.utc) or
                 row.version != request.version or operation.status != "running" or operation.lease != lease or operation.lease_until <= datetime.now(timezone.utc)):

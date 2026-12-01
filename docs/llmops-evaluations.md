@@ -378,3 +378,30 @@ another paid whole-suite run. The report preserves that source distinction. Fina
 free contract76/76 passes; backend318 tests pass, Ruff and mypy92 modules pass.
 Frontend code was unchanged and its tests were not rerun in this task. No full
 paid v5.1 result or population-level accuracy claim is inferred from these results.
+
+
+## Authorized publication validation — 2026-12-01
+
+The complete live v5.1 suite ran on clean commit419e21d / application hash
+`52f7b2d3a4adab3d4c41ddc3506205e13dd9801ffae6b52c1903763e8deb3ac9`.
+Run `115ff3ed-fc44-42a0-a77f-8a868548a729`:83/84 cases pass,1 target validation error,
+macro exact-case score99.67, full coverage, no critical failures, gate pass. It uses
+real `gpt-6-luna` inference and deterministic graders; it is not population accuracy.
+There was no compatible final-protocol live baseline, so no formal improvement is
+claimed. This establishes a full-suite baseline for compatible future experiments.
+
+The failing synthetic query was `برای کوه سایز ۴۲ میخوام` (`intent_hiking_size`).
+The provider returned successfully; domain validation raised `ValueError`, wrapped
+as `IntentUnavailable`. Original rejected payload/specific rule is not in the bounded
+receipt, so root cause is not asserted. Focused run `b4dc63d8-f679-439f-bc4d-9b3763c9ba47`
+repeated that case3 times:2 passes,1 identical error. Because all repetitions must
+pass, that subset's exact-case score is0 and gate fail. This does not replace the
+full-suite83/84 result, and the defect remains open; no guard or gold was weakened.
+
+Total87 admissions within task cap100,289931 input tokens,13872 output tokens,
+no unknown usage, estimatedUSD0.020343037. Actual wallet debit is unverified. A fresh
+public tariff check matched the frozen Nov29 tariff. Full-run wall361.93s, target
+p50/p953.69/9.49s; focused-run wall17.77s. No automatic paid retries, code/prompt/
+corpus/re-embedding changes or hidden model-judge charges occurred in this validation.
+See [sanitized measured report](publication-validation-2026-12-01.json); detailed
+receipts remain ignored locally and are visible through authenticated admin run detail.

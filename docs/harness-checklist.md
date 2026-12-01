@@ -11,12 +11,12 @@
 | بخش | تأییدشده | ناقص | تأییدنشده | کل |
 | --- | ---: | ---: | ---: | ---: |
 | AI Runtime Harness | 14 | 4 | 0 | 18 |
-| Evaluation Harness | 6 | 4 | 0 | 10 |
-| Development Harness | 8 | 2 | 1 | 11 |
+| Evaluation Harness | 7 | 3 | 0 | 10 |
+| Development Harness | 9 | 2 | 0 | 11 |
 | Operational Harness | 5 | 0 | 1 | 6 |
-| جمع | **33** | **10** | **2** | **45** |
+| جمع | **35** | **9** | **1** | **45** |
 
-این33/45 «امتیاز دقت مدل» نیست؛ تعداد قابلیت‌های قابل تیک با دامنه و شواهد تعریف‌شده است.
+این35/45 «امتیاز دقت مدل» نیست؛ تعداد قابلیت‌های قابل تیک با دامنه و شواهد تعریف‌شده است.
 
 ## AI Runtime Harness — 14/18
 
@@ -41,7 +41,7 @@
 | R17 | Observability | ◐ | X-Request-ID و stage/error/count/usage در JSON logs و آمار محافظت‌شده؛ trace store دائمی و سنجه‌های کامل تولید نداریم |
 | R18 | Performance Optimization | ◐ | مسیر قطعی، cache، توضیح جدا و اندازه‌گیری محلی موجود؛ cold/warm، RSS، p99 و ظرفیت واقعیِ همین نسخه کامل بررسی نشده‌اند |
 
-## Evaluation Harness — 6/10
+## Evaluation Harness — 7/10
 
 | ID | عنوان تصویر | وضعیت | پیاده‌سازی و شاهد / باقیمانده |
 | --- | --- | --- | --- |
@@ -52,11 +52,11 @@
 | E05 | Grounding Evaluation | ✓ | value/unit/identity/wording/coverage/source و خطای جعلی tested؛ خروجی عمومی نیز کنترل می‌شود |
 | E06 | Conversation Evaluation | ✓ | expected هر turn، حفظ/تغییر نیاز، conflict، مرجع و state؛ graph واقعی با مدل جعلی و شواهد Live تاریخی |
 | E07 | Offline Evaluation | ✓ |76/76 روی نسخهٔ نهایی؛ CLI فقط ID خودش و mode=contract را claim می‌کند؛ صفر API |
-| E08 | Live LLM Evaluation | ◐ | زیرساخت ادمین با cap و سابقهٔ اجرای واقعی موجود؛ اجرای کاملِ بودجه‌دار روی نسخهٔ نهاییِ این harness هنوز انجام نشده |
+| E08 | Live LLM Evaluation | ✓ | اجرای کامل115ff3ed روی hash نهایی:83/84، امتیاز تجمیعی99.67، گیت قبول؛ خطای کوه/سایز حفظ شد. بازآزمایی همان نمونه2/3 موفق و گیت مردود؛ قابلیت eval تأیید شده، نه بی‌خطابودن مدل |
 | E09 | Regression Quality Gates | ✓ | exact case success، critical-zero، coverage کامل، baseline سازگار؛100→100 در دو اجرای سازگار همین نوبت |
 | E10 | Benchmark Reports | ✓ | JSON نسخه/مدل/prompt/corpus/زمان/usage/خطا و محدودیت‌ها؛ گزارش‌های تاریخی از نتایج تازه جدا هستند |
 
-## Development Harness — 8/11
+## Development Harness — 9/11
 
 | ID | عنوان تصویر | وضعیت | پیاده‌سازی و شاهد / باقیمانده |
 | --- | --- | --- | --- |
@@ -66,8 +66,8 @@
 | D04 | Architecture Enforcement | ◐ | AST در تست و CI، صفر تخلف جدید؛5 استثنای نام‌دارِ adapterهای نمایشی قدیمی باقی است |
 | D05 | Developer Commands | ✓ | Makefile: doctor/health، lint/test/build، معماری/secrets و eval؛ setup/import/migrate صریح و جدا |
 | D06 | Automated Testing | ✓ |338 backend،32 frontend و مسیرهای browser منتخب؛ مدل واقعی پیش‌فرض مسدود، هدف DB محافظت‌شده؛ همه87 ترکیب مرورگر اجرا نشده‌اند |
-| D07 | GitHub Actions | ○ | workflow نوشته و معادل محلی آن تست شده؛ نسخهٔ جدید تا زمان push در GitHub اجرا نشده است |
-| D08 | CI Quality Gates | ◐ | گیت‌های عملی محلی و فایل CI موجود؛ تأیید اجرای remote و branch protection تنظیم/تأیید نشده |
+| D07 | GitHub Actions | ✓ | اجرای واقعی46557368776 روی419e21d: هر دو job موفق؛ lint/types/unit/build و تست مرورگر منتخب، migration/import/eval قطعی و pytest در GitHub اجرا شدند |
+| D08 | CI Quality Gates | ◐ | گیت‌های محلی و remote موفق؛ API شاخه protected=false نشان می‌دهد، پس merge بدون گیت هنوز از راه branch protection ممنوع نشده است |
 | D09 | Agent Feedback Loops | ✓ | baseline→reproduce→targeted test→اصلاح→گیت→docs/memory؛ بدون loop خودمختار یا مجوز دورزدن guard |
 | D10 | Development Environment Safety | ✓ | رد production/DB نامناسب پیش از engine، schemaهای موقت، secrets خارج Git و @live opt-in؛ credential مستقل همچنان لازم است |
 | D11 | Definition of Done | ✓ | docs/development-harness.md و ارجاع در AGENTS؛ تست/خطا/امنیت/مستندات/محدودیت و وضعیت انتشار |
@@ -81,18 +81,26 @@
 | O03 | Concurrency Management | ✓ | owner/version/lease/idempotency، transaction کوتاه، quota اتمیک؛ آزمون رقابت نشست و100 admission |
 | O04 | Session Cleanup | ✓ | ai_maintenance دوره‌ای با batch محدود برای نشست/job/budget/metrics؛ تست حفظ نشست فعال و پاک‌سازی منقضی |
 | O05 | Load Testing | ✓ | تست محلیِ ایزوله100 درخواست با8 همزمانی و مدل جعلی؛1 موفق/19 conflict مورد انتظار advisor و80 دستی موفق؛ نتیجه ظرفیت تولید نیست |
-| O06 | Production Readiness | ○ | Local MVP قابل استفاده است؛ Docker/TLS/proxy/restore/بار واقعی/کیف پول و تأیید کیفیت نهایی هنوز مانع انتشار عمومی‌اند |
+| O06 | Production Readiness | ○ | Local MVP قابل استفاده است؛ Docker/TLS/proxy/restore/بار واقعی/کیف پول، کالیبراسیون انسانی و خطای Live باقی‌مانده هنوز مانع انتشار عمومی‌اند |
 
 ## شواهد و نحوهٔ تکمیل باقی‌مانده
 
+- [شواهد push، CI موفق و eval واقعی همین نسخه](publication-validation-2026-12-01.json)
 - [گزارش جامع و پاسخ17 پرسش آمادگی](harness-engineering.md)
 - [گزارش ماشینی و hash کد آزموده‌شده](harness-validation-2026-12-01.json)
 - [تست بار محدود و سنجه‌های واقعی آن](harness-load-2026-12-01.json)
 - [راهنمای eval و معنای امتیازها](llmops-evaluations.md)
 - [فرمان‌ها و Definition of Done](development-harness.md)
 
-برای تیک‌زدن E08 باید ادمین اجرای Live جدید با سقف مشخص انجام دهد؛ صرف وجود دکمه یا
-امتیاز76 تست قطعی کافی نیست. برای D07 باید پس از push اجرای workflow واقعاً موفق شود؛
-خود push نیز branch protection را فعال نمی‌کند. برای O06 شواهد محیط واقعی استقرار و
-موارد High گزارش لازم‌اند. برای E01/E03/E04 دادهٔ انسانیِ داوری‌شده لازم است و با
-تولید خودکار برچسب جایگزین نمی‌شود. در این بررسی هیچ paid run یا push اجرا نشده است.
+E08 و D07 با شواهد جدید تکمیل شدند: اجرای واقعی مدل و هر دو job گیتهاب انجام شد.
+رفع خطای مسیر مرورگر در419e21d بدون حذف تست/گیت انجام شد. مجموع87 فراخوانی از سقف100،
+289931 توکن ورودی و13872 خروجی؛ هزینهٔ تعرفه‌ای برآوردی `$0.020343037`، نه تأیید برداشت
+کیف پول. زمان اجرای کامل361.93 ثانیه؛ p50/p95 هدف3.69/9.49 ثانیه. داورهای این اجرا
+قطعی‌اند؛ پاسخ‌ها از مدل واقعی متیس `gpt-6-luna` هستند. خطای پردازش «برای کوه سایز42»
+در اجرای کامل و بازآزمایی دیده شد؛ امتیاز بالای کل جای آن خطا را نمی‌گیرد و اصلاح آن
+هنوز انجام نشده است. بازآزمایی تک‌نمونه، امتیاز کل84 نمونه را بازنویسی نمی‌کند.
+
+D08 همچنان ناقص است: API شاخه `protected=false` گزارش کرد؛ اجرای CI به‌تنهایی محافظت
+شاخه را فعال نمی‌کند. برای O06 شواهد محیط واقعی استقرار و موارد High گزارش لازم‌اند.
+برای E01/E03/E04 دادهٔ انسانیِ داوری‌شده لازم است و با تولید خودکار برچسب جایگزین نمی‌شود.
+گزارش ممیزی اولیه سابقهٔ قبل از push/Live است؛ گزارش انتشار بالا شاهد جدید این نوبت است.

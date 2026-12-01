@@ -5,7 +5,8 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
-| Exact 45-item screenshot checklist | [harness-checklist.md](harness-checklist.md) | 33 verified within local scope,10 partial,2 unverified; per-item evidence |
+| Exact 45-item screenshot checklist | [harness-checklist.md](harness-checklist.md) | 35 verified within tested scope,9 partial,1 unverified; per-item evidence |
+| Push / CI / actual-model validation | [publication-validation-2026-12-01.json](publication-validation-2026-12-01.json) | CI pass after browser-path fix; live83/84, focused2/3; remaining defect explicit |
 | Harness audit / current gaps | [harness-engineering.md](harness-engineering.md) | core/observability, services/llm, tests/test_harness |
 | Safe development / Definition of Done | [development-harness.md](development-harness.md), root AGENTS.md | Makefile, scripts/doctor, check_architecture, check_staged_secrets |
 | Fresh checkout / database | [setup.md](setup.md), [embeddings.md](embeddings.md) | config.py, db/session.py, alembic/versions |
@@ -18,5 +19,5 @@ relevant row. Source, migrations and fresh checks override historical reports.
 | UI / photography / 3D | [design-system.md](design-system.md), 3d-intro/ | frontend/components, styles, shoe-studio |
 
 Dated JSON reports are observations for their recorded source/dataset, not perpetual
-accuracy certificates. The current report is `harness-validation-2026-12-01.json`.
+accuracy certificates. The source audit is `harness-validation-2026-12-01.json`; the subsequent push, CI and actual-model evidence is `publication-validation-2026-12-01.json`.
 Raw inputs, credentials, local caches and detailed private receipts stay outside Git.

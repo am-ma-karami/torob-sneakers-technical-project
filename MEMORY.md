@@ -725,44 +725,47 @@ capacity/budget checks. Medium next work: persistent stage observability/monetar
 ceilings if required, retire5 old adapters, broader language/legacy-snapshot coverage.
 Do not claim universal correctness, human accuracy or production SLAs from this suite.
 
-## 45-item checklist and local commit authorization (2026-12-01)
+## Authorized publication / CI / actual-model validation (2026-12-01)
 
-User asked to verify the exact screenshot checklist and commit completed work, with
-push explicitly deferred. `docs/harness-checklist.md` maps all45 items to source/
-evidence: runtime14/18 verified, eval6/10, development8/11, operations5/6. Total33
-verified within local tested scope,10 partial,2 unverified; this is not model accuracy.
-Partial: cost/security/observability/performance, dataset/retrieval/ranking/current
-Live validation, old architecture adapters and remote CI gates. New GitHub Actions
-execution and public production readiness stay unticked. Human labels, budgeted
-fresh Live and actual deployment evidence cannot be replaced by synthetic passes.
-Documentation index links this mapping. The application hash still matches the
-338-test/76-contract audit; no runtime/UI behavior changed in this checklist task.
-Stage only the reviewed completed harness delivery plus its checklist/memory, with
-no unrelated pre-existing staging (none existed). Author/co-author recovered from
-recent Git commits. Never push this batch until the user separately requests it.
+User subsequently authorized normal push, follow/fix GitHub CI and budgeted final
+Live evaluation; public deployment remains unauthorized/out of scope.09af43f was
+pushed from clean state with a fresh fetch. First GitHub run46556532766: backend
+success, frontend browser step failed after lint/types/unit/build/install passed.
+Dry-run reproduction found installer default cache differed from config's project
+`.local/playwright`.419e21d fixes job-level PLAYWRIGHT_BROWSERS_PATH for install AND
+execution; both jobs in actual rerun46557368776 succeeded. No checks skipped/weakened.
+Public raw CI logs returned403 requiring repository admin rights; actual step status
+and successful rerun were verified through public REST. Branch API protected=false;
+branch protection was not configured, so D08 stays partial. Normal push verified09af
+and419e21d on remote; follow documentation delivery CI and verify final sync as well.
 
-Fresh checklist-delivery checks: `make architecture secrets` pass (0 new import
-violations,5 known adapters; no credential findings), targeted
-`pytest -q backend/tests/test_harness.py --basetemp=/private/tmp/rad-checklist-commit-1201 --capture=sys`:
-20 passed/1.08s. Reviewed48 files exactly match the47-file prior audited delivery
-plus the new checklist; app hash matches the338-test audit. New documentation links
-validated and unrelated staging was empty. Local commit requested; push withheld.
+Full protected-admin Live run115ff3ed-fc44-42a0-a77f-8a868548a729 on clean419e21d,
+source52f7b2d3… (same app/evaluator/prompt/corpus as final harness audit):84 cases,
+83 pass/1 error, macro score99.67, gate pass, coverage1,0 critical failures,84 calls.
+Wall361934.09ms, target p50/p953694.18/9492.58ms. The error is intent_hiking_size
+(`برای کوه سایز ۴۲ میخوام`): provider statusOK, domain ValueError wrapped in
+IntentUnavailable. Exact rejected payload/rule not retained; do not invent root cause.
+Explicit focused runb4dc63d8-f679-439f-bc4d-9b3763c9ba47:3 trials,2 pass/1 same error,
+subset exact-case score0/gate fail because all repeats must pass. Preserve original
+failure; defect remains open, no runtime/prompt/gold/guard modified to make it green.
+No compatible full live baseline: no formal improvement claim; this run establishes
+one. Human calibration remains unverified, numeric fields F1 excludes target errors.
 
-## Publication / CI / live validation — in progress (2026-12-01)
+Task total87 actual admissions of announced100 cap,289931 input/13872 output tokens,
+0 unknown usage,379707.95ms summed run wall. EstimatedUSD0.020343037 from frozen public
+Metis tariff, freshly confirmed unchanged; actual wallet debit unverified. No automatic
+paid retries or LLM-judge calls. Private controller/receipts at ignored
+`.local/evals/publication-20261201/`; results accessible through authenticated admin.
+No dependencies/migrations/catalog/vector/application-code changes in this follow-up.
 
-User explicitly asked to push and carry out CI plus budgeted final Live evaluation.
-Started clean at09af43f, fresh fetch1/0, normal push succeeded (local/remote0/0).
-GitHub Actions run46556532766 started on exact09af43f. Frontend lint/types/unit/build
-and browser installation passed, browser execution failed; public annotations expose
-exit1 only and raw-log REST access returned403 (repository admin permission needed).
-Static/dry-run reproduction found installer default cache differs from config's
-project `.local/playwright`. Set frontend job PLAYWRIGHT_BROWSERS_PATH to the same
-`${{ github.workspace }}/.local/playwright` for install AND test; no dependency or
-application behavior changes. First run backend job142332904058 completed successfully, including all pytest checks.
-Need publish/verify browser-path fix rerun; do not infer frontend success yet.
-Prepare fresh ignored controller/100-call ledger at `.local/evals/publication-20261201/`.
-No live call started yet. Must announce100 total cap, run full84/max91 through protected
-admin API after code CI is stable, inspect results and explicitly bounded retests if
-needed. No autonomous paid retries; do not expose private admin credentials.
-Finish with public measured report/checklist/MEMORY update and attributed authorized
-commits/push; follow final CI and verify remote. Public deployment remains out of scope.
+`docs/publication-validation-2026-12-01.json` records actual CI/model/cost evidence.
+Historical audit remains unchanged. `docs/harness-checklist.md` now35 verified/9 partial/
+1 unverified: D07 real CI and E08 live eval capability verified; E08 does not mean all
+model answers pass. D08 branch protection partial; O06 public production still unverified.
+Index/eval guide link latest evidence. Fresh `make architecture secrets`, `git diff --check`,
+report totals/CI/source-hash assertions and local documentation link checks passed.
+Next repair should reproduce hiking/size rejection
+with controlled output capture, preserve safety/expected size semantics and measure a
+new explicitly budgeted full run; do not relabel focused results as full-suite accuracy.
+Other next work: human relevance labels,5 historical adapter exceptions, observability,
+production security/TLS/proxy/Docker/backup restore/real capacity and billing ceilings.

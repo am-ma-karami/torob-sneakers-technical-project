@@ -81,7 +81,7 @@ export function AdvisorWorkspace({
     onError: async (error, body) => {
       if (!mounted.current) return;
       setRetry(
-        error instanceof AdvisorError && [409, 410].includes(error.status)
+        error instanceof AdvisorError && [409, 410, 422].includes(error.status)
           ? null
           : body,
       );

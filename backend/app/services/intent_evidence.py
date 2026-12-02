@@ -5,10 +5,17 @@ import unicodedata
 
 from app.core.taxonomy import normalize
 
+DAILY_WEAR = (
+    r"all[ -]day|تمام روز|روزمره|\beveryday\b|\b(?:daily|every\s+day)\s+(?:wear|use)\b|"
+    r"(?:روزانه|هر\s*روز)\s+(?:(?:بتونم|برای|مصرف)\s+)?"
+    r"(?:بپوش(?:م|یم)|پوشیدن|می\s*پوش(?:م|یم)|استفاده(?!\s+نمی)(?:\s+کن(?:م|یم))?)"
+)
+
+
 CATEGORY_TERMS = {
     "running-shoes": r"running|دویدن|دويدن",
     "walking-shoes": r"walking|پیاده",
-    "sneakers": r"sneaker|روزمره|casual",
+    "sneakers": r"sneaker|روزمره|casual|" + DAILY_WEAR,
     "training-shoes": r"training|gym|باشگاه|تمرین",
     "basketball-shoes": r"basketball|بسکتبال",
     "tennis-shoes": r"tennis|تنیس",

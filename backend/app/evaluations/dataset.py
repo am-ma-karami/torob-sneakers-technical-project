@@ -9,12 +9,12 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import ROOT, get_settings
-from app.evaluations.schema import EVALUATOR_VERSION, EvalSuite
+from app.evaluations.schema import EVALUATOR_VERSION, SCORE_VERSION, EvalSuite
 from app.services.llm import effective_options
 
 APP_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ROOT if (ROOT / "requirements.lock").is_file() else Path.cwd()
-DATASET = APP_DIR / "content/evals/shoe-v5.json"
+DATASET = APP_DIR / "content/evals/shoe-v6.1.json"
 
 
 def digest(value):
@@ -133,7 +133,7 @@ def suite_info():
         task_counts=dict(Counter(c.task for c in suite.cases)),
         split_counts=dict(Counter(c.split for c in suite.cases)),
         human_reviewed=0,
-        score_version="task-balanced-exact-v2",
+        score_version=SCORE_VERSION,
         targets={
             target: {
                 mode: {

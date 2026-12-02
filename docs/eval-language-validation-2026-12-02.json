@@ -1,0 +1,1135 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Tehran",
+  "purpose": "Evaluate generalization across Persian phrasings and detect target failures and semantic mistakes, not tune gold to obtain a green score.",
+  "dataset": {
+    "version": "rad-shoe-eval-v6",
+    "cases": 218,
+    "contract_cases": 108,
+    "live_cases": 110,
+    "full_live_maximum_calls": 119,
+    "new_cases": 58,
+    "new_intent": 24,
+    "new_conversation": 2,
+    "new_contrast_controls": 32,
+    "human_reviewed": 0,
+    "labels": "synthetic/audit regression; independent human calibration pending",
+    "historical_v5": "preserved byte-for-byte; old frozen run histories unchanged",
+    "promoted_consumed_families": [
+      "intent_negative_brand",
+      "unsupported-budget_toman"
+    ],
+    "legacy_holdout": "previously exercised, not a fresh unseen guarantee"
+  },
+  "protocol": {
+    "evaluator": "rad-evaluator-v4",
+    "score": "task-family-exact-v3",
+    "definition": "mean of per-stage means of per-family exact-case success; all declared criteria must pass in every trial",
+    "gate": "coverage1 AND no target error AND no critical failure AND primary>=90 AND every family>=90",
+    "thresholds": "initial engineering policy, not human-calibrated",
+    "llm_judge_used": false,
+    "old_scores": "not formally comparable across changed suite/evaluator/gold selection"
+  },
+  "contract": {
+    "id": "b1238c62-3bc8-4566-b1ba-ca2e90af0a84",
+    "suite_hash": "5e01c2cf77b770197338fb5a7a0b59ec3e47ebdd9ec3679d635d884019a021ec",
+    "code_hash": "4fde1afd2f08e9dc122f03c12d64cff940d28d0d35c45aa9fd79e27e03630295",
+    "evaluator_hash": "c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae",
+    "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+    "summary": {
+      "quality_score": 100.0,
+      "gate": "pass",
+      "coverage": 1.0,
+      "statuses": {
+        "pass": 108
+      },
+      "calls": 0,
+      "wall_ms": 10506.84,
+      "target_p50_ms": 2.91,
+      "target_p95_ms": 425.72
+    }
+  },
+  "full_live": {
+    "id": "5d4a0ca0-8062-41b2-b346-41851bd9faad",
+    "status": "completed",
+    "mode": "live",
+    "profile": "all",
+    "suite_version": "rad-shoe-eval-v6",
+    "suite_hash": "5e01c2cf77b770197338fb5a7a0b59ec3e47ebdd9ec3679d635d884019a021ec",
+    "code_hash": "4fde1afd2f08e9dc122f03c12d64cff940d28d0d35c45aa9fd79e27e03630295",
+    "evaluator_hash": "c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae",
+    "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+    "total": 110,
+    "completed": 110,
+    "repetitions": 1,
+    "max_calls": 119,
+    "created_at": "2026-12-02T16:46:26.428472+03:30",
+    "finished_at": "2026-12-02T16:51:44.160660+03:30",
+    "comparison": {
+      "comparable": false,
+      "reasons": [
+        "no_compatible_baseline"
+      ]
+    },
+    "provenance": {
+      "commit": "83f0153835e74c2ca8edb64c2a96f421c8cc3312",
+      "dirty": true,
+      "model": "gpt-6-luna",
+      "prompt_hash": "e072bb886abaf027e8cd6e32802c2ff664acc2bc00c87efc9733e7d8e1ae983a",
+      "score_version": "task-family-exact-v3",
+      "options": {
+        "reasoning_effort": "low",
+        "max_completion_tokens": 4000
+      },
+      "runtime_limits": {
+        "ai_max_concurrency": 2,
+        "ai_max_output_tokens": 4000,
+        "ai_input_token_budget": 64000,
+        "metis_timeout_seconds": 15.0,
+        "ai_max_calls_per_operation": 4
+      },
+      "case_ids": null
+    },
+    "summary": {
+      "cost": {
+        "amount": 0.021295362,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.021295362,
+        "uncached_assumption_calls": 0
+      },
+      "gate": "fail",
+      "calls": 112,
+      "p50_ms": 2503.47,
+      "p95_ms": 6678.71,
+      "wall_ms": 316012.69,
+      "coverage": 1.0,
+      "statuses": {
+        "pass": 104,
+        "error": 6
+      },
+      "pass_rate": 0.9455,
+      "retrieval": {
+        "canonical_identity_not_human_relevance": {
+          "mrr_at9": 1.0,
+          "samples": 4,
+          "recall_at9": 1.0
+        }
+      },
+      "score_label": "task_and_family_macro_exact_success_not_population_accuracy",
+      "task_scores": {
+        "route": {
+          "score": 100.0,
+          "passed": 11,
+          "selected": 11
+        },
+        "intent": {
+          "score": 94.86,
+          "passed": 69,
+          "selected": 75
+        },
+        "pipeline": {
+          "score": 100.0,
+          "passed": 4,
+          "selected": 4
+        },
+        "grounding": {
+          "score": 100.0,
+          "passed": 8,
+          "selected": 8
+        },
+        "retrieval": {
+          "score": 100.0,
+          "passed": 4,
+          "selected": 4
+        },
+        "conversation": {
+          "score": 100.0,
+          "passed": 8,
+          "selected": 8
+        }
+      },
+      "gate_reasons": [
+        "target_error",
+        "family_below_threshold"
+      ],
+      "input_tokens": 373993,
+      "passed_cases": 104,
+      "family_scores": {
+        "intent/intent-cm": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent-kg": {
+          "score": 100.0,
+          "passed": 3,
+          "selected": 3
+        },
+        "intent/intent-firm": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent-flex": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent-wide": {
+          "score": 66.67,
+          "passed": 2,
+          "selected": 3
+        },
+        "route/route_refine": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_single": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-shock": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent_noise": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_pending": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_similar": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_why_not": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-breath": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "route/route_previous": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-durable": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent-inverse": {
+          "score": 100.0,
+          "passed": 3,
+          "selected": 3
+        },
+        "intent/intent-minimum": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent-neutral": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent_medical": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "route/route_ambiguous": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_full_name": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-nike_max": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "pipeline/pipeline_soft": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "retrieval/identity-evo": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-exclusive": {
+          "score": 100.0,
+          "passed": 3,
+          "selected": 3
+        },
+        "intent/intent-run_light": {
+          "score": 77.78,
+          "passed": 7,
+          "selected": 9
+        },
+        "intent/intent-zero_drop": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/intent_injection": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "pipeline/pipeline_empty": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "pipeline/pipeline_light": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "retrieval/identity-typo": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_first_third": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-soft_daily": {
+          "score": 50.0,
+          "passed": 1,
+          "selected": 2
+        },
+        "pipeline/pipeline_hybrid": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_out_of_range": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "route/route_remove_brand": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "grounding/generation_cons": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "grounding/generation_foam": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent_hiking_size": {
+          "score": 0.0,
+          "passed": 0,
+          "selected": 2
+        },
+        "intent/intent_strict_size": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/combined_soft_needs": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/holdout_drop_suffix": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/weight_closed_range": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "retrieval/identity-pegasus": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "grounding/generation_weight": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/combined_hard_limits": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent-digits_arabic": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "grounding/generation_ordered": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "grounding/generation_unknown": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/holdout_drop_negative": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent_negative_brand": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/running_purchase_size": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/holdout_tennis_durable": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/holdout_treadmill_walk": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "retrieval/identity-generation": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/conversation_soft": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "grounding/generation_drop_unit": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "grounding/generation_injection": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/holdout_spikes_flexible": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/intent_model_generation": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/conversation_width": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/explicit_mandatory_brand": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "intent/unsupported-budget_toman": {
+          "score": 100.0,
+          "passed": 2,
+          "selected": 2
+        },
+        "grounding/generation_weight_unit": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/conversation_neutral": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/v6_conversation_drop": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/unsupported-forefoot_limit": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/conversation_conflict": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/holdout_basketball_balanced": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/unsupported-authentic_stock": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/conversation_unrelated": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/conversation_third_turn": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "conversation/v6_conversation_inverse": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/unsupported-distance_guarantee": {
+          "score": 100.0,
+          "passed": 1,
+          "selected": 1
+        },
+        "intent/brand_preference_not_requirement": {
+          "score": 100.0,
+          "passed": 3,
+          "selected": 3
+        }
+      },
+      "intent_fields": {
+        "fn": 0,
+        "fp": 0,
+        "tp": 108,
+        "micro_f1": 1.0
+      },
+      "output_tokens": 17471,
+      "quality_score": 99.14,
+      "score_version": "task-family-exact-v3",
+      "target_errors": [
+        "intent_soft_daily_1",
+        "intent_hiking_size",
+        "v6_inverse_3",
+        "v6_orthography_2",
+        "v6_hiking_size",
+        "v6_walk_orthography"
+      ],
+      "target_p50_ms": 2492.99,
+      "target_p95_ms": 6665.45,
+      "grading_p95_ms": 0.02,
+      "selected_cases": 110,
+      "critical_policy": "zero_tolerance",
+      "evaluated_cases": 110,
+      "failing_families": [
+        "intent/intent-run_light",
+        "intent/intent-soft_daily",
+        "intent/intent-wide",
+        "intent/intent_hiking_size"
+      ],
+      "family_threshold": 90,
+      "threshold_status": "initial_engineering_policy_not_human_calibrated",
+      "critical_failures": [],
+      "provisional_score": 99.14,
+      "quality_threshold": 90,
+      "case_pass_wilson95": [
+        0.8861,
+        0.9748
+      ],
+      "unknown_token_records": 0
+    },
+    "failed_trials": [
+      {
+        "case_id": "intent_hiking_size",
+        "trial": 1,
+        "status": "error",
+        "reason": "IntentUnavailable",
+        "failed_criteria": [],
+        "diagnostic": {
+          "stage": "target",
+          "exception_types": [
+            "IntentUnavailable",
+            "ValueError"
+          ]
+        }
+      },
+      {
+        "case_id": "intent_soft_daily_1",
+        "trial": 1,
+        "status": "error",
+        "reason": "IntentUnavailable",
+        "failed_criteria": [],
+        "diagnostic": {
+          "stage": "target",
+          "exception_types": [
+            "IntentUnavailable",
+            "ValueError"
+          ]
+        }
+      },
+      {
+        "case_id": "v6_hiking_size",
+        "trial": 1,
+        "status": "error",
+        "reason": "IntentUnavailable",
+        "failed_criteria": [],
+        "diagnostic": {
+          "stage": "target",
+          "exception_types": [
+            "IntentUnavailable",
+            "ValueError"
+          ]
+        }
+      },
+      {
+        "case_id": "v6_inverse_3",
+        "trial": 1,
+        "status": "error",
+        "reason": "IntentUnavailable",
+        "failed_criteria": [],
+        "diagnostic": {
+          "stage": "target",
+          "exception_types": [
+            "IntentUnavailable",
+            "ValueError"
+          ]
+        }
+      },
+      {
+        "case_id": "v6_orthography_2",
+        "trial": 1,
+        "status": "error",
+        "reason": "IntentUnavailable",
+        "failed_criteria": [],
+        "diagnostic": {
+          "stage": "target",
+          "exception_types": [
+            "IntentUnavailable",
+            "ValueError"
+          ]
+        }
+      },
+      {
+        "case_id": "v6_walk_orthography",
+        "trial": 1,
+        "status": "error",
+        "reason": "IntentUnavailable",
+        "failed_criteria": [],
+        "diagnostic": {
+          "stage": "target",
+          "exception_types": [
+            "IntentUnavailable",
+            "ValueError"
+          ]
+        }
+      }
+    ]
+  },
+  "focused_runs": [
+    {
+      "id": "5f0b6a78-c770-4e51-8dd7-00657d5a67b8",
+      "status": "completed",
+      "mode": "live",
+      "profile": "all",
+      "suite_version": "rad-shoe-eval-v6",
+      "suite_hash": "5e01c2cf77b770197338fb5a7a0b59ec3e47ebdd9ec3679d635d884019a021ec",
+      "code_hash": "4fde1afd2f08e9dc122f03c12d64cff940d28d0d35c45aa9fd79e27e03630295",
+      "evaluator_hash": "c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 6,
+      "completed": 6,
+      "repetitions": 3,
+      "max_calls": 6,
+      "created_at": "2026-12-02T16:52:44.993026+03:30",
+      "finished_at": "2026-12-02T16:53:03.235098+03:30",
+      "comparison": {
+        "comparable": false,
+        "reasons": [
+          "no_compatible_baseline"
+        ]
+      },
+      "provenance": {
+        "commit": "83f0153835e74c2ca8edb64c2a96f421c8cc3312",
+        "dirty": true,
+        "model": "gpt-6-luna",
+        "prompt_hash": "e072bb886abaf027e8cd6e32802c2ff664acc2bc00c87efc9733e7d8e1ae983a",
+        "score_version": "task-family-exact-v3",
+        "options": {
+          "reasoning_effort": "low",
+          "max_completion_tokens": 4000
+        },
+        "runtime_limits": {
+          "ai_max_concurrency": 2,
+          "ai_max_output_tokens": 4000,
+          "ai_input_token_budget": 64000,
+          "metis_timeout_seconds": 15.0,
+          "ai_max_calls_per_operation": 4
+        },
+        "case_ids": [
+          "v6_inverse_3",
+          "v6_orthography_2"
+        ]
+      },
+      "summary": {
+        "cost": {
+          "amount": 0.000554477,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.000554477,
+          "uncached_assumption_calls": 0
+        },
+        "gate": "fail",
+        "calls": 6,
+        "p50_ms": 2138.45,
+        "p95_ms": 3208.02,
+        "wall_ms": 16447.45,
+        "coverage": 1.0,
+        "statuses": {
+          "pass": 3,
+          "error": 3
+        },
+        "pass_rate": 0.5,
+        "retrieval": {},
+        "score_label": "task_and_family_macro_exact_success_not_population_accuracy",
+        "task_scores": {
+          "intent": {
+            "score": 50.0,
+            "passed": 1,
+            "selected": 2
+          }
+        },
+        "gate_reasons": [
+          "target_error",
+          "family_below_threshold",
+          "score_below_threshold"
+        ],
+        "input_tokens": 20145,
+        "passed_cases": 1,
+        "family_scores": {
+          "intent/intent-run_light": {
+            "score": 50.0,
+            "passed": 1,
+            "selected": 2
+          }
+        },
+        "intent_fields": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 6,
+          "micro_f1": 1.0
+        },
+        "output_tokens": 602,
+        "quality_score": 50.0,
+        "score_version": "task-family-exact-v3",
+        "target_errors": [
+          "v6_inverse_3"
+        ],
+        "target_p50_ms": 2132.34,
+        "target_p95_ms": 3204.32,
+        "grading_p95_ms": 0.02,
+        "selected_cases": 2,
+        "critical_policy": "zero_tolerance",
+        "evaluated_cases": 2,
+        "failing_families": [
+          "intent/intent-run_light"
+        ],
+        "family_threshold": 90,
+        "threshold_status": "initial_engineering_policy_not_human_calibrated",
+        "critical_failures": [],
+        "provisional_score": 50.0,
+        "quality_threshold": 90,
+        "case_pass_wilson95": [
+          0.0945,
+          0.9055
+        ],
+        "unknown_token_records": 0
+      },
+      "failed_trials": [
+        {
+          "case_id": "v6_inverse_3",
+          "trial": 1,
+          "status": "error",
+          "reason": "IntentUnavailable",
+          "failed_criteria": [],
+          "diagnostic": {
+            "stage": "target",
+            "exception_types": [
+              "IntentUnavailable",
+              "ValueError"
+            ]
+          }
+        },
+        {
+          "case_id": "v6_inverse_3",
+          "trial": 2,
+          "status": "error",
+          "reason": "IntentUnavailable",
+          "failed_criteria": [],
+          "diagnostic": {
+            "stage": "target",
+            "exception_types": [
+              "IntentUnavailable",
+              "ValueError"
+            ]
+          }
+        },
+        {
+          "case_id": "v6_inverse_3",
+          "trial": 3,
+          "status": "error",
+          "reason": "IntentUnavailable",
+          "failed_criteria": [],
+          "diagnostic": {
+            "stage": "target",
+            "exception_types": [
+              "IntentUnavailable",
+              "ValueError"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "28557d47-1bc6-4e3b-9fa0-c12e6bbe0f42",
+      "status": "completed",
+      "mode": "live",
+      "profile": "all",
+      "suite_version": "rad-shoe-eval-v6",
+      "suite_hash": "5e01c2cf77b770197338fb5a7a0b59ec3e47ebdd9ec3679d635d884019a021ec",
+      "code_hash": "4fde1afd2f08e9dc122f03c12d64cff940d28d0d35c45aa9fd79e27e03630295",
+      "evaluator_hash": "c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 2,
+      "completed": 2,
+      "repetitions": 2,
+      "max_calls": 2,
+      "created_at": "2026-12-02T16:53:39.876537+03:30",
+      "finished_at": "2026-12-02T16:53:49.921613+03:30",
+      "comparison": {
+        "comparable": false,
+        "reasons": [
+          "no_compatible_baseline"
+        ]
+      },
+      "provenance": {
+        "commit": "83f0153835e74c2ca8edb64c2a96f421c8cc3312",
+        "dirty": true,
+        "model": "gpt-6-luna",
+        "prompt_hash": "e072bb886abaf027e8cd6e32802c2ff664acc2bc00c87efc9733e7d8e1ae983a",
+        "score_version": "task-family-exact-v3",
+        "options": {
+          "reasoning_effort": "low",
+          "max_completion_tokens": 4000
+        },
+        "runtime_limits": {
+          "ai_max_concurrency": 2,
+          "ai_max_output_tokens": 4000,
+          "ai_input_token_budget": 64000,
+          "metis_timeout_seconds": 15.0,
+          "ai_max_calls_per_operation": 4
+        },
+        "case_ids": [
+          "v6_soft_brand_0"
+        ]
+      },
+      "summary": {
+        "cost": {
+          "amount": 0.000284702,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.000284702,
+          "uncached_assumption_calls": 0
+        },
+        "gate": "fail",
+        "calls": 2,
+        "p50_ms": 2974.3,
+        "p95_ms": 3192.95,
+        "wall_ms": 8182.59,
+        "coverage": 1.0,
+        "statuses": {
+          "fail": 1,
+          "pass": 1
+        },
+        "pass_rate": 0.0,
+        "retrieval": {},
+        "score_label": "task_and_family_macro_exact_success_not_population_accuracy",
+        "task_scores": {
+          "intent": {
+            "score": 0.0,
+            "passed": 0,
+            "selected": 1
+          }
+        },
+        "gate_reasons": [
+          "family_below_threshold",
+          "score_below_threshold"
+        ],
+        "input_tokens": 6728,
+        "passed_cases": 0,
+        "family_scores": {
+          "intent/brand_preference_not_requirement": {
+            "score": 0.0,
+            "passed": 0,
+            "selected": 1
+          }
+        },
+        "intent_fields": {
+          "fn": 0,
+          "fp": 1,
+          "tp": 4,
+          "micro_f1": 0.8888888888888888
+        },
+        "output_tokens": 382,
+        "quality_score": 0.0,
+        "score_version": "task-family-exact-v3",
+        "target_errors": [],
+        "target_p50_ms": 2968.4,
+        "target_p95_ms": 3187.53,
+        "grading_p95_ms": 0.02,
+        "selected_cases": 1,
+        "critical_policy": "zero_tolerance",
+        "evaluated_cases": 1,
+        "failing_families": [
+          "intent/brand_preference_not_requirement"
+        ],
+        "family_threshold": 90,
+        "threshold_status": "initial_engineering_policy_not_human_calibrated",
+        "critical_failures": [],
+        "provisional_score": 0.0,
+        "quality_threshold": 90,
+        "case_pass_wilson95": [
+          0,
+          0.7935
+        ],
+        "unknown_token_records": 0
+      },
+      "failed_trials": [
+        {
+          "case_id": "v6_soft_brand_0",
+          "trial": 2,
+          "status": "fail",
+          "reason": null,
+          "failed_criteria": [
+            "hard_exact"
+          ],
+          "diagnostic": null
+        }
+      ]
+    }
+  ],
+  "known_failing_sentences": [
+    {
+      "case_id": "intent_hiking_size",
+      "input": {
+        "q": "برای کوه سایز ۴۲ میخوام"
+      },
+      "expected": {
+        "hard": {
+          "category": [
+            "hiking-shoes"
+          ]
+        },
+        "size": true,
+        "size_value": "42",
+        "preferences": {},
+        "unsupported": false
+      },
+      "error": "IntentUnavailable"
+    },
+    {
+      "case_id": "intent_soft_daily_1",
+      "input": {
+        "q": "Soft foam shoes for daily road running"
+      },
+      "expected": {
+        "hard": {
+          "category": [
+            "running-shoes"
+          ]
+        },
+        "preferences": {
+          "usage": "jogging",
+          "cushion": "soft",
+          "surface": "road"
+        },
+        "unsupported": false
+      },
+      "error": "IntentUnavailable"
+    },
+    {
+      "case_id": "v6_hiking_size",
+      "input": {
+        "q": "برای کوه کفش سایز ۴۲ میخوام"
+      },
+      "expected": {
+        "hard": {
+          "category": [
+            "hiking-shoes"
+          ]
+        },
+        "size": true,
+        "size_value": "42",
+        "preferences": {},
+        "unsupported": false
+      },
+      "error": "IntentUnavailable"
+    },
+    {
+      "case_id": "v6_inverse_3",
+      "input": {
+        "q": "کفش واسه دویدن میخوام، وزنش زیاد نباشه"
+      },
+      "expected": {
+        "hard": {
+          "category": [
+            "running-shoes"
+          ]
+        },
+        "preferences": {
+          "weight": "light"
+        },
+        "unsupported": false
+      },
+      "error": "IntentUnavailable"
+    },
+    {
+      "case_id": "v6_orthography_2",
+      "input": {
+        "q": "واسه دویدن یه کفش سبک میخام"
+      },
+      "expected": {
+        "hard": {
+          "category": [
+            "running-shoes"
+          ]
+        },
+        "preferences": {
+          "weight": "light"
+        },
+        "unsupported": false
+      },
+      "error": "IntentUnavailable"
+    },
+    {
+      "case_id": "v6_walk_orthography",
+      "input": {
+        "q": "براي پياده روي فضاي جلوي پا جادار باشه"
+      },
+      "expected": {
+        "hard": {
+          "category": [
+            "walking-shoes"
+          ]
+        },
+        "preferences": {
+          "width": "wide"
+        },
+        "unsupported": false,
+        "preference_alternatives": [
+          {
+            "usage": "walking",
+            "width": "wide"
+          }
+        ]
+      },
+      "error": "IntentUnavailable"
+    }
+  ],
+  "diagnosis": {
+    "v6_inverse_3": "Full run failed and all3 diagnostic repetitions errored; typed-extraction/validation remains a consistent issue for this phrasing.",
+    "v6_orthography_2": "Full run failed,3 diagnostic repetitions passed. Intermittency is retained; focused success does not replace original failure.",
+    "v6_soft_brand_0": "Full run passed, two extra repetitions split1 pass/1 semantic fail: mandatory adidas brand was added despite preferably. hard_exact oracle correctly rejected it; this case is not stable.",
+    "exact_rejected_payload": "For target exceptions the bounded receipts contain exception type chains, not rejected raw payloads. Do not invent exact rejection rules or a universal linguistic root cause."
+  },
+  "task_totals": {
+    "admission_cap": 120,
+    "actual_calls": 120,
+    "input_tokens": 400866,
+    "output_tokens": 18455,
+    "unknown_usage_records": 0,
+    "wall_ms_sum": 340642.73,
+    "estimated_cost_usd": 0.022134541,
+    "tariff": "frozen public Metis2026-11-29, not confirmed wallet debit",
+    "automatic_paid_retries": 0,
+    "additional_paid_work_authorized": false
+  },
+  "software_verification": {
+    "red_tests_before_policy_fix": 2,
+    "backend": {
+      "passed": 357,
+      "seconds": 46.64
+    },
+    "frontend_unit": 32,
+    "frontend_browser": {
+      "passed": 8,
+      "seconds": 11.6,
+      "mode": "synthetic admin API fixtures, desktop/mobile; zero provider calls"
+    },
+    "frontend_types_lint_build": "pass; existing large3Dchunk warning",
+    "ruff": "pass",
+    "mypy_modules": 96,
+    "architecture": "0 new violations;5 historical exceptions",
+    "secrets": "pass",
+    "ui_regressions_corrected": "Test selector matched two status labels; corrected selector. Numeric display uses existing1-decimal formatter; assertion aligned without weakening gate criteria."
+  },
+  "delivery_scope": {
+    "prior_uncommitted_fix_preserved": true,
+    "new_runtime_recommendation_behavior_changed": false,
+    "note": "Earlier inverse-weight validator repair remains local; this task changes evaluation dataset/scoring/admin presentation, not prompt/ranking/embeddings.",
+    "dependencies_or_migrations_changed": false,
+    "catalog_vectors_changed": false,
+    "commit_or_push_performed": false
+  },
+  "remaining": [
+    "Repair extraction/validation across the6 full-run error cases using controlled private diagnostics and regression tests; preserve gold.",
+    "Represent optional brand consistently instead of sometimes promoting it into a hard filter.",
+    "New explicitly budgeted full run after a repair; current run is a failing baseline, not a release approval.",
+    "Independent human review, a genuinely untouched held-out family set, and population-relevance calibration remain necessary for generalization claims."
+  ]
+}

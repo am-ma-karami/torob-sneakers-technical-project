@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.evaluations.dataset import digest, load_suite, select_cases, source_provenance
 from app.evaluations.grading import compare, compatibility
+from app.evaluations.schema import SCORE_VERSION
 from app.models.evaluations import EvaluationResult, EvaluationReview, EvaluationRun
 from app.repositories import evaluations as repository
 
@@ -54,7 +55,7 @@ def create(session, request, *, origin="admin"):
             origin=origin,
             target=request.target,
             case_ids=request.case_ids,
-            score_version="task-balanced-exact-v2",
+            score_version=SCORE_VERSION,
             pricing=pricing_snapshot(provenance["model"]),
             cache_policy="fresh_llm_process_local_encoder_cache",
             baseline_id=str(request.baseline_id) if request.baseline_id else None,

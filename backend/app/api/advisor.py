@@ -9,7 +9,7 @@ from app.db.session import get_session
 from app.schemas.advisor import AdvisorTurn
 from app.services import advisor
 from app.services.advisor_graph import InvalidTurn
-from app.services.search_intent import IntentUnavailable
+from app.services.search_intent import IntentNeedsClarification, IntentUnavailable
 
 router = APIRouter(prefix="/api/advisor", tags=["advisor"])
 Database = Annotated[Session, Depends(get_session)]
@@ -45,6 +45,9 @@ def advance(body: AdvisorTurn, request: Request, response: Response, session: Da
     except (advisor.AdvisorStateConflict, InvalidTurn) as error:
         session.rollback()
         raise HTTPException(409, str(error)) from None
+    except IntentNeedsClarification:
+        session.rollback()
+        raise HTTPException(422, "برداشت مدل از بخشی از درخواستت قابل تأیید نبود؛ نیازهای قبلی حفظ شده‌اند. لطفاً آن بخش را روشن‌تر بنویس.") from None
     except IntentUnavailable:
         session.rollback()
         raise HTTPException(503, "بررسی هوشمند موقتاً در دسترس نیست؛ نیازهای قبلی حفظ شده‌اند. دوباره تلاش کن.") from None

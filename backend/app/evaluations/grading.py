@@ -6,6 +6,8 @@ from fractions import Fraction
 
 import numpy as np
 
+from app.evaluations.schema import SCORE_VERSION
+
 
 def normalized_fields(value):
     return {
@@ -207,20 +209,50 @@ def summarize(results, cases, expected_trials):
             recall_at9=sum(s > 0 for s in samples) / len(samples),
         )
     tasks = {}
+    task_fractions = []
+    families = {}
     for task in sorted({c.task for c in cases}):
         subset = [c for c in cases if c.task == task]
-        n = sum(c in passed for c in subset)
-        tasks[task] = dict(selected=len(subset), passed=n, score=round(100 * n / len(subset), 2))
-    exact = sum((Fraction(int(t["passed"]), int(t["selected"])) for t in tasks.values()), Fraction(0))
-    score = 100 * exact / len(tasks) if tasks else Fraction(0)
-    if complete and not critical_failed:
-        gate = "pass" if score >= 90 else "fail"
+        fractions = []
+        for family in sorted({c.family for c in subset}):
+            members = [c for c in subset if c.family == family]
+            n = sum(c in passed for c in members)
+            ratio = Fraction(n, len(members))
+            fractions.append(ratio)
+            families[task + "/" + family] = dict(
+                selected=len(members), passed=n, score=round(float(100 * ratio), 2)
+            )
+        exact = sum(fractions, Fraction(0)) / len(fractions)
+        task_fractions.append(exact)
+        tasks[task] = dict(selected=len(subset), passed=sum(c in passed for c in subset),
+                           score=round(float(100 * exact), 2))
+    score = 100 * sum(task_fractions, Fraction(0)) / len(tasks) if tasks else Fraction(0)
+    target_errors = [c.id for c in cases if any(r["status"] == "error" for r in grouped[c.id])]
+    failing_families = [key for key, value in families.items()
+                        if Fraction(int(value["passed"]), int(value["selected"])) < Fraction(9, 10)]
+    reasons = []
+    if not complete:
+        reasons.append("coverage_incomplete")
+    if critical_failed:
+        reasons.append("critical_failure")
+    if target_errors:
+        reasons.append("target_error")
+    if complete and failing_families:
+        reasons.append("family_below_threshold")
+    if complete and score < 90:
+        reasons.append("score_below_threshold")
+    gate = "fail" if (critical_failed or target_errors or complete and reasons) else "pass" if complete else "incomplete"
     return dict(
-        score_version="task-balanced-exact-v2",
+        score_version=SCORE_VERSION,
+        family_scores=families,
+        failing_families=failing_families if complete else [],
+        target_errors=target_errors,
+        gate_reasons=reasons,
+        family_threshold=90,
         quality_score=round(float(score), 2) if complete else None,
         provisional_score=round(float(score), 2),
         task_scores=tasks,
-        score_label="macro_exact_case_success_not_population_accuracy",
+        score_label="task_and_family_macro_exact_success_not_population_accuracy",
         intent_fields=dict(
             tp=tp, fp=fp, fn=fn, micro_f1=2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None
         ),

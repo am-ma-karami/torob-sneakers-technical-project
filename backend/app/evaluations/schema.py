@@ -5,8 +5,8 @@ from pydantic import Field, StrictBool, model_validator
 
 from app.schemas.search import StrictModel
 
-EVALUATOR_VERSION = "rad-evaluator-v3"
-SCORE_VERSION = "task-balanced-exact-v2"
+EVALUATOR_VERSION = "rad-evaluator-v4"
+SCORE_VERSION = "task-family-exact-v3"
 
 
 class Criterion(StrictModel):

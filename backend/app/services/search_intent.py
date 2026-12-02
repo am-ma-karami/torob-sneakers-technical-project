@@ -10,6 +10,7 @@ from app.schemas.search import Preferences, SearchIntent, canonical_brands
 from app.services.ai_runtime import AIQuotaExceeded
 from app.services.intent_evidence import (
     CATEGORY_TERMS,
+    DAILY_WEAR,
     check_category,
     check_medical_omission,
     check_numeric_direction,
@@ -25,8 +26,17 @@ class IntentUnavailable(Exception):
     pass
 
 
+class IntentNeedsClarification(IntentUnavailable):
+    """The provider responded, but its proposed interpretation was not validated."""
+
+
 PREFERENCE_EVIDENCE = {
-    "weight": {"light": r"lightweight|\blight\b|سبک", "balanced": r"balanced|متعاد"},
+    "weight": {
+        # Match the entire inverse phrase so negation checks apply outside it;
+        # its internal "not/نباش" expresses a positive light-weight preference.
+        "light": r"lightweight|\blight\b|سبک|\bnot\s+(?:too\s+)?heavy\b|(?:خیلی[\s\u200c]+)?سنگین[\s\u200c]+نباش(?:ه|د)?\b",
+        "balanced": r"balanced|متعاد",
+    },
     "width": {"wide": r"roomy|spacious|wide|جادار|فضای جلوی پا.{0,20}زیاد", "regular": r"regular|متوسط"},
     "cushion": {"soft": r"soft|نرم", "firm": r"firm|سفت"},
     "surface": {"road": r"road|asphalt|آسفالت|جاده", "trail": r"trail|تریل|ناهموار"},
@@ -34,9 +44,9 @@ PREFERENCE_EVIDENCE = {
         "jogging": r"jogging|daily.{0,25}running|دویدن روزانه",
         "walking": r"walking|پیاده",
         "treadmill": r"treadmill|تردمیل",
-        "hiking": r"hiking|طبیعت|کوهنورد",
+        "hiking": r"hiking|طبیعت|کوه",
         "gym": r"gym|باشگاه",
-        "all-day wear": r"all.day|تمام روز|روزمره",
+        "all-day wear": DAILY_WEAR,
     },
     "breathability": {"high": r"breathab|تنفس|تهویه"},
     "durability": {"high": r"durab|دوام|سایش"},
@@ -200,13 +210,13 @@ def validate_intent(raw, query, brands):
         # Providers sometimes omit a quote for an otherwise explicit supported term.
         # Recover only a literal controlled synonym from user text, never a new preference.
         if not source_quote(quote, query):
-            match = re.search(PREFERENCE_EVIDENCE[key][value], query, re.I)
+            match = re.search(PREFERENCE_EVIDENCE[key][value], literal(query), re.I)
             if match:
                 quote = match[0]
                 intent.evidence["preferences." + key] = quote
         if not source_quote(quote, query):
             raise ValueError("Preference lacks a source quote")
-        if not re.search(PREFERENCE_EVIDENCE[key][value], quote, re.I):
+        if not re.search(PREFERENCE_EVIDENCE[key][value], literal(quote), re.I):
             raise ValueError("Preference contradicts source evidence")
         if negated_quote(quote, query, PREFERENCE_EVIDENCE[key][value]):
             raise ValueError("Negated preference cannot become a positive preference")

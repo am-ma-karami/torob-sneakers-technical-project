@@ -288,3 +288,102 @@ test("focused retest score and cost never pretend to be a full-suite result", as
     ),
   ).toBe(true);
 });
+
+// A high aggregate score must not conceal a failed request or certify a subset.
+for (const includeFullFailure of [false, true])
+  test(`language-family gate preserves full-run verdict (${includeFullFailure})`, async ({
+    page,
+  }) => {
+    const modern = {
+      ...report,
+      mode: "live",
+      profile: "all",
+      provenance: {
+        ...report.provenance,
+        target: "all",
+        case_ids: ["browser_reference"],
+      },
+      summary: {
+        ...report.summary,
+        score_version: "task-family-exact-v3",
+        quality_score: 99.67,
+        selected_cases: 1,
+        gate: "fail",
+        target_errors: ["browser_reference"],
+        gate_reasons: ["target_error", "family_below_threshold"],
+        family_scores: {
+          "intent/inverse_weight": { selected: 3, passed: 2, score: 66.67 },
+        },
+      },
+    };
+    await page.route("**/api/admin/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/session"))
+        return route.fulfill({
+          json: {
+            username: "fixture",
+            csrf_token: "fixture",
+            expires_at: "2099-01-01",
+          },
+        });
+      if (path.endsWith("/suite"))
+        return route.fulfill({
+          json: {
+            ...suite,
+            profiles: {
+              ...suite.profiles,
+              live: {
+                ...suite.profiles.live,
+                all: { cases: 110, maximum_calls: 119 },
+              },
+            },
+          },
+        });
+      if (path.endsWith("/runs"))
+        return route.fulfill({
+          json: {
+            items: includeFullFailure
+              ? [
+                  modern,
+                  {
+                    ...modern,
+                    id: "full-fixture",
+                    provenance: { ...modern.provenance, case_ids: null },
+                    summary: { ...modern.summary, selected_cases: 110 },
+                  },
+                ]
+              : [modern],
+            total: includeFullFailure ? 2 : 1,
+            active_id: null,
+          },
+        });
+      if (path.endsWith(`/runs/${id}`)) return route.fulfill({ json: modern });
+      throw new Error(`Unexpected request: ${path}`);
+    });
+    await page.goto("/admin?section=evals");
+    await expect(
+      page.getByText("حداقل یک درخواست با خطای پردازش مواجه شده است.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.locator(".eval-version[role=status]")).toContainText(
+      includeFullFailure
+        ? "اجرای کامل نسخهٔ فعلی گیت را نگذرانده است"
+        : "ارزیابی کاملِ مدل واقعی برای نسخهٔ فعلی ثبت نشده است",
+    );
+    await page
+      .getByText("نتیجهٔ خانواده‌های معنایی؛ ضعیف‌ترین‌ها اول", { exact: true })
+      .click();
+    await expect(page.getByLabel("امتیاز خانواده‌های معنایی")).toContainText(
+      "66.7 / 100",
+    );
+    await page.screenshot({
+      path: `../.local/evals/language-20261202/panel-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });

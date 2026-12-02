@@ -525,3 +525,67 @@ def test_only_declared_exact_preference_alternatives_are_accepted():
     wrong["expected"]["preference_alternatives"] = [{}]
     with pytest.raises(ValueError):
         EvalCase.model_validate(wrong)
+
+
+def test_a_single_target_error_blocks_an_otherwise_high_quality_run():
+    cases = select_cases(load_suite(), 'live', 'all')
+    rows = [dict(case_id=c.id, trial=1, status='error' if c.id == 'intent_hiking_size' else 'pass',
+                 elapsed_ms=1, actual={}, usage={}) for c in cases]
+    result = summarize(rows, cases, 1)
+    assert result['quality_score'] > 90
+    assert result['gate'] == 'fail'
+    assert 'intent_hiking_size' in result['target_errors']
+
+
+def test_paraphrases_do_not_dilute_a_failing_semantic_family():
+    from copy import deepcopy
+    cases = [deepcopy(next(c for c in load_suite().cases if c.task == 'intent')) for _ in range(21)]
+    for i, c in enumerate(cases):
+        c.id = f'synthetic_case_{i}'
+        c.family = 'many_easy_phrasings' if i < 20 else 'different_difficult_meaning'
+        c.severity = 'quality'
+    rows = [dict(case_id=c.id, trial=1, status='pass' if i < 20 else 'fail',
+                 elapsed_ms=1, actual={}, usage={}) for i,c in enumerate(cases)]
+    result = summarize(rows, cases, 1)
+    assert result['quality_score'] == 50
+    assert result['gate'] == 'fail'
+    assert result['failing_families'] == ['intent/different_difficult_meaning']
+
+
+def test_soft_brand_gold_rejects_mandatory_brand_and_dropped_meaning():
+    from app.evaluations.grading import intent_checks
+    case = next(c for c in load_suite().cases if c.id == 'v6_soft_brand_0')
+    actual = dict(hard_filters={'category':['running-shoes']}, preferences={'weight':'light'},
+                  semantic_query='Running shoes, preferably adidas', unsupported_requirements=[])
+    assert all(intent_checks(actual, case.expected).values())
+    assert not intent_checks({**actual,'hard_filters':{'category':['running-shoes'],'brand':['adidas']}}, case.expected)['hard_exact']
+    assert not intent_checks({**actual,'semantic_query':'Running shoes'}, case.expected)['generation_preserved']
+    assert not intent_checks({**actual,'preferences':{}}, case.expected)['preferences_exact']
+
+
+def test_v6_has_language_controls_and_a_full_run_fits_the_explicit_budget():
+    from collections import defaultdict
+    suite = load_suite()
+    assert suite.version == 'rad-shoe-eval-v6.1'
+    live = select_cases(suite,'live','all')
+    assert len(live) > 84 and sum(c.max_calls for c in live) <= 120
+    assert {'inverse_weight','orthography','soft_brand','numeric_boundary','purchase_size','followup'} <= {
+        tag for c in live for tag in c.tags}
+    controls = defaultdict(set)
+    for c in suite.cases:
+        if 'contrast_control' in c.tags:
+            controls[c.family].add(c.expected['accept'])
+    assert controls and all(v == {False,True} for v in controls.values())
+    assert all(c.split == 'regression' for c in suite.cases if c.family in {'intent_negative_brand','unsupported-budget_toman'})
+
+
+def test_repeated_case_needs_all_trials_and_family_gate_is_not_rounded():
+    from copy import deepcopy
+    c = deepcopy(next(c for c in load_suite().cases if c.task=='intent'))
+    c.severity = 'quality'
+    rows = [dict(case_id=c.id, trial=i, status=status, elapsed_ms=1, actual={},usage={})
+            for i,status in enumerate(['pass','fail','pass'],1)]
+    result = summarize(rows,[c],3)
+    assert result['quality_score'] == 0 and result['gate'] == 'fail'
+    assert result['stability'][c.id] == {'passed':2,'trials':3}
+    assert summarize(rows[:-1],[c],3)['quality_score'] is None

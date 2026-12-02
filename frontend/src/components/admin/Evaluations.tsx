@@ -160,9 +160,13 @@ export function Evaluations({ session }: { session: AdminSession }) {
   const budget = budgetOverride ?? Math.min(120, Math.max(1, expectedCalls));
   const current = detail.data;
   const anyActive = !!runs.data?.active_id;
-  const versionTested = runs.data?.items.some(
+  const currentFullRun = runs.data?.items.find(
     (run) =>
       run.mode === "live" &&
+      run.profile === "all" &&
+      run.provenance.target === "all" &&
+      !run.provenance.case_ids?.length &&
+      run.summary.selected_cases === suite.data?.profiles.live?.all?.cases &&
       run.status === "completed" &&
       run.code_hash === suite.data?.current.code_hash &&
       run.provenance.model === suite.data?.current.model &&
@@ -170,6 +174,8 @@ export function Evaluations({ session }: { session: AdminSession }) {
       run.summary.coverage === 1 &&
       run.summary.gate !== "incomplete",
   );
+  const versionTested = !!currentFullRun;
+  const versionPassed = currentFullRun?.summary.gate === "pass";
   const cases = new Map(current?.suite_snapshot.map((c) => [c.id, c]) ?? []);
   const results =
     current?.results.filter(
@@ -213,14 +219,16 @@ export function Evaluations({ session }: { session: AdminSession }) {
         </p>
       )}
       <div className="eval-version" role="status">
-        {versionTested ? (
+        {versionTested && versionPassed ? (
           <CheckCircle2 size={18} aria-hidden="true" />
         ) : (
           <AlertTriangle size={18} aria-hidden="true" />
         )}
         <p>
           {versionTested
-            ? "برای نسخهٔ فعلی اجرای واقعی ثبت شده؛ وضعیت و پوشش آن را پایین بررسی کن."
+            ? versionPassed
+              ? "اجرای کامل مدل واقعی برای نسخهٔ فعلی ثبت شده و گیت آن موفق است؛ دامنه و نتایج را پایین بررسی کن."
+              : "اجرای کامل نسخهٔ فعلی گیت را نگذرانده است؛ نتیجهٔ بازآزمایی موردی جایگزین آن نیست."
             : "در اجراهای این صفحه، ارزیابی کاملِ مدل واقعی برای نسخهٔ فعلی ثبت نشده است."}
           <small>
             کد AI:{" "}
@@ -532,7 +540,7 @@ export function Evaluations({ session }: { session: AdminSession }) {
               <p>
                 {current.summary.quality_score == null
                   ? "امتیاز نهایی برای اجرای ناقص یا نسخهٔ قدیمی منتشر نمی‌شود."
-                  : "میانگین موفقیت کامل مراحلِ انتخاب‌شده؛ این عدد دقت روی همین مجموعه است."}
+                  : "موفقیت روی همین مجموعه؛ خانواده‌های معنایی وزن برابر دارند. تضمین فهم همهٔ جمله‌ها نیست."}
               </p>
             </div>
             <div>
@@ -541,7 +549,11 @@ export function Evaluations({ session }: { session: AdminSession }) {
               >
                 نتیجهٔ پذیرش: {names[current.summary.gate ?? "incomplete"]}
               </span>
-              <p>خطای بحرانی صفر · حداقل امتیاز 90 · پوشش کامل</p>
+              <p>
+                {current.summary.score_version === "task-family-exact-v3"
+                  ? "خطای پردازش و بحرانی صفر · هر خانواده حداقل 90 · پوشش کامل"
+                  : "سیاست تاریخی: خطای بحرانی صفر · امتیاز حداقل 90 · پوشش کامل"}
+              </p>
               {current.mode === "contract" && (
                 <p>مدل زبانی اجرا نشده؛ این امتیاز کیفیت مدل نیست.</p>
               )}
@@ -644,6 +656,62 @@ export function Evaluations({ session }: { session: AdminSession }) {
               note={`جدا از داوری: ${current.summary.grading_p95_ms == null ? "—" : formatNumber(current.summary.grading_p95_ms)} ms · زمان تست API عمومی نیست`}
             />
           </div>
+          {current.summary.target_errors && (
+            <Metric
+              label="خطای پردازش جمله"
+              value={formatNumber(current.summary.target_errors.length)}
+              note="حتی یک خطای پردازش، گیت انتشار این اجرا را رد می‌کند."
+            />
+          )}
+          {!!current.summary.gate_reasons?.length && (
+            <div className="admin-error" role="status">
+              <strong>علت قبول‌نشدن گیت</strong>
+              <ul>
+                {current.summary.gate_reasons.map((reason) => (
+                  <li key={reason}>
+                    {(
+                      {
+                        target_error:
+                          "حداقل یک درخواست با خطای پردازش مواجه شده است.",
+                        critical_failure:
+                          "حداقل یک آزمون بحرانی موفق نبوده است.",
+                        family_below_threshold:
+                          "حداقل یک خانوادهٔ معنایی امتیاز کمتر از 90 دارد.",
+                        score_below_threshold: "امتیاز تجمیعی کمتر از 90 است.",
+                        coverage_incomplete:
+                          "همهٔ نمونه‌ها و تکرارهای لازم ارزیابی نشده‌اند.",
+                      } as Record<string, string>
+                    )[reason] ?? reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {!!current.summary.family_scores && (
+            <details className="panel">
+              <summary>نتیجهٔ خانواده‌های معنایی؛ ضعیف‌ترین‌ها اول</summary>
+              <div
+                className="eval-slices"
+                aria-label="امتیاز خانواده‌های معنایی"
+              >
+                {Object.entries(current.summary.family_scores)
+                  .sort((a, b) => a[1].score - b[1].score)
+                  .map(([family, metric]) => (
+                    <span key={family}>
+                      <bdi>{family}</bdi>:{" "}
+                      <bdi>
+                        {formatNumber(metric.score)} / 100 · {metric.passed}/
+                        {metric.selected}
+                      </bdi>
+                    </span>
+                  ))}
+              </div>
+              <p className="fine-print">
+                در تکرار چندباره، هر جمله فقط وقتی موفق است که تمام تکرارهایش
+                موفق باشند. امتیاز اجرای محدود، نتیجهٔ کل مجموعه نیست.
+              </p>
+            </details>
+          )}
           <div className="eval-slices" aria-label="امتیاز هر مرحله">
             {Object.entries(current.summary.task_scores ?? {}).map(
               ([key, metric]) => (

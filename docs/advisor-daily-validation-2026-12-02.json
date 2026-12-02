@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Tehran",
+  "scope": "everyday-use recognition, spelling normalization and semantic-validation vs provider error separation",
+  "source": {
+    "code_hash": "a85a6b40ee6169efc10e455902f9131afd398dc418b473b094037a0c2430eaa4",
+    "evaluator_hash": "c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae",
+    "prompt_hash": "1411aa2aa7632f5758b83e05627d4b2651e0c97f55f33fada779769c3e7af122",
+    "commit": "83f0153835e74c2ca8edb64c2a96f421c8cc3312",
+    "dirty": true,
+    "model": "gpt-6-luna",
+    "evaluator_version": "rad-evaluator-v4"
+  },
+  "reproduction": {
+    "provider": "success",
+    "model_interpretation": "usage all-day wear with literal daily-clothing quote",
+    "validator_before": "Preference contradicts source evidence",
+    "red_tests_before": 10
+  },
+  "changes": [
+    "Normalize Persian/Arabic characters and ZWNJ before preference evidence checks.",
+    "Recognize contextual daily clothing usage, without turning daily running frequency into all-day wear.",
+    "Preserve quoted source, numeric, medical, polarity and hard-constraint guards.",
+    "Advisor intent validation rejection returns422 with edit guidance; actual provider failure remains503.",
+    "UI retains draft and requires explicit edited submission with new request ID; no automatic paid retry.",
+    "New frozen v6.1 adds1 live daily-style case and8 positive/negative controls; prior v6 data/history unchanged."
+  ],
+  "software_verification": {
+    "backend_passed": 375,
+    "backend_seconds": 51.36,
+    "new_tests": 18,
+    "targeted_before_final_controls": 101,
+    "frontend_unit": 32,
+    "frontend_browser": {
+      "passed": 2,
+      "seconds": 3.3,
+      "mode": "synthetic advisor API, desktop/mobile, zero paid calls"
+    },
+    "types_lint_build": "pass, pre-existing3D chunk warning",
+    "ruff": "pass",
+    "mypy_modules": 96,
+    "architecture": "0 new violations;5 historical exceptions",
+    "secrets": "pass"
+  },
+  "free_contract": {
+    "id": "75a45a5d-520d-46c4-ab5c-c9433e8aceab",
+    "suite_version": "rad-shoe-eval-v6.1",
+    "code_hash": "a85a6b40ee6169efc10e455902f9131afd398dc418b473b094037a0c2430eaa4",
+    "evaluator_hash": "c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae",
+    "suite_hash": "8751eca60e7af08a0751d7334c8cf2e9c979a9e6970e95cc44c82bf4c883bcda",
+    "summary": {
+      "quality_score": 100.0,
+      "gate": "pass",
+      "coverage": 1.0,
+      "statuses": {
+        "pass": 116
+      },
+      "calls": 0,
+      "wall_ms": 11788.62
+    }
+  },
+  "bounded_live_debug": {
+    "cap": 5,
+    "admissions": 5,
+    "observed_calls": 5,
+    "before_failed": 1,
+    "after_direct_passed": 3,
+    "after_http_status": 200,
+    "after_http_phase": "clarifying",
+    "input_tokens": 16818,
+    "output_tokens": 679,
+    "cost": {
+      "amount": 0.000938608,
+      "known_subtotal": 0.000938608,
+      "currency": "USD",
+      "status": "estimate",
+      "unknown_calls": 0,
+      "uncached_assumption_calls": 1,
+      "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+      "observed_at": "2026-11-29T12:14:59.870863+00:00",
+      "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit"
+    },
+    "interpretation": "Focused diagnostics, not a full live-suite score or population-accuracy estimate.",
+    "automatic_retries": 0
+  },
+  "limitations": [
+    "No full paid v6.1 rerun; historical v6 failure and soft-brand instability are not relabeled fixed.",
+    "Style fit is retained in semantic text, not claimed as a verified measurement or universal fashion guarantee.",
+    "Unknown phrasings may still require clarification; safety validation remains closed for invalid evidence."
+  ],
+  "dependencies_or_migrations_changed": false,
+  "catalog_or_vectors_changed": false,
+  "commit_or_push_performed": false
+}

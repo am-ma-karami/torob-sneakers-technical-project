@@ -74,6 +74,13 @@ export type EvalSummary = {
   passed_cases?: number;
   case_pass_wilson95?: [number, number] | null;
   critical_failures?: string[];
+  target_errors?: string[];
+  gate_reasons?: string[];
+  failing_families?: string[];
+  family_scores?: Record<
+    string,
+    { selected: number; passed: number; score: number }
+  >;
   calls?: number;
   input_tokens?: number;
   output_tokens?: number;

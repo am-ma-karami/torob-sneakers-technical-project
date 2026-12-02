@@ -259,3 +259,48 @@ def test_soft_numeric_wish_is_not_promoted_and_surface_omission_is_recovered():
                              "I prefer weight under 250 grams for road running", ["Nike"])
     assert result.hard_filters.weight_max is None
     assert result.preferences.surface == "road"
+
+
+@pytest.mark.parametrize('quote', ['خیلی سنگین نباشه', 'سنگین نباشد', 'سنگین\u200cنباشه', 'not too heavy', 'not heavy'])
+def test_negative_heaviness_is_a_positive_light_weight_preference(quote):
+    value = validate_intent({
+        'hard_filters': {'category': ['running-shoes']},
+        'preferences': {'weight': 'light'},
+        'semantic_query': 'Running shoes, not too heavy, preferably adidas.',
+        'evidence': {'hard_filters.category': 'دویدن', 'preferences.weight': quote},
+    }, 'کفش دویدن میخوام ' + quote + ' ترجیحا ادیداس', ['adidas'])
+    assert value.preferences.weight == 'light'
+    assert value.hard_filters.active() == {'category': ['running-shoes']}
+    assert not value.unsupported_requirements
+
+
+@pytest.mark.parametrize('quote', ['سنگین میخوام', 'سبک نمیخوام', 'نه سبک', 'not lightweight', 'not not heavy', 'not too heavy نمیخوام'])
+def test_heaviness_or_negated_lightness_cannot_become_light(quote):
+    with pytest.raises(ValueError):
+        validate_intent({'preferences': {'weight': 'light'}, 'semantic_query': 'shoes',
+                         'evidence': {'preferences.weight': quote}}, quote, ['adidas'])
+
+
+def test_advisor_http_accepts_inverse_heaviness_without_provider_retry(client, monkeypatch):
+    from uuid import uuid4
+
+    from app.services import advisor_intent
+    calls = []
+    def extracted_turn(*args):
+        calls.append(1)
+        return SearchIntent.model_validate({
+            'hard_filters': {'category': ['running-shoes']},
+            'preferences': {'weight': 'light'},
+            'semantic_query': 'Running shoes, not too heavy, preferably adidas.',
+            'evidence': {'hard_filters.category': 'کفش دویدن', 'preferences.weight': 'خیلی سنگین نباشه'},
+        })
+    monkeypatch.setattr(advisor_intent, 'structured', extracted_turn)
+    state = client.get('/api/advisor/session').json()
+    response = client.post('/api/advisor/turn', json={
+        'version': state['version'], 'request_id': str(uuid4()),
+        'message': 'کفش دویدن میخوام خیلی سنگین نباشه ترجیحا ادیداس',
+    })
+    assert response.status_code == 200
+    assert response.json()['requirements']['preferences']['weight'] == 'light'
+    assert response.json()['requirements']['hard_filters'] == {'category': ['running-shoes']}
+    assert calls == [1]

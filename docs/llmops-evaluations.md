@@ -1,15 +1,19 @@
 # RAD evaluation experiments
 
-Revised v5.1 on 2026-11-30. The protected admin module is `/admin?section=evals`.
+Revised v6.1 on 2026-12-02. See [Persian language coverage and release policy](eval-language-coverage.md). The protected admin module is `/admin?section=evals`.
 This is a task-specific evaluation harness around the existing SQL/retrieval,
 LangChain and LangGraph implementation. It does not add another model framework.
+
+Historical v6 measurements (preserved): [language validation2026-12-02](eval-language-validation-2026-12-02.json):108/108 free contracts; full actual-model104/110,6 target errors, macro99.14, gate fail. This is a failing baseline, not a release approval.
+
+Current v6.1 free contracts116/116 pass. [Daily-use repair evidence](advisor-daily-validation-2026-12-02.json) records focused real-model checks only; no complete v6.1 live baseline is claimed.
 
 ## Operating policy
 
 Automatic evaluations are **contract-only and send no provider requests**. A live
 Metis run must be started by an authenticated admin using the panel's live mode
 and an explicit limit of 1–120 provider admissions. The panel defaults to the live
-regression suite: 60 cases, at most 65 calls for one repetition. The live smoke
+regression suite; case/call counts are calculated from the selected version in the panel. The current v6.1 full all-profile run has111 cases and at most120 calls for one repetition. The live smoke
 suite has 8 cases and a maximum prediction of 10 calls. Repetitions are 1–3; the
 budget applies to the entire run, not each case. A budget below the predicted
 maximum is allowed and visibly warns that coverage may be incomplete.
@@ -27,30 +31,30 @@ A green contract run proves checked code contracts, **not model quality**.
    retrieval, conversation, grounded RAG, or the full advisor pipeline.
 3. Use live + regression for repeatable model experiments. Choose repetitions and
    the explicit call cap (the UI shows the predicted maximum), then use automatic
-   compatible baseline or select an existing completed run. The displayed default follows the selected suite (currently 65 for full live regression); a user-edited cap is preserved.
+   compatible baseline or select an existing completed run. The displayed default follows the selected suite (calculated from the current selected scope); a user-edited cap is preserved.
 4. Click once to enqueue. Follow progress/cancel if necessary. There is no paid work
    on page load. Expand a case to see its exact input, expected output, frozen DB
    reference, criterion descriptions and actual output.
 5. Read the large **quality /100** card, acceptance gate, coverage, per-stage scores
    and comparison. Negative latency delta means faster. An incomplete run has no
-   final quality score. If no compatible v2 baseline exists, the first full run is
+   final quality score. If no compatible v3 baseline exists, the first full run is
    the baseline; repeat the same target/profile after the next approach change.
 
-The v2 primary number has a fixed definition (`task-balanced-exact-v2`):
+The current primary number uses `task-family-exact-v3`:
 
 ```text
-case_success = 1 only if every declared criterion passes in every repetition
-stage_score = 100 * successful_cases_in_stage / selected_cases_in_stage
-quality_score = mean(stage_score for each selected stage)
+case_success = 1 only if all criteria pass in every repetition
+family_score = successful_cases / selected_cases within a task/family
+stage_score = mean(family_score across that stage's selected families)
+quality_score = 100 * mean(stage_score across selected stages)
 ```
 
-Stages have equal weight, so a large extraction slice cannot mask a weak grounding
-slice. Scores are presentation-rounded only; threshold calculations use exact
-fractions. The critical-zero acceptance rule is separate from the number: a high
-average does not excuse a critical failure. Contract and live have distinct score
-labels and can never be baselines for each other. Each per-criterion score is only
-for diagnosis; primary scoring requires full-case success. Stage scores during
-partial runs are progress observations, not completed model quality.
+Release gate requires complete coverage, zero target errors, zero critical failures,
+primary score>=90 and every selected family>=90. Exact fractions are used before
+presentation rounding. A high score is not a pass if one request raises an error.
+Repeated paraphrases do not give one family more weight. A subset is scoped to its
+selection and cannot mark the entire current version tested. Old v2 records retain
+their original task-only scores/policy and are not compared as v3 baselines.
 
 All current rubrics are deterministic because this application's outputs are structured
 fields, IDs and whitelisted source claims. Adding an LLM judge for these facts would
@@ -77,7 +81,7 @@ make coverage incomplete instead of falsely grading the model as wrong. A forged
 cannot pass the pipeline's independent claim/unit/identity/coverage checks. Source
 or corpus drift before/during a run invalidates its completed-quality claim.
 
-## Frozen dataset card
+## Historical v5.1 dataset card (preserved; v6 is current)
 
 `backend/app/content/evals/shoe-v5.json` contains 160 authored examples. Earlier
 files and historical run snapshots are retained; old scores are not reinterpreted. Labels are

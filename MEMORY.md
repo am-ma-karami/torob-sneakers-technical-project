@@ -1,6 +1,6 @@
 # Shoe Discovery App — Shared Project Memory
 
-Verified checkpoint: **2026-12-01 (Asia/Tehran)**. This is repository-local shared
+Verified checkpoint: **2026-12-02 (Asia/Tehran)**. This is repository-local shared
 context, not global memory. Read AGENTS.md too. Code is authoritative; check Git
 status and upstream before working. Relative paths below start at the Git root.
 
@@ -46,6 +46,13 @@ do not assume servers survive a reboot or a new session.
 - Preserve established author/co-author metadata from public Git history, never
   invent identities or change global configuration. Keep private datasets/caches/
   `.env`/`.local` out of Git. Preserve unrelated edits and staging; fetch before delivery.
+- On2026-12-02 the user authorized committing and pushing all completed local work
+  through the agentic-security review. Publication is split into evaluation/language,
+  chat/price guidance and security commits, each with matching memory. Task-start
+  fetch confirmed0/0 at83f0153. Full working-tree checks before publication:432 backend,
+  38 frontend,116/116 free eval,21 chat/error and8 earlier admin browser journeys;
+  architecture/secrets/Ruff/mypy97/ESLint/types/build pass (existing3D chunk warning).
+  This is batch-specific Git authorization, not deployment or future publication approval.
 - Git history is the detailed delivery record; older branch/recovery checkpoints and
   historical uncommitted statements below are not authoritative current sync state.
 
@@ -100,7 +107,7 @@ The browser never downloads the raw dataset. No import HTTP endpoint exists.
 | Iranian coverage: applied reviewed batch | `docs/iran-coverage.md`: 54 links from PL Kicks, Mahabad Running, Colobis and Fandug gave 52 models their first Iranian link; source identities and prices use existing store-link services |
 | CLIP embeddings: implemented/populated | `docs/embeddings.md`: pgvector, 1167 canonical primary-photo vectors plus 1167 pooled specification vectors; resumable CLI; POST /api/search reuses these vectors after SQL eligibility; no ANN index or re-embedding |
 | Admin: implemented traffic module | `/admin`, `pages/Admin.tsx`, `pages/admin.css`, `lib/admin.ts`; protected shoe × store unique viewers/clickers/CTR, dates, search, merchant/market filters, active-only, sorting, pagination, mobile cards; no general catalog/store CRUD yet |
-| Admin AI evals: implemented | `/admin?section=evals`, `components/admin/`, `lib/evaluations.ts`, backend `app/evaluations/`, schema009; versioned synthetic cases, free contract checks, manually budgeted live Metis runs, compatible baselines and separate human review; `docs/llmops-evaluations.md` |
+| Admin AI evals: implemented | `/admin?section=evals`, `components/admin/`, `lib/evaluations.ts`, backend `app/evaluations/`, schema009; versioned v6.1 synthetic cases, family scores/error-zero gates, free contract checks, budgeted live Metis runs, compatible baselines and separate human review; `docs/llmops-evaluations.md` |
 
 ## UI/UX and assets to preserve
 
@@ -421,6 +428,32 @@ push authorization. Fresh fetch/check actual HEAD/upstream before any future pub
 
 ## Reliable RAG and retrieval — five-stage delivery (2026-11-28 → 29)
 
+Fresh local validation repair (2026-12-02): screenshot reported advisor503 for an
+ordinary running request phrased "خیلی سنگین نباشه". Content-free logs proved provider
+success followed by intent ValueError; one explicitly budgeted diagnostic call captured
+`preferences.weight=light` with that exact evidence and reproduced "Preference contradicts
+source evidence". `services/search_intent.py` now recognizes complete inverse-weight
+phrases (Persian with spaces/ZWNJ, "not [too] heavy") as light preference evidence.
+The whole compound is matched so outer/double negation still rejects it; no invented
+weight bounds or bypass of source/numeric/medical guards. No prompt/ranking/schema/UI/
+dependency/catalog/vector changes.12 regression cases in `tests/test_recommendations.py`
+cover5 accepted variants,6 invalid/opposite/outer-negated controls, and real advisor HTTP
+flow with one fake structured call and saved light preference. Before fix5 tests failed;
+afterwards84 targeted passed/6.18s, final recommendation suite43 passed/2.60s, complete
+backend352 passed/43.34s. Ruff/mypy96/architecture/secrets/diff checks passed; free
+contract76/76,100/gatepass,0calls (private report `.local/advisor-validation-20261202/`).
+User authorized max5 actual provider admissions:1 before failed,3 direct after succeeded,
+then running HTTP first-turn after succeeded200/review (4 post-fix successes, not a
+full live-suite score).5/5 spent,16820 input/982 output tokens; frozen-tariff estimate
+USD0.001059344,1 uncached assumption, no wallet-debit confirmation. No retries/remaining
+paid budget. Observed existing limitation: "preferably adidas" sometimes remains semantic
+and sometimes becomes hard brand; this narrow validation repair does not solve soft-brand
+modeling or the separate hiking/size defect. Runtime backend8000/frontend5173 and1167-shoe
+readiness were healthy after startup; source autoreload active, process state transient.
+Started clean on83f0153; fresh fetch0/0. Current repair+tests+MEMORY are LOCAL uncommitted;
+no new commit/push authorization for this screenshot task. Preserve those edits.
+
+
 User authorized implementing all five stages with tests: correctness, retrieval/ranking,
 performance/shared LLM, real evaluation and production controls. Implemented locally;
 no commit or push authorized/performed. Preserve all earlier uncommitted advisor work.
@@ -540,7 +573,102 @@ visual/fit evaluation, actual Docker/public deployment and production-scale/prov
 load. Operator must set deployment secrets/model assets and opt into scheduled image
 refresh. No claim that these external checks have been performed.
 
-## LLMOps evaluation panel v5.1 and judge audit (2026-11-29 → 30)
+## LLMOps evaluation panel v6 and language reliability (2026-12-02)
+
+Current default v6.1: `content/evals/shoe-v6.1.json`,227 cases (116 free,111 live;
+full maximum120 calls). Previous v6 file/snapshots remain unchanged. After the user's
+new daily-style screenshot, a separately authorized5-call diagnostic budget reproduced
+provider-success/validator-failure on usage=all-day wear with literal "روزانه بپوشم".
+`intent_evidence.DAILY_WEAR` recognizes contextual daily-clothing use (not mere daily
+running frequency or negative use); preference evidence checks normalize via literal()
+for Arabic/Persian characters/ZWNJ. Hiking usage accepts literalکوه. Strict source,
+numeric, polarity and medical guards remain. Subjective style stays semantic text,
+not an invented measurement or fashion guarantee. Prompt/ranking/schema/DB/vectors unchanged.
+
+`IntentNeedsClarification` distinguishes domain validation rejection from provider
+unavailability in advisor_intent; advisor API422 asks for editing and preserves prior
+requirements/version; real provider failure stays503. The subclass still extends
+IntentUnavailable for other existing consumers. Finder preserves draft and suppresses
+same-ID retry for422; explicit edited submission creates a fresh ID. No automatic
+provider retry. Core extraction rejection still FAILS eval;422 is not counted as success.
+Added18 red/green language/HTTP regressions incl preserving nonempty existing weight
+constraint;10 failed before fix. New v6.1 adds1 live everyday-style scenario and8
+positive/negative guards, all explicit gold/regression (no history overwrite).
+
+Fresh375 backend passed/51.36s;116/116 free contracts,100/gatepass/0calls;32 frontend unit,
+types/ESLint/build pass (old chunk warning);2 synthetic desktop/mobile advisor-error
+journeys passed/3.3s, retaining draft/no auto retry/new requestID.101 focused passed
+before final2 negative controls,18 final controls pass. Ruff/mypy96/architecture/secrets/
+diff checks pass. Source-matched measured report `docs/advisor-daily-validation-2026-12-02.json`.
+Budget5/5 spent:1 pre-fix failure,3 post-fix direct successes, real HTTP original request
+200/clarifying with all-day wear and no unsupported/hard fields.16818 input/679output,
+estimatedUSD0.000938608 from frozenNov29 tariff (1 uncached assumption, no wallet proof).
+Private receipts `.local/advisor-daily-20261202/`, free eval `.local/evals/daily-20261202/`.
+No complete paid v6.1 run or claim that all6 old failures/soft-brand semantics are fixed.
+Previous120-call v6 budget is separate, fully spent; no further paid calls authorized.
+All prior local changes preserved, fresh fetch0/0 on83f0153; no commit/push authorization.
+
+
+Frozen v6 baseline `content/evals/shoe-v6.json`:218 cases,108 free contract/110 live,
+full maximum119 provider admissions;24 new intent,2 conversation and32 paired positive/
+negative guard controls. Covers inverse wording, colloquial/Arabic/Persian/ZWNJ forms,
+optional vs mandatory brands, numeric ranges/units/boundaries, unverified purchase size,
+unsupported demands and preserved multi-turn constraints. Explicit gold/rubrics written
+before inference; no labels generated from candidate output or LLM judge. v5 file and
+historical snapshots preserved. Previously consumed negative-brand and budget families
+promoted OUT of historical holdout before adding close regression paraphrases. Remaining
+legacy holdout has prior exposure, not a genuinely untouched generalization set.
+
+`rad-evaluator-v4` / `task-family-exact-v3`: equal family weight WITHIN equally weighted
+stages, exact rational thresholds. Any target error rejects the gate, as do critical
+failure, incomplete coverage or any family/overall score below90. Old scores remain
+historical, incompatible as formal baselines. Added5 evaluator meta-tests: reproduce
+old false-green target error and easy-paraphrase dilution before policy fix; detect
+optional-brand hardening/dropped semantic meaning, contrast-control coverage/call caps,
+and all-trial success. `evaluations/schema.py`, shared SCORE_VERSION in dataset/service/
+grading prevent mismatched policy metadata. No schema migration/dependency/embedding/
+ranking/prompt changes; preserve earlier uncommitted inverse-weight validator repair.
+
+Admin UI shows target-error count/reasons and family scores, preserves failed full-run
+verdict while viewing a focused run, and certifies full-version test presence only for
+all-target/all-profile, matching suite/code/model, all selected live cases and no case-ID
+subset. Both 'tested' and 'passed' are distinct; a completed failing full run warns.
+Historical reports retain old-policy text. Existing RTL/Glass/Latin-digit design kept;
+ui-ux-pro-max guidance applied. Docs: `eval-language-coverage.md`, updated eval guide/index,
+measured `eval-language-validation-2026-12-02.json` (paths under docs/).
+
+Fresh checks:357 backend passed/46.64s;32 frontend unit, types/ESLint/build pass (existing
+3D chunk warning),8 desktop/mobile mocked-admin browser tests passed/11.6s. A UI test
+selector matched2 status elements and a number expectation ignored the existing1-decimal
+formatter; fixed the tests without weakening semantic criteria. Mobile synthetic panel
+screenshot inspected. Ruff/mypy96/architecture/secrets/doc links/diff checks passed.
+Free v6 all-contract108/108,100/gatepass,0calls, current-source receipt at ignored
+`.local/evals/language-20261202/contract.json`.
+
+User explicitly authorized120 actual calls, all consumed, no additional paid budget.
+Full Live5d4a0ca0-8062-41b2-b346-41851bd9faad:104/110 pass,6 errors,99.14 family/task
+macro, simple case success94.55%,gateFAIL,coverage1,112calls,wall316012.69ms,p50/p95
+2492.99/6665.45ms. Current app hash4fde1afd2f08e9dc122f03c12d64cff940d28d0d35c45aa9fd79e27e03630295;
+evaluator c95df9fb49e8d6b71b98d08d345a33cb9d77cbd9ac42eb639c20a950e43298ae.
+No compatible protocol baseline; this establishes a failing v6 baseline, not approval.
+Errors: intent_hiking_size,intent_soft_daily_1,v6_hiking_size,v6_inverse_3,
+v6_orthography_2,v6_walk_orthography (IntentUnavailable→ValueError; exact rejected payload/
+rule not retained; do not invent root cause). Focused5f0b6a78:two cases×3,3 pass/3errors,
+score50/fail; inverse_3 failed3/3, orthography_2 passed3/3 but original error remains.
+Focused28557d47:soft_brand_0×2,1 pass/1 semantic fail,case score0/fail: 'preferably adidas'
+became mandatory brand. Candidate oracle caught this silent error (hard_exact).
+Total120calls,400866 input/18455output tokens,0 unknown usage, summed wall340642.73ms,
+estimatedUSD0.022134541 using frozenNov29 public tariff, not confirmed wallet debit.
+No automated paid retries. Receipts/controller ignored locally; summaries public report.
+
+This task fixes eval coverage/policy/presentation, not every discovered production defect.
+Next: controlled diagnostics plus free regression for the6 extraction/validation errors,
+consistent soft-brand semantics, then NEW budgeted full/stability eval; preserve failure
+gold/history. Human-reviewed relevance and genuinely fresh held-out families remain
+unverified. Started with3 prior local files on83f0153; fresh fetch0/0, preserved them.
+No current-task commit/push authorization; all current edits remain local, staging untouched.
+
+### Historical v5.1 implementation and judge audit (2026-11-29 → 30)
 
 Implemented locally at `/admin?section=evals`; guide `docs/llmops-evaluations.md`.
 Automatic startup/CI are contract-only/free; live runs require explicit authenticated

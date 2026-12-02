@@ -5,7 +5,12 @@ from app.schemas.search import SearchIntent
 from app.services.ai_prompts import ADVISOR_TURN
 from app.services.ai_runtime import AIQuotaExceeded
 from app.services.llm import structured
-from app.services.search_intent import IntentUnavailable, intent_instructions, validate_intent
+from app.services.search_intent import (
+    IntentNeedsClarification,
+    IntentUnavailable,
+    intent_instructions,
+    validate_intent,
+)
 
 
 @timed("intent_extraction")
@@ -13,8 +18,11 @@ def extract_turn(message, previous, question, brands):
     try:
         parsed = structured(SearchIntent, intent_instructions(brands) + ADVISOR_TURN,
                             {"PREVIOUS": previous, "QUESTION": question, "CURRENT_MESSAGE": message})
-        return validate_intent(parsed.model_dump(), message, brands)
     except AIQuotaExceeded:
         raise
     except Exception as error:
         raise IntentUnavailable("advisor_intent_unavailable") from error
+    try:
+        return validate_intent(parsed.model_dump(), message, brands)
+    except ValueError as error:
+        raise IntentNeedsClarification("advisor_intent_needs_clarification") from error

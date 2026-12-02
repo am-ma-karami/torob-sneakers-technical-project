@@ -46,13 +46,16 @@ do not assume servers survive a reboot or a new session.
 - Preserve established author/co-author metadata from public Git history, never
   invent identities or change global configuration. Keep private datasets/caches/
   `.env`/`.local` out of Git. Preserve unrelated edits and staging; fetch before delivery.
-- On2026-12-02 the user authorized committing and pushing all completed local work
-  through the agentic-security review. Publication is split into evaluation/language,
-  chat/price guidance and security commits, each with matching memory. Task-start
-  fetch confirmed0/0 at83f0153. Full working-tree checks before publication:432 backend,
-  38 frontend,116/116 free eval,21 chat/error and8 earlier admin browser journeys;
-  architecture/secrets/Ruff/mypy97/ESLint/types/build pass (existing3D chunk warning).
-  This is batch-specific Git authorization, not deployment or future publication approval.
+- On2026-12-02 the user authorized committing/pushing all completed local work.
+  Published normally:7ab6882 (evaluation/language),0d61b08 (RTL chat/price guidance),
+  a8c9ff2 (agentic security), all with established author/co-author attribution.
+  Fresh post-push fetch verified local/remote a8c9ff2,0/0 and clean worktree/staging.
+  This documentation closure records that verified functional batch; consult Git
+  history for the latest documentation SHA. Full working-tree checks before push:
+  432 backend,38 frontend,116/116 free eval,21 chat/error and8 earlier admin browser
+  journeys; architecture/secrets/Ruff/mypy97/ESLint/types/build pass (existing3D chunk
+  warning). No new paid calls, deployment or CI-success claim; remote CI for this
+  batch has not been verified. This Git approval is limited to this completed batch.
 - Git history is the detailed delivery record; older branch/recovery checkpoints and
   historical uncommitted statements below are not authoritative current sync state.
 
@@ -435,7 +438,8 @@ motion. Fresh18/18 chat+error browser journeys passed across desktop/tablet/mobi
 ESLint/types/production build passed (existing3D chunk warning). Architecture/secrets
 and diff checks passed; desktop/mobile screenshots visually reviewed in ignored
 `.local/advisor-ui-20261202/`. No paid model calls or backend retest for this UI-only
-change. Fresh fetch0/0 at83f0153; prior edits/staging preserved, no commit/push authorized.
+change. Prior edits/staging preserved; subsequently published with the explicitly
+approved2026-12-02 batch listed in the repository checkpoint.
 
 Price screenshot repair (same date): actual search schema/SQL still has NO price
 filter. `advisor_graph.decide` now explains that limitation for conservatively
@@ -457,7 +461,8 @@ score100/gatepass,0calls/tokens/cost; gold/dataset/history unchanged. Ruff, cano
 (existing3D chunk warning). An additional, out-of-scope `mypy backend` attempt reported
 134 errors in11 files including tests; canonical Makefile scope excludes these tests;
 no unrelated typing cleanup. No live model verification/claim, DB/schema/vector or
-dependency changes. Prior edits/staging preserved; no commit/push authorized/performed.
+dependency changes. Prior edits/staging preserved; subsequently published in the
+approved2026-12-02 batch listed in the repository checkpoint.
 
 ## Search model configuration — 2026-11-27
 
@@ -577,7 +582,8 @@ link to the newer contract. Main map:
   secrets/diff/doctor pass. Synthetic private-key marker initially tripped the scanner;
   fixture construction fixed, scanner unchanged. No live model/CVE/public penetration
   verification; private logs `.local/agent-security-*.log`. Earlier edits/staging
-  preserved; fresh task-start fetch0/0 at83f0153, no commit/push/deployment authorized.
+  preserved; subsequently published in the approved2026-12-02 batch listed above.
+  No deployment or additional paid model work was authorized/performed.
 - `ai_runtime.py`: actual HTTP provider attempts reserve atomic PostgreSQL budgets:
   12/min/peer,100/day/peer,2000/day/global;2 provider slots/worker. Cache hits free.
   Shared production AI_HASH_SECRET (>=32 chars) HMACs peer addresses. Separate URL-safe
@@ -674,7 +680,8 @@ estimatedUSD0.000938608 from frozenNov29 tariff (1 uncached assumption, no walle
 Private receipts `.local/advisor-daily-20261202/`, free eval `.local/evals/daily-20261202/`.
 No complete paid v6.1 run or claim that all6 old failures/soft-brand semantics are fixed.
 Previous120-call v6 budget is separate, fully spent; no further paid calls authorized.
-All prior local changes preserved, fresh fetch0/0 on83f0153; no commit/push authorization.
+Implementation-stage local changes were preserved and later published under the
+explicit2026-12-02 batch approval listed in the repository checkpoint.
 
 
 Frozen v6 baseline `content/evals/shoe-v6.json`:218 cases,108 free contract/110 live,

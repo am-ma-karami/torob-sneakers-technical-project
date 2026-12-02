@@ -70,7 +70,9 @@ make eval-offline
 
 These tests run in ordinary CI via pytest; real model clients are blocked in test
 fixtures. A future live adversarial evaluation needs a separately approved call cap.
-No commit, push or deployment was authorized by this review.
+The implementation review did not itself authorize publication. The user later
+explicitly authorized the2026-12-02 batch push; its verified Git checkpoint is in
+MEMORY.md. No deployment was performed.
 
 ## Limits and follow-up
 

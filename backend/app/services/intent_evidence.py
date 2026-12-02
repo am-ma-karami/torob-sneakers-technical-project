@@ -34,6 +34,27 @@ def literal(text):
     return " ".join(text.casefold().replace("\u200c", " ").split())
 
 
+def price_only_requirement(clause):
+    """Conservative UI classification, never price eligibility or constraint removal.
+
+    Unknown/mixed clauses retain the generic unsupported guard. Recognition only
+    chooses a clearer question; consent is still needed before omitting any clause.
+    """
+    tokens = re.findall(r"[^\W_]+", literal(clause), re.UNICODE)
+    anchors = set("price prices cost budget cheap affordable inexpensive قیمت قیمتش قیمتشم بودجه ارزان ارزون اقتصادی".split())
+    allowed = anchors | set((
+        "a an the low lower high higher too not no more less than under below above over "
+        "at most maximum max minimum min within limited to of is be should must reasonable "
+        "toman tomans rial rials irr usd dollar dollars euro euros million billion thousand "
+        "قیمتشون قیمتشان هزینه گرون گران کم کمتر زیاد نباشه نباشد باشه باشد زیر بالای "
+        "حداکثر حداقل سقف از تا به تومان تومن ریال دلار یورو میلیون میلیارد هزار "
+        "و نه خیلی برای میخوام میخواهم می خوام خواهم می خوایم هم ش"
+    ).split())
+    return bool(anchors.intersection(tokens)) and len(tokens) <= 40 and all(
+        token in allowed or token.isdecimal() for token in tokens
+    )
+
+
 def source_quote(quote, message):
     return bool(normalize(quote)) and literal(quote) in literal(message)
 

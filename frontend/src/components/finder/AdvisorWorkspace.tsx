@@ -1,24 +1,67 @@
 import {
   useEffect,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpLeft, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import {
+  ArrowUpLeft,
+  RotateCcw,
+  Send,
+  Sparkles,
+  UserRound,
+  X,
+} from "lucide-react";
 import { advisorApi, AdvisorError, type AdvisorTurn } from "../../lib/advisor";
-import { display, labels } from "../../lib/searchLabels";
+import { display, displayUnsupported, labels } from "../../lib/searchLabels";
 import { formatNumber } from "../../lib/format";
 import { FinderResults } from "./FinderResults";
 import { GroundedAnswer } from "./GroundedAnswer";
 import { DeferredExplanation } from "./DeferredExplanation";
+import { AdvisorReply } from "./AdvisorReply";
 import "./advisor.css";
 const examples = [
-  "برای پیاده‌روی کفش می‌خوام.",
-  "برای دویدن روزانه روی آسفالت کفش سبک و نرم می‌خوام، حداکثر وزن 250 گرم.",
-  "کفشی می‌خوام که فضای جلوی پای جاداری داشته باشه.",
+  { label: "پیاده‌روی روزانه", text: "برای پیاده‌روی کفش می‌خوام." },
+  {
+    label: "دویدن با کفش سبک",
+    text: "برای دویدن روزانه روی آسفالت کفش سبک و نرم می‌خوام، حداکثر وزن 250 گرم.",
+  },
+  {
+    label: "پنجهٔ جادار",
+    text: "کفشی می‌خوام که فضای جلوی پای جاداری داشته باشه.",
+  },
 ];
+
+function ChatMessage({
+  role,
+  content,
+  pending = false,
+  children,
+}: {
+  role: "user" | "assistant";
+  content: string;
+  pending?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <li className={`advisor-message ${role}${pending ? " is-pending" : ""}`}>
+      <span className="advisor-avatar" aria-hidden="true">
+        {role === "user" ? <UserRound size={18} /> : <Sparkles size={18} />}
+      </span>
+      <div className="advisor-bubble">
+        <span className="advisor-speaker">
+          {role === "user" ? "شما" : "مشاور راد"}
+        </span>
+        {children ?? <p dir="auto">{content}</p>}
+        {pending && <small className="advisor-sending">در حال ارسال</small>}
+      </div>
+    </li>
+  );
+}
 export function AdvisorWorkspace({
   draft,
   onDraftChange,
@@ -37,12 +80,22 @@ export function AdvisorWorkspace({
     };
   }, []);
   const [retry, setRetry] = useState<AdvisorTurn | null>(null);
+  const [revealing, setRevealing] = useState<{
+    version: number;
+    index: number;
+  } | null>(null);
+  const responseFocus = useRef<string>("advisor-query");
+  const finishReply = useCallback(() => {
+    setRevealing(null);
+    requestAnimationFrame(() =>
+      document.getElementById(responseFocus.current)?.focus(),
+    );
+  }, []);
   const input = useRef<HTMLTextAreaElement>(null);
-  const log = useRef<HTMLOListElement>(null);
   useLayoutEffect(() => {
     if (input.current) {
       input.current.style.height = "auto";
-      input.current.style.height = `${Math.min(320, Math.max(120, input.current.scrollHeight))}px`;
+      input.current.style.height = `${Math.min(180, Math.max(72, input.current.scrollHeight))}px`;
     }
   }, [draft]);
   const session = useQuery({
@@ -56,30 +109,51 @@ export function AdvisorWorkspace({
   const mutation = useMutation({
     mutationFn: (body: AdvisorTurn) => advisorApi(body),
     retry: false,
+    onMutate: (body) => {
+      const previousDraft = draft;
+      if (body.action === "message") {
+        onDraftChange("");
+        requestAnimationFrame(() =>
+          document
+            .querySelector(".advisor-message.is-pending")
+            ?.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+      }
+      return { draft: previousDraft };
+    },
     onSuccess: (data, body) => {
       if (!mounted.current) return;
       cache.setQueryData(["advisor-session"], data);
       setRetry(null);
       if (body.action === "message" || body.action === "reset")
         onDraftChange("");
-      requestAnimationFrame(() =>
-        document
-          .getElementById(
-            data.phase === "collecting"
-              ? "advisor-query"
-              : data.phase === "results" && body.action !== "confirm"
-                ? "advisor-query"
-                : data.phase === "results"
-                  ? "finder-results"
-                  : data.phase === "review"
-                    ? "advisor-review"
-                    : "advisor-question",
-          )
-          ?.focus(),
-      );
+      responseFocus.current =
+        data.phase === "collecting"
+          ? "advisor-query"
+          : data.phase === "results" && body.action !== "confirm"
+            ? "advisor-query"
+            : data.phase === "results"
+              ? "finder-results"
+              : data.phase === "review"
+                ? "advisor-review"
+                : "advisor-question";
+      const replyIndex = data.messages
+        .map((message) => message.role)
+        .lastIndexOf("assistant");
+      if (
+        body.action !== "reset" &&
+        data.version !== body.version &&
+        replyIndex >= 0
+      ) {
+        setRevealing({ version: data.version, index: replyIndex });
+      } else {
+        finishReply();
+      }
     },
-    onError: async (error, body) => {
+    onError: async (error, body, context) => {
       if (!mounted.current) return;
+      if (body.action === "message")
+        onDraftChange(context?.draft ?? body.message ?? "");
       setRetry(
         error instanceof AdvisorError && [409, 410, 422].includes(error.status)
           ? null
@@ -89,10 +163,7 @@ export function AdvisorWorkspace({
     },
   });
   const state = session.data;
-  const busy = mutation.isPending || session.isFetching;
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [state?.version]);
+  const busy = mutation.isPending || session.isFetching || revealing !== null;
   function send(action: AdvisorTurn["action"], choice?: string) {
     if (!state || busy) return;
     mutation.mutate({
@@ -115,6 +186,10 @@ export function AdvisorWorkspace({
   ).filter(([key]) => key !== "priorities");
   const canEdit = state?.phase === "review" || state?.phase === "results";
   const noTurns = state?.turns_remaining === 0;
+  const lastMessage = state?.messages.at(-1);
+  const questionInTranscript =
+    lastMessage?.role === "assistant" &&
+    lastMessage.content.trim() === state?.question?.text.trim();
   const edit = () => {
     input.current?.scrollIntoView({ block: "center", behavior: "instant" });
     input.current?.focus();
@@ -123,15 +198,14 @@ export function AdvisorWorkspace({
     <div className="advisor-workspace">
       <section className="advisor-panel panel" aria-labelledby="advisor-title">
         <header className="advisor-header">
-          <div>
-            <span className="eyebrow">
-              <Sparkles size={18} aria-hidden="true" /> یک انتخاب، قدم‌به‌قدم
+          <div className="advisor-identity">
+            <span className="advisor-brand-icon" aria-hidden="true">
+              <Sparkles size={23} />
             </span>
-            <h2 id="advisor-title">بگو دنبال چه کفشی هستی</h2>
-            <p>
-              با هم نیازت رو مشخص می‌کنیم؛ قبل از جست‌وجو، خلاصهٔ انتخابت رو
-              تأیید می‌کنی.
-            </p>
+            <div>
+              <h2 id="advisor-title">مشاور کفش راد</h2>
+              <p>با هم از نیازت به انتخاب کفش می‌رسیم.</p>
+            </div>
           </div>
           <button
             type="button"
@@ -142,10 +216,6 @@ export function AdvisorWorkspace({
             <RotateCcw size={16} aria-hidden="true" /> گفتگوی تازه
           </button>
         </header>
-        <p className="fine-print">
-          گفتگو در همین مرورگر تا 24 ساعت قابل ادامه است؛ برای شروع دوباره
-          «گفتگوی تازه» را بزن.
-        </p>
         {session.isPending && <p role="status">در حال آماده‌کردن گفتگو…</p>}
         {session.isError && (
           <div role="alert">
@@ -161,8 +231,39 @@ export function AdvisorWorkspace({
         )}
         {state && (
           <>
+            {!state.messages.length && !mutation.isPending && (
+              <div className="advisor-welcome">
+                <span className="advisor-welcome-kicker">
+                  از اینجا شروع کنیم
+                </span>
+                <h3>کفش بعدی‌ات رو برای چی می‌خوای؟</h3>
+                <p>
+                  راحت بنویس؛ کجا می‌پوشیش و چی برات مهمه؟ قبل از پیدا کردن
+                  کفش‌ها، نیازت رو با هم مرور می‌کنیم.
+                </p>
+                <div
+                  className="advisor-examples"
+                  aria-label="نمونه برای شروع گفتگو"
+                >
+                  {examples.map((example) => (
+                    <button
+                      type="button"
+                      key={example.label}
+                      disabled={busy}
+                      onClick={() => {
+                        onDraftChange(example.text);
+                        input.current?.focus();
+                      }}
+                    >
+                      {example.label}
+                      <ArrowUpLeft size={16} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <small>یک نمونه رو انتخاب کن یا با کلمات خودت بنویس.</small>
+              </div>
+            )}
             <ol
-              ref={log}
               className="advisor-messages"
               role="log"
               aria-label="گفتگو با مشاور"
@@ -170,16 +271,53 @@ export function AdvisorWorkspace({
               aria-relevant="additions"
             >
               {state.messages.map((message, index) => (
-                <li
-                  className={`advisor-message ${message.role}`}
+                <ChatMessage
+                  role={message.role}
+                  content={message.content}
                   key={`${index}-${message.content}`}
                 >
-                  <span>{message.role === "user" ? "تو" : "مشاور راد"}</span>
-                  <p dir="auto">{message.content}</p>
-                </li>
+                  {revealing?.version === state.version &&
+                  revealing.index === index ? (
+                    <AdvisorReply
+                      key={`${state.version}-${index}`}
+                      content={message.content}
+                      onComplete={finishReply}
+                    />
+                  ) : undefined}
+                </ChatMessage>
               ))}
+              {mutation.isPending && (
+                <>
+                  {mutation.variables.action === "message" &&
+                    state.version === mutation.variables.version && (
+                      <ChatMessage
+                        role="user"
+                        content={mutation.variables.message ?? ""}
+                        pending
+                      />
+                    )}
+                  <li className="advisor-message assistant advisor-waiting">
+                    <span className="advisor-avatar" aria-hidden="true">
+                      <Sparkles size={18} />
+                    </span>
+                    <div className="advisor-bubble" role="status">
+                      <span className="advisor-speaker">مشاور راد</span>
+                      <p>
+                        <span className="advisor-thinking" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        {mutation.variables.action === "confirm"
+                          ? "در حال جست‌وجوی کفش‌های مطابق نیازها…"
+                          : "در حال بررسی پاسخ…"}
+                      </p>
+                    </div>
+                  </li>
+                </>
+              )}
             </ol>
-            {state.rag_response && (
+            {!revealing && state.rag_response && (
               <>
                 <GroundedAnswer
                   response={state.rag_response}
@@ -212,7 +350,7 @@ export function AdvisorWorkspace({
                 نشده است.
               </p>
             )}
-            {(hard.length > 0 || preferences.length > 0) && (
+            {!revealing && (hard.length > 0 || preferences.length > 0) && (
               <div id="advisor-review" className="advisor-review" tabIndex={-1}>
                 <h3>
                   {state.phase === "review"
@@ -280,13 +418,15 @@ export function AdvisorWorkspace({
                 )}
               </div>
             )}
-            {state.question && (
+            {!revealing && state.question && (
               <div
                 id="advisor-question"
                 className="advisor-question"
                 tabIndex={-1}
+                role="group"
+                aria-label={state.question.text}
               >
-                <h3>{state.question.text}</h3>
+                {!questionInTranscript && <h3>{state.question.text}</h3>}
                 {!!state.conflicts.length && (
                   <ul>
                     {state.conflicts.map((c, i) => (
@@ -297,15 +437,16 @@ export function AdvisorWorkspace({
                     ))}
                   </ul>
                 )}
-                {!!state.requirements.unsupported_requirements.length && (
-                  <ul>
-                    {state.requirements.unsupported_requirements.map(
-                      (text, i) => (
-                        <li key={i}>{text}</li>
-                      ),
-                    )}
-                  </ul>
-                )}
+                {state.question.kind !== "price_unverified" &&
+                  !!state.requirements.unsupported_requirements.length && (
+                    <ul>
+                      {state.requirements.unsupported_requirements.map(
+                        (text, i) => (
+                          <li key={i}>{displayUnsupported(text)}</li>
+                        ),
+                      )}
+                    </ul>
+                  )}
                 <div className="advisor-choices">
                   {state.question.choices.map((choice) => (
                     <button
@@ -329,75 +470,58 @@ export function AdvisorWorkspace({
             <form className="advisor-form" onSubmit={submit}>
               <label htmlFor="advisor-query">
                 {state.phase === "collecting"
-                  ? "کفش مورد نظرت را توصیف کن"
-                  : "پاسخ یا توضیح بیشتر"}
+                  ? "پیامت به مشاور"
+                  : "ادامهٔ گفتگو"}
               </label>
-              <textarea
-                ref={input}
-                id="advisor-query"
-                dir="auto"
-                value={draft}
-                maxLength={400}
-                rows={3}
-                disabled={busy || noTurns || state.phase === "conflict"}
-                placeholder="مثلاً برای پیاده‌روی کفش می‌خوام؛ وزن سبک برام مهمه."
-                onChange={(event) => onDraftChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (
-                    (event.ctrlKey || event.metaKey) &&
-                    event.key === "Enter" &&
-                    !event.nativeEvent.isComposing
-                  ) {
-                    event.preventDefault();
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
-              <div className="advisor-input-footer">
-                <span className="fine-print">
+              <div className="advisor-composer">
+                <textarea
+                  ref={input}
+                  id="advisor-query"
+                  aria-describedby="advisor-input-help"
+                  dir="auto"
+                  value={draft}
+                  maxLength={400}
+                  rows={2}
+                  disabled={busy || noTurns || state.phase === "conflict"}
+                  placeholder="مثلاً برای پیاده‌روی روزانه یه کفش سبک می‌خوام…"
+                  onChange={(event) => onDraftChange(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      (event.ctrlKey || event.metaKey) &&
+                      event.key === "Enter" &&
+                      !event.nativeEvent.isComposing
+                    ) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+                <div className="advisor-composer-actions">
+                  <button
+                    className="button"
+                    type="submit"
+                    disabled={
+                      busy ||
+                      !draft.trim() ||
+                      noTurns ||
+                      state.phase === "conflict"
+                    }
+                  >
+                    <Send size={16} aria-hidden="true" /> ارسال به مشاور
+                  </button>
+                  <span className="advisor-count" dir="ltr">
+                    {draft.length} / 400
+                  </span>
+                </div>
+              </div>
+              <div id="advisor-input-help" className="advisor-input-footer">
+                <span>گفتگو در همین مرورگر تا 24 ساعت حفظ می‌شود.</span>
+                <span className="advisor-keyboard-hint">
                   Ctrl / ⌘ + Enter برای ارسال؛ Enter برای خط جدید
                 </span>
-                <span dir="ltr">{draft.length} / 400</span>
               </div>
-              <button
-                className="button"
-                type="submit"
-                disabled={
-                  busy || !draft.trim() || noTurns || state.phase === "conflict"
-                }
-              >
-                <Send size={16} aria-hidden="true" /> ارسال به مشاور
-              </button>
             </form>
-            {state.phase === "collecting" && (
-              <div className="advisor-examples">
-                <p className="fine-print">
-                  یک نمونه را انتخاب کن و قبل از ارسال تغییرش بده:
-                </p>
-                {examples.map((example) => (
-                  <button
-                    type="button"
-                    key={example}
-                    disabled={busy}
-                    onClick={() => {
-                      onDraftChange(example);
-                      input.current?.focus();
-                    }}
-                  >
-                    {example}
-                    <ArrowUpLeft size={16} aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            )}
           </>
-        )}
-        {mutation.isPending && (
-          <p className="semantic-notice" role="status">
-            {mutation.variables.action === "confirm"
-              ? "در حال جست‌وجوی کفش‌های مطابق نیازها…"
-              : "در حال بررسی پاسخ…"}
-          </p>
         )}
         {mutation.isError && (
           <div className="advisor-error" role="alert">

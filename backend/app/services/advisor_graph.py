@@ -110,6 +110,16 @@ def interpret(state: FlowState, config: RunnableConfig):
         message.strip(".!؟")
     ) in neutral:
         return {"conversation": conversation, "incoming": {}, "selection": "none"}
+    if (conversation.get("question") or {}).get("kind") == "price_unverified":
+        from app.services.intent_evidence import literal, price_only_requirement
+
+        accepted = {"بله", "آره", "اره", "باشه", "قبوله", "ادامه بده",
+                    "بدون فیلتر قیمت ادامه بده", "yes", "continue without price filtering"}
+        unsupported = conversation["intent"]["unsupported_requirements"]
+        if literal(message.strip(" .!?؟")) in accepted and unsupported and all(
+            price_only_requirement(clause) for clause in unsupported
+        ):
+            return {"conversation": conversation, "incoming": {}, "selection": "omit_unsupported"}
     incoming = extract_turn(
         message, conversation["intent"], conversation["question"], config["configurable"]["brands"]
     )
@@ -235,11 +245,19 @@ def decide(state: FlowState):
             ],
         )
     elif intent.unsupported_requirements:
+        from app.services.intent_evidence import price_only_requirement
+
+        price_only = all(price_only_requirement(clause) for clause in intent.unsupported_requirements)
         c["phase"] = "clarifying"
         c["question"] = question(
-            "unsupported",
-            "این بخش از درخواست با داده‌های موجود قابل تأیید نیست. می‌توانی آن را حذف کنی یا گفتگو را از نو شروع کنی.",
-            [("omit_unsupported", "بخش‌های غیرقابل‌بررسی را از درخواست حذف کن")],
+            "price_unverified" if price_only else "unsupported",
+            "کم‌هزینه بودن برات مهمه. این جست‌وجو هنوز فیلتر قیمت فروشگاه‌ها نداره؛ "
+            "می‌تونم کفش‌ها رو با بقیهٔ نیازهات پیشنهاد بدم و قیمت رو از فروشگاه‌های هر کفش بررسی کنی. "
+            "می‌خوای بدون فیلتر قیمت ادامه بدیم؟" if price_only else
+            "این بخش از درخواست با داده‌های موجود قابل تأیید نیست. می‌تونی توضیحش رو تغییر بدی "
+            "یا با انتخاب گزینهٔ زیر، بدون این بخش ادامه بدی؛ بقیهٔ نیازها حفظ می‌شن.",
+            [("omit_unsupported", "ادامه بدون فیلتر قیمت" if price_only else
+              "بخش‌های غیرقابل‌بررسی را از درخواست حذف کن")],
         )
     elif not intent.hard_filters.category and not intent.preferences.usage:
         c["phase"] = "clarifying"

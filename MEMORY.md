@@ -410,6 +410,55 @@ failure is explicit. Advisor now has result Q&A and deferred explanations below 
 Preserve RTL/Latin digits, focus, native controls, reduced motion and contained layout.
 Current checks are consolidated below; use Git for historical redesign iterations.
 
+Advisor chat UI refreshed locally on2026-12-02 (`AdvisorWorkspace.tsx`, `advisor.css`),
+using frontend-design/ui-ux-pro-max guidance and existing Glass Studio tokens/fonts.
+Reproduced RTL-reversed message alignment and blocked page wheel scrolling before
+the fix. Transcript now uses natural document scrolling (no inner max-height/overflow
+or overscroll containment); physical LTR row layout puts users right/advisor left,
+while message text retains automatic Persian/English direction. Distinct bubbles,
+speaker icons, compact welcome/example chips and a72–180px growing composer replace
+the large form. Pending sends appear immediately with an explicit unconfirmed label
+and advisor waiting indicator. Composer clears on send and restores the exact local
+draft on failure (including422), with no automatic paid retry. `AdvisorReply.tsx`
+reveals only the newest successful assistant reply word by word after a160ms handoff,
+bounded below2s; this is client presentation of validated text, NOT provider streaming.
+Full-answer skip and reduced-motion immediate display are supported; historical
+messages/reset never replay. Word grouping preserves Persian ZWNJ/marks/emoji and
+whitespace; accessible full text is separate from the aria-hidden changing words.
+Timers clean up on skip/unmount. Review/questions/followups and focus wait until reveal
+finishes; ranking/results and request/version/idempotency behavior remain unchanged.
+No provider, graph, prompt, ranking, API/schema or dependency changes in this UI task.
+`e2e/advisor-chat.spec.ts` uses synthetic responses for alignment/overflow, page wheel,
+examples, pending send, multiline/Ctrl+Enter, review, fast replies, skip and reduced
+motion. Fresh18/18 chat+error browser journeys passed across desktop/tablet/mobile
+(17.8s);36 frontend unit tests passed including4 new reveal/timer/accessibility controls,
+ESLint/types/production build passed (existing3D chunk warning). Architecture/secrets
+and diff checks passed; desktop/mobile screenshots visually reviewed in ignored
+`.local/advisor-ui-20261202/`. No paid model calls or backend retest for this UI-only
+change. Fresh fetch0/0 at83f0153; prior edits/staging preserved, no commit/push authorized.
+
+Price screenshot repair (same date): actual search schema/SQL still has NO price
+filter. `advisor_graph.decide` now explains that limitation for conservatively
+recognized price-only unsupported clauses (`intent_evidence.price_only_requirement`)
+and offers explicit "ادامه بدون فیلتر قیمت"; price constraints remain blocking until
+consent. This is clearer limitation handling, NOT budget filtering or cheaper ranking.
+Exact yes/continue replies to this specific question use the existing omission action
+without another model call; negative/qualified replies follow normal interpretation.
+Unknown/mixed medical, size/stock, brand or measurement clauses keep the generic guard.
+No other hard/soft criteria are relaxed, and search still needs normal review/confirm.
+Frontend renders question text only once in the chat (choices remain a labelled group),
+translates all11 canonical category slugs and known legacy English low-price phrases,
+and never hides mixed unknown clauses. Old saved assistant messages are historical;
+the new price wording applies on a new turn, without editing stored sessions.
+Fresh66 scoped backend tests passed/7.98s,38 frontend unit tests passed,21 synthetic
+chat/error desktop/tablet/mobile journeys passed/22.7s. `make eval-offline`:116/116,
+score100/gatepass,0calls/tokens/cost; gold/dataset/history unchanged. Ruff, canonical
+`mypy backend/app`96files, ESLint/types/build, architecture/secrets/diff checks passed
+(existing3D chunk warning). An additional, out-of-scope `mypy backend` attempt reported
+134 errors in11 files including tests; canonical Makefile scope excludes these tests;
+no unrelated typing cleanup. No live model verification/claim, DB/schema/vector or
+dependency changes. Prior edits/staging preserved; no commit/push authorized/performed.
+
 ## Search model configuration — 2026-11-27
 
 User-selected Metis model is gpt-6-luna. Common `llm.py` uses completion tokens4000,

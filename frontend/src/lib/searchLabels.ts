@@ -33,8 +33,26 @@ const values: Record<string, string> = {
   high: "بیشتر",
   "running-shoes": "دویدن",
   "walking-shoes": "پیاده‌روی",
+  "hiking-shoes": "طبیعت‌گردی",
+  "hiking-boots": "بوت کوهنوردی",
+  "hiking-sandals": "صندل طبیعت‌گردی",
+  "training-shoes": "تمرین",
+  "basketball-shoes": "بسکتبال",
+  "tennis-shoes": "تنیس",
+  "track-spikes": "دو و میدانی",
+  "cross-country-shoes": "دو صحرانوردی",
+  sneakers: "روزمره",
   "all-day wear": "روزمره",
 };
+// Old saved sessions may still contain these provider descriptions. Translate only
+// these complete phrases; preserve mixed/unknown clauses instead of hiding details.
+export function displayUnsupported(text: string): string {
+  return /^(?:(?:a|an)\s+)?(?:low(?:er)?\s+price|low\s+cost|affordable\s+price|cheap(?:\s+price)?)\.?$/i.test(
+    text.trim(),
+  )
+    ? "قیمت پایین"
+    : text;
+}
 export function display(value: unknown): string {
   if (Array.isArray(value)) return value.map(display).join("، ");
   if (value && typeof value === "object")

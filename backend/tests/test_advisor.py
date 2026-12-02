@@ -111,6 +111,73 @@ def test_unsupported_claim_requires_explicit_omission(client, monkeypatch):
     assert state["phase"] == "review" and not state["requirements"]["unsupported_requirements"]
 
 
+def test_price_wish_explains_actual_limit_and_requires_explicit_consent(client, monkeypatch):
+    answers = iter([intent(category="hiking-shoes", brand="Nike", weight=250,
+                           preferences={"cushion": "soft"}), intent(unsupported=["A low price"])])
+    monkeypatch.setattr(advisor_graph, "extract_turn", lambda *args: next(answers))
+    state = post(client, client.get("/api/advisor/session").json(), message="نایکی برای کوه تا250گرم و نرم").json()
+    state = post(client, state, message="قیمتشم میخوام زیاد نباشه").json()
+    assert state["question"]["kind"] == "price_unverified"
+    assert "فیلتر قیمت" in state["question"]["text"]
+    assert state["requirements"]["unsupported_requirements"] == ["A low price"]
+    assert state["result"] is None
+    assert post(client, state, action="confirm").status_code == 409
+    assert state["question"]["choices"] == [dict(id="omit_unsupported", label="ادامه بدون فیلتر قیمت")]
+    state = post(client, state, action="choice", choice="omit_unsupported").json()
+    assert state["phase"] == "review"
+    assert state["requirements"]["hard_filters"] == dict(category=["hiking-shoes"], brand=["Nike"], weight_max=250.0)
+    assert state["requirements"]["preferences"] == dict(cushion="soft")
+    assert not state["requirements"]["unsupported_requirements"]
+    assert state["result"] is None  # It still needs normal review/confirm before retrieval.
+
+
+@pytest.mark.parametrize("clauses", [
+    ["A low price", "guaranteed pain relief"], ["low price and pain relief"],
+    ["price under 5 million toman", "سایز۴۲ حتماً موجود"],
+])
+def test_price_guidance_does_not_hide_unrelated_unsupported_requirements(client, monkeypatch, clauses):
+    monkeypatch.setattr(advisor_graph, "extract_turn", lambda *args: intent(
+        category="hiking-shoes", preferences={"cushion": "soft"}, unsupported=clauses))
+    state = post(client, client.get("/api/advisor/session").json(), message="ارزان باشه و شرایط دیگه هم رعایت بشه").json()
+    assert state["question"]["kind"] == "unsupported"
+    assert state["requirements"]["unsupported_requirements"] == clauses
+    assert post(client, state, action="confirm").status_code == 409
+
+
+@pytest.mark.parametrize("answer", ["بله", "آره", "باشه", "ادامه بده", "yes"])
+def test_price_consent_can_be_answered_in_chat_without_another_model_call(client, monkeypatch, answer):
+    calls = []
+
+    def extract(*args):
+        calls.append(args)
+        return intent(category="hiking-shoes", weight=250, preferences={"cushion": "soft"},
+                      unsupported=["A low price"])
+
+    monkeypatch.setattr(advisor_graph, "extract_turn", extract)
+    state = post(client, client.get("/api/advisor/session").json(), message="نرم و ارزان برای کوه تا250گرم").json()
+    assert state["question"]["kind"] == "price_unverified"
+    state = post(client, state, message=answer).json()
+    assert len(calls) == 1
+    assert state["phase"] == "review" and not state["requirements"]["unsupported_requirements"]
+    assert state["requirements"]["hard_filters"]["weight_max"] == 250
+    assert state["requirements"]["preferences"]["cushion"] == "soft"
+
+
+@pytest.mark.parametrize("answer", ["نه", "بله ولی قیمت زیر پنج میلیون باشه", "yes but must cure pain"])
+def test_price_consent_does_not_swallow_negative_or_qualified_answers(client, monkeypatch, answer):
+    calls = []
+
+    def extract(*args):
+        calls.append(args)
+        return intent(category="hiking-shoes", preferences={"cushion": "soft"}, unsupported=["A low price"])
+
+    monkeypatch.setattr(advisor_graph, "extract_turn", extract)
+    state = post(client, client.get("/api/advisor/session").json(), message="کفش ارزان برای کوه").json()
+    state = post(client, state, message=answer).json()
+    assert len(calls) == 2  # A nontrivial answer still goes through normal validated interpretation.
+    assert state["phase"] == "clarifying" and state["requirements"]["unsupported_requirements"]
+
+
 def test_duplicate_request_is_idempotent_and_old_revisions_conflict(client, monkeypatch):
     called = []
     monkeypatch.setattr(advisor_graph, "extract_turn", lambda *args: called.append(1) or intent(category="running-shoes", weight=250))

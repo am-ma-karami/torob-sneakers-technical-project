@@ -17,6 +17,7 @@ from app.api.advisor import router as advisor_router
 from app.api.evaluations import router as evaluations_router
 from app.api.explanations import router as explanations_router
 from app.api.routes import router
+from app.core.ai_security import SensitiveAIContext
 from app.core.config import get_settings, validate_runtime
 from app.core.observability import CorrelationMiddleware
 from app.core.security import BodyLimitMiddleware
@@ -116,6 +117,13 @@ async def http_error(request, exc):
 @app.exception_handler(NotFound)
 async def not_found(request, exc):
     return JSONResponse({"error": {"code": "not_found", "message": str(exc)}}, 404)
+
+
+@app.exception_handler(SensitiveAIContext)
+async def sensitive_ai_context(request, exc):
+    return JSONResponse({"error": {"code": "sensitive_ai_context",
+        "message": "این پیام شامل اطلاعات حساسی مثل کلید یا توکن است؛ آن بخش را حذف کن و دوباره بفرست."}},
+        422, headers={"Cache-Control": "no-store"})
 
 
 @app.exception_handler(RequestValidationError)

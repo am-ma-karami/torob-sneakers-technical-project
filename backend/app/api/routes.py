@@ -59,9 +59,11 @@ def facets(query: Annotated[CatalogQuery, Query()], repo: Repo):
 @router.post("/search")
 def hybrid_search(request_body: "SearchRequest", repo: Repo, response: Response, request: Request):
     from app.core.admin_auth import validate_origin
+    from app.core.ai_security import require_safe_context
     from app.services.search import search
 
     validate_origin(request)
+    require_safe_context(request_body.q)
     response.headers["Cache-Control"] = "no-store"
     from app.services.ai_identity import search_owner
     from app.services.ai_runtime import request_scope

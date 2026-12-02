@@ -16,6 +16,7 @@ relevant row. Source, migrations and fresh checks override historical reports.
 | Persian understanding coverage / current release policy | [eval-language-coverage.md](eval-language-coverage.md) | v6.1:227 cases; [measured language validation](eval-language-validation-2026-12-02.json), [daily-use repair evidence](advisor-daily-validation-2026-12-02.json), family-balanced score, zero target-error gate |
 | Eval workflow / gold / metrics | [llmops-evaluations.md](llmops-evaluations.md) | app/evaluations, api/evaluations, components/admin |
 | AI operation controls | [ai-reliability.md](ai-reliability.md), current harness report | ai_runtime, ai_jobs, ai_maintenance |
+| Agentic security / abuse regressions | [agentic-security.md](agentic-security.md) | core/ai_security, services/ai_jobs, llm, rag_context, tests/test_agent_security |
 | Commerce / sources | [data-contract.md](data-contract.md), [store-links.md](store-links.md), [domestic-crawls.md](domestic-crawls.md) | importers, repositories/offers |
 | UI / photography / 3D | [design-system.md](design-system.md), 3d-intro/ | frontend/components, styles, shoe-studio |
 

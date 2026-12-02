@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 
 from app.models.ai import AIJob
 
@@ -24,7 +24,8 @@ def explain(session, owner, identifier):
 
     now = datetime.now(timezone.utc)
     job = session.scalar(select(AIJob).where(AIJob.id == identifier, AIJob.owner == owner,
-        AIJob.kind == "explanation", AIJob.expires_at > now).with_for_update(nowait=True))
+        AIJob.kind == "explanation", AIJob.expires_at > now).with_for_update(nowait=True)
+        .execution_options(populate_existing=True))
     if not job:
         raise JobUnavailable("explanation_expired")
     if job.status == "complete":
@@ -34,15 +35,32 @@ def explain(session, owner, identifier):
     if job.status == "running":
         # Do not automatically repeat a potentially charged call after a crashed worker.
         session.commit()
-        return dict(status="unavailable" if job.lease_until <= now else "running")
+        return dict(status="unavailable" if not job.lease_until or job.lease_until <= now else "running")
+    if job.status != "pending":
+        session.commit()
+        return dict(status="unavailable")
     lease = str(uuid4())
     job.status, job.lease, job.lease_until = "running", lease, now + timedelta(seconds=90)
     parameters = dict(job.payload)
     session.commit()
-    output = answer(session, **parameters)
+    try:
+        output = answer(session, **parameters)
+    except Exception:
+        # A failed/uncertain attempt is terminal; polls must not rebill it.
+        session.rollback()
+        session.execute(select(func.set_config("lock_timeout", "2s", True)))
+        session.execute(update(AIJob).where(AIJob.id == identifier, AIJob.owner == owner,
+            AIJob.kind == "explanation", AIJob.status == "running", AIJob.lease == lease)
+            .values(status="failed"))
+        session.commit()
+        raise
     session.rollback()  # end the evidence read transaction before the publication lock
-    job = session.scalar(select(AIJob).where(AIJob.id == identifier, AIJob.owner == owner).with_for_update())
-    if not job or job.lease != lease:
+    session.execute(select(func.set_config("lock_timeout", "2s", True)))
+    job = session.scalar(select(AIJob).where(AIJob.id == identifier, AIJob.owner == owner,
+        AIJob.kind == "explanation").with_for_update().execution_options(populate_existing=True))
+    now = datetime.now(timezone.utc)
+    if (not job or job.lease != lease or job.status != "running" or job.expires_at <= now
+            or not job.lease_until or job.lease_until <= now):
         raise JobUnavailable("explanation_superseded")
     job.output, job.status = output, "complete"
     session.commit()

@@ -8,6 +8,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from langsmith import tracing_context
 
+from app.core.ai_security import require_safe_context
 from app.core.config import get_settings
 from app.core.observability import event, timed
 from app.services.ai_runtime import provider_call, record_token_details
@@ -43,6 +44,10 @@ def structured(schema, instructions, payload):
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
     if len(encoded) > 48000:
         raise ValueError("ai_context_budget_exceeded")
+    require_safe_context(instructions + "\n" + encoded, secrets=(
+        settings.metis_api_key.get_secret_value(), settings.ai_hash_secret.get_secret_value(),
+        settings.ai_proxy_secret.get_secret_value(),
+    ))
     prompt = ChatPromptTemplate.from_messages(
         [
             SystemMessage(content=instructions + "\nSCHEMA: " + json.dumps(schema.model_json_schema())),

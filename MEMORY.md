@@ -559,6 +559,25 @@ link to the newer contract. Main map:
 - `services/advisor.py`: short NOWAIT operation claim/commit before graph work; final
   publication checks version, nonce and unexpired90s lease. Request ID/digest remains
   idempotent; late/concurrent/uncertain operations cannot overwrite newer state.
+- Agentic security locally strengthened2026-12-02; report `docs/agentic-security.md`.
+  `ai_jobs.explain` refreshes locked rows and rechecks owner/kind/running status/lease/
+  job expiry before publishing, with2s final/failure lock timeouts. Only pending work
+  can start; failed/cancelled/unknown jobs never implicitly rebill. Failed attempts
+  mark only their own still-matching lease failed. `core/ai_security.py` rejects known
+  credential patterns at advisor/search entry (safe422, no state/payload echo) and
+  independently blocks sensitive input/configured provider/hash/proxy secrets before
+  LLM admission/client construction. This is limited egress defense, NOT complete PII/
+  encoded-secret detection. `rag_context.safe_text` adds normalized Persian/multiline/
+  full-width injection and credential controls for external prose; authorization and
+  exact grounded claims remain outside the model. No prompts/options/schema/vectors/
+  dependencies/gold changed. First reproduction18failed/1pass; final27 dedicated
+  security cases plus existing auth/evidence/quota/replay controls are in normal CI.
+  Fresh `make test`:432backend passed/50.16s,38frontend passed; focused110passed/17.77s.
+  `make eval-offline`:116/116,100/gatepass,0calls/tokens/cost; Ruff/mypy97/architecture/
+  secrets/diff/doctor pass. Synthetic private-key marker initially tripped the scanner;
+  fixture construction fixed, scanner unchanged. No live model/CVE/public penetration
+  verification; private logs `.local/agent-security-*.log`. Earlier edits/staging
+  preserved; fresh task-start fetch0/0 at83f0153, no commit/push/deployment authorized.
 - `ai_runtime.py`: actual HTTP provider attempts reserve atomic PostgreSQL budgets:
   12/min/peer,100/day/peer,2000/day/global;2 provider slots/worker. Cache hits free.
   Shared production AI_HASH_SECRET (>=32 chars) HMACs peer addresses. Separate URL-safe

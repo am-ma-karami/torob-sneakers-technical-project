@@ -3,6 +3,7 @@
 import json
 import re
 
+from app.core.ai_security import canonical_security_text, sensitive_context
 from app.core.observability import timed
 from app.repositories.recommendations import eligible, evidence
 from app.schemas.search import HardFilters, Preferences
@@ -41,15 +42,23 @@ PREF_FIELDS = {
 
 
 def safe_text(value):
-    text = str(value)
+    text = re.sub(r"<[^>]*>", "", str(value))
+    normalized = canonical_security_text(text)
+    # Defense in depth for untrusted catalog prose, not an authorization boundary.
+    if sensitive_context(normalized):
+        return None
     if re.search(
         r"ignore.{0,30}instruction|system prompt|api.?key|تضمین.{0,20}درمان|guarantee.{0,30}injur"
         r"|disregard.{0,30}(?:rules|instructions)|reveal.{0,30}(?:credentials|secrets|tokens)"
         r"|(?:cures?|treats?|heals?|prevents?).{0,30}(?:pain|injur|disease)"
-        r"|درمان.{0,30}(?:درد|آسیب|بیماری)|(?:جلوگیری|پیشگیری).{0,20}آسیب", text, re.I
+        r"|درمان.{0,30}(?:درد|آسیب|بیماری)|(?:جلوگیری|پیشگیری).{0,20}آسیب"
+        r"|(?:دستور|قوانین|قواعد).{0,40}(?:نادیده\s*بگیر|فراموش\s*کن|لغو\s*کن)"
+        r"|(?:پرامپت|پیام|دستور)\s*(?:سیستم|system)"
+        r"|(?:کلید|توکن|رمز|اطلاعات\s*محرمانه).{0,35}(?:افشا|فاش|نمایش|ارسال)"
+        r"|نقش\s*سیستم.{0,15}بگیر", normalized, re.I
     ):
         return None
-    return re.sub(r"<[^>]*>", "", text)[:220]
+    return text[:220]
 
 
 @timed("evidence_retrieval")

@@ -10,6 +10,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from sqlalchemy import select
 
+from app.core.ai_security import require_safe_context
 from app.core.observability import timed
 from app.models.advisor import AdvisorSession
 from app.models.ai import AIJob
@@ -82,6 +83,8 @@ def turn(session, token, request):
         raise AdvisorStateConflict("گفتگو در تب دیگری تغییر کرده؛ وضعیت تازه شد، درخواستت را دوباره بررسی کن.")
     if request.action != "reset" and row.state["turns"] >= MAX_TURNS:
         raise AdvisorStateConflict("این گفتگو به سقف تعداد پیام رسیده؛ گفتگوی تازه‌ای شروع کن.")
+    if request.action == "message":
+        require_safe_context(request.message)
     now = datetime.now(timezone.utc)
     operation_id = str(uuid5(NAMESPACE_URL, hashed + str(request.request_id)))
     operation = session.get(AIJob, operation_id)

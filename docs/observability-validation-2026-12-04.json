@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-04",
+  "scope": "local_observability_staged_delivery_not_model_accuracy",
+  "runtime_code_hash": "86ff257180dff3b5129613ae1560ef6966d3ab8c6a90d2705fb73fe87a11c520",
+  "stages": {
+    "recording": {
+      "passed": true,
+      "red_reproductions_fixed": 4,
+      "scoped_tests": 75
+    },
+    "diagnostics": {
+      "passed": true,
+      "initial_scoped_tests": 70,
+      "configuration_refinement_tests": 23
+    },
+    "assessment_gold": {
+      "passed": true,
+      "total": 67,
+      "original_v1_retained": 40,
+      "added_handwritten_cases": 27,
+      "model_calls": 0,
+      "independent_human_review": false
+    },
+    "presentation": {
+      "passed": true,
+      "backend_tests": 539,
+      "frontend_unit_tests": 38,
+      "desktop_mobile_browser_journeys": 12,
+      "actual_authenticated_api_verified": true,
+      "policy_checks": 12,
+      "mobile_page_overflow": false,
+      "javascript_errors": 0
+    }
+  },
+  "free_shoe_evaluation": {
+    "id": "7ff1cdd0-001f-402b-904f-eab08ebbbc07",
+    "cases": 116,
+    "passed": 116,
+    "gate": "pass",
+    "score": 100,
+    "model_calls": 0,
+    "cost_usd": 0,
+    "wall_ms": 13632.5,
+    "target_p50_ms": 4.75,
+    "target_p95_ms": 484.83,
+    "meaning": "contract_timings_not_live_llm_latency"
+  },
+  "checks": {
+    "architecture": "pass_5_explicit_historical_adapter_exceptions",
+    "secrets": "pass",
+    "ruff": "pass",
+    "mypy": "pass_104_source_files",
+    "eslint": "pass",
+    "typescript": "pass",
+    "build": "pass_existing_3d_chunk_warning",
+    "health": "ok",
+    "ready_shoes": 1167,
+    "migration_head": "010"
+  },
+  "limitations": [
+    "no_new_live_model_accuracy_measurement",
+    "no_external_monitoring_or_notifications",
+    "no_public_deployment_or_production_SLO_claim",
+    "gold_pending_independent_human_review"
+  ],
+  "git_publication": "authorized_pending_normal_push_and_remote_verification"
+}

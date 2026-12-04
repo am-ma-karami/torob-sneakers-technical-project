@@ -60,7 +60,9 @@ do not assume servers survive a reboot or a new session.
   observability batch. Fresh fetch confirmed0/0 at bf2d828 and no pre-existing staging.
   Delivery is split into backend/metric-contract and admin-UI/documentation commits,
   each with the established public author/co-author metadata and a memory update.
-  Publication is pending; this authorization does not cover future unrelated work.
+  Backend committed as dc2bb1c. Admin UI/docs are the next delivery commit;
+  normal push and remote equality verification are pending. This authorization
+  does not cover future unrelated work.
   Fresh pre-publication architecture/secrets/Ruff/mypy104/ESLint/TypeScript/diff
   checks passed; source86ff2571 matches the already-tested539 backend/38 frontend/
   12 browser/116 free-eval checkpoint. Fresh67/67 manual contracts pass with0calls.

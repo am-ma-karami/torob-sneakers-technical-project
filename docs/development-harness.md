@@ -69,11 +69,13 @@ Every normal API response has a server-generated `X-Request-ID`. `rad.harness` e
 bounded JSON stage events with that ID, safe stage/category/count/timing fields,
 prompt hash and reported token counts. It never includes raw prompts/messages,
 query text, cookies or peer/session secrets. Supplied request IDs are ignored.
-`AI_DIAGNOSTICS_ENABLED=false` disables these diagnostic events; quotas remain active.
+`AI_DIAGNOSTICS_ENABLED=false` disables stdout diagnostic events; bounded in-memory collection and quotas remain active. `AI_OBSERVABILITY_ENABLED=false` independently disables trace persistence.
 Events are capped at128/request. Cache-hit encoder calls may omit the inner miss-only
 stage; overall request/retrieval timings still apply. Correlation is a troubleshooting
-identifier, not an authorization credential. Existing protected AI analytics remain
-aggregate provider metrics; no persistent per-stage trace store was introduced.
+identifier, not an authorization credential. Protected aggregate AI analytics remain; migration010 now adds a separate bounded
+per-stage trace store and protected admin observability module. See
+[agent-observability.md](agent-observability.md) for precise KPI populations, retention,
+manual gold and the separation between telemetry correctness and model quality.
 
 `AI_INPUT_TOKEN_BUDGET` is a conservative UTF-8 upper bound for the full text prompt,
 including system/schema and envelope reserve. It is not a tokenizer-derived estimate

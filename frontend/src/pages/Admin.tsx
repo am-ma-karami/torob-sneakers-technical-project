@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Activity,
 } from "lucide-react";
 import {
   AdminError,
@@ -23,6 +24,7 @@ import { formatNumber } from "../lib/format";
 import { Loading } from "../components/Shared";
 import "./admin.css";
 import { Evaluations } from "../components/admin/Evaluations";
+import { Observability } from "../components/admin/Observability";
 
 const sessionKey = ["admin", "session"];
 function defaults() {
@@ -157,6 +159,7 @@ function AdminLogin({
 function AdminWorkspace({ session }: { session: AdminSession }) {
   const [params] = useSearchParams();
   const isEval = params.get("section") === "evals";
+  const isObservability = params.get("section") === "observability";
   const client = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false),
     [error, setError] = useState("");
@@ -195,7 +198,10 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
           </strong>
         </Link>
         <nav aria-label="بخش‌های مدیریت">
-          <Link to="/admin" aria-current={!isEval ? "page" : undefined}>
+          <Link
+            to="/admin"
+            aria-current={!isEval && !isObservability ? "page" : undefined}
+          >
             <BarChart3 size={19} aria-hidden="true" /> آمار فروشگاه‌ها
           </Link>
           <Link
@@ -203,6 +209,12 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
             aria-current={isEval ? "page" : undefined}
           >
             <FlaskConical size={19} aria-hidden="true" /> ارزیابی هوش مصنوعی
+          </Link>
+          <Link
+            to="/admin?section=observability"
+            aria-current={isObservability ? "page" : undefined}
+          >
+            <Activity size={19} aria-hidden="true" /> ردیابی و معیارهای مشاور
           </Link>
         </nav>
         <div className="admin-account">
@@ -219,7 +231,13 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
           {error && <p role="alert">{error}</p>}
         </div>
       </aside>
-      {isEval ? <Evaluations session={session} /> : <StoreTraffic />}
+      {isObservability ? (
+        <Observability session={session} />
+      ) : isEval ? (
+        <Evaluations session={session} />
+      ) : (
+        <StoreTraffic />
+      )}
     </div>
   );
 }

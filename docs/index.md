@@ -15,6 +15,8 @@ relevant row. Source, migrations and fresh checks override historical reports.
 | RAG / evidence / historical answers | [agentic-rag.md](agentic-rag.md) | services/rag_context, rag_generation, core/ai_errors |
 | Persian understanding coverage / current release policy | [eval-language-coverage.md](eval-language-coverage.md) | v6.1:227 cases; [measured language validation](eval-language-validation-2026-12-02.json), [daily-use repair evidence](advisor-daily-validation-2026-12-02.json), family-balanced score, zero target-error gate |
 | Eval workflow / gold / metrics | [llmops-evaluations.md](llmops-evaluations.md) | app/evaluations, api/evaluations, components/admin |
+| Agent observability / manually authored metric gold | [agent-observability.md](agent-observability.md) | protected trace waterfall, version-isolated KPI populations,67 manual contracts, in-panel assessments, model-eval links |
+| Staged observability delivery | [observability-roadmap.md](observability-roadmap.md), [measured evidence](observability-validation-2026-12-04.json) | explicit goals, reproductions, acceptance gates and measured follow-up results |
 | AI operation controls | [ai-reliability.md](ai-reliability.md), current harness report | ai_runtime, ai_jobs, ai_maintenance |
 | Agentic security / abuse regressions | [agentic-security.md](agentic-security.md) | core/ai_security, services/ai_jobs, llm, rag_context, tests/test_agent_security |
 | Commerce / sources | [data-contract.md](data-contract.md), [store-links.md](store-links.md), [domestic-crawls.md](domestic-crawls.md) | importers, repositories/offers |

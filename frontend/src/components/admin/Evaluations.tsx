@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FlaskConical,
@@ -990,6 +991,14 @@ function CaseResult({
           <pre dir="auto">{JSON.stringify(result.actual, null, 2)}</pre>
         </div>
       </div>
+      {typeof result.actual.trace_id === "string" &&
+        /^[0-9a-f]{32}$/.test(result.actual.trace_id) && (
+          <Link
+            to={`/admin?section=observability&trace=${result.actual.trace_id}`}
+          >
+            دیدن مسیر اجرای همین نمونه در observability
+          </Link>
+        )}
       <details>
         <summary>بازبینی انسانی · جدا از نمرهٔ خودکار</summary>
         <p className="fine-print">

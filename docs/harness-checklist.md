@@ -38,7 +38,7 @@
 | R14 | LangGraph Orchestration | ✓ | گراف محدود با عمق8، قرارداد turn معتبر، مالکیت/نسخه/idempotency و پایان صریح |
 | R15 | Cost Control | ◐ | سقف call/input/output/concurrency، quota و cap ادمین موجود؛ سقف پولیِ اتمیک مستقل از تغییر تعرفه/کیف پول نداریم |
 | R16 | Security & Privacy | ◐ | guardها، session/Origin/cookie، logs بدون متن/secret و تست‌های منفی موجود؛ بازبینی کامل وابستگی/محیط تولید و HTTPS هنوز لازم است |
-| R17 | Observability | ◐ | X-Request-ID و stage/error/count/usage در JSON logs و آمار محافظت‌شده؛ trace store دائمی و سنجه‌های کامل تولید نداریم |
+| R17 | Observability | ◐ | X-Request-ID، trace store محلی با parent/child و KPIهای تعریف‌شده در [پنل observability](agent-observability.md) اضافه شد؛ پایش خارجی، پوشش مستقل collector و alerting تولید هنوز تأیید نشده‌اند |
 | R18 | Performance Optimization | ◐ | مسیر قطعی، cache، توضیح جدا و اندازه‌گیری محلی موجود؛ cold/warm، RSS، p99 و ظرفیت واقعیِ همین نسخه کامل بررسی نشده‌اند |
 
 ## Evaluation Harness — 7/10

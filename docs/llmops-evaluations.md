@@ -8,6 +8,13 @@ Historical v6 measurements (preserved): [language validation2026-12-02](eval-lan
 
 Current v6.1 free contracts116/116 pass. [Daily-use repair evidence](advisor-daily-validation-2026-12-02.json) records focused real-model checks only; no complete v6.1 live baseline is claimed.
 
+## Observability and metric validation
+
+The [agent observability panel](agent-observability.md) links case traces and shows
+version-compatible full-suite model evaluation separately from67 manually authored
+telemetry arithmetic/privacy contracts. A telemetry-contract score is never model
+accuracy. Source/reference freezing and pending independent human review are explicit.
+
 ## Operating policy
 
 Automatic evaluations are **contract-only and send no provider requests**. A live

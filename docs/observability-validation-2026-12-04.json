@@ -63,5 +63,19 @@
     "no_public_deployment_or_production_SLO_claim",
     "gold_pending_independent_human_review"
   ],
-  "git_publication": "authorized_pending_normal_push_and_remote_verification"
+  "git_publication": "verified_normal_push_of_completed_functional_batch",
+  "publication": {
+    "branch": "feat/volumetric-shoe-intro",
+    "implementation_commits": [
+      "dc2bb1c",
+      "102d4b7"
+    ],
+    "verified_functional_batch_remote_head": "102d4b7ff2e2ec205724bdce273870cfdd8018b8",
+    "fresh_post_push_ahead": 0,
+    "fresh_post_push_behind": 0,
+    "working_tree_before_evidence_closure": "clean",
+    "author_and_coauthor_verified": true,
+    "remote_ci": "not_verified",
+    "production_deployment": "not_performed"
+  }
 }

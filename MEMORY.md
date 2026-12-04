@@ -60,9 +60,12 @@ do not assume servers survive a reboot or a new session.
   observability batch. Fresh fetch confirmed0/0 at bf2d828 and no pre-existing staging.
   Delivery is split into backend/metric-contract and admin-UI/documentation commits,
   each with the established public author/co-author metadata and a memory update.
-  Backend committed as dc2bb1c. Admin UI/docs are the next delivery commit;
-  normal push and remote equality verification are pending. This authorization
-  does not cover future unrelated work.
+  Published dc2bb1c (backend/contracts) and102d4b7 (admin UI/docs) normally to
+  origin/feat/volumetric-shoe-intro. Fresh post-push fetch verified local/remote
+  102d4b7ff2e2ec205724bdce273870cfdd8018b8,0/0 and clean worktree/staging before
+  this evidence-only documentation closure. Both commits preserve established
+  author/co-author metadata. Remote CI and production deployment are unverified.
+  This authorization does not cover future unrelated work.
   Fresh pre-publication architecture/secrets/Ruff/mypy104/ESLint/TypeScript/diff
   checks passed; source86ff2571 matches the already-tested539 backend/38 frontend/
   12 browser/116 free-eval checkpoint. Fresh67/67 manual contracts pass with0calls.

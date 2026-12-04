@@ -1,4 +1,5 @@
 """Shared admission, accounting and short read transactions around paid calls."""
+import asyncio
 import hashlib
 import hmac
 import ipaddress
@@ -148,16 +149,22 @@ def provider_call(purpose, model):
         guard(purpose, model)
     end_read_transaction()
     if not _slots.acquire(blocking=False):
+        event("ai_rejected", error_category="CONCURRENCY_LIMIT", purpose=purpose)
         logger.info(json.dumps(dict(event='ai_rejected', reason='concurrency', purpose=purpose)))
         raise AIQuotaExceeded("هوش مصنوعی در حال پاسخ به درخواست‌های دیگر است؛ کمی بعد دوباره تلاش کن.")
     started = monotonic()
     outcome = dict(status="ok", input_tokens=None, output_tokens=None)
+    admitted = False
     details: dict = {}
     extra_token = _provider_details.set(details)
     try:
         if context:
             reserve(context)
+        admitted = True
         yield outcome
+    except asyncio.CancelledError:
+        outcome['status'] = 'cancelled'
+        raise
     except AIQuotaExceeded:
         outcome['status'] = 'quota'
         raise
@@ -166,7 +173,7 @@ def provider_call(purpose, model):
         raise
     finally:
         _slots.release()
-        event("ai_call", purpose=purpose, model=model, **outcome,
+        event("ai_call", purpose=purpose, model=model, admitted=admitted, **outcome, **details,
               elapsed_ms=round((monotonic()-started)*1000, 2))
         logger.info(json.dumps(dict(event='ai_call', purpose=purpose, model=model,
             elapsed_ms=round((monotonic()-started)*1000,2), **outcome)))

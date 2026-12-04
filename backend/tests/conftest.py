@@ -18,6 +18,8 @@ from sqlalchemy.orm import sessionmaker
 def no_background_evaluation_worker(monkeypatch):
     monkeypatch.setattr(get_settings(), "evaluation_worker_enabled", False)
     monkeypatch.setattr(get_settings(), "ai_diagnostics_enabled", False)
+    # Telemetry tests explicitly opt into their isolated fixture's factory.
+    monkeypatch.setattr("app.services.observability.factory", None)
 
 
 @pytest.fixture(autouse=True)

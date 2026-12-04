@@ -11,7 +11,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 from sqlalchemy import select
 
 from app.core.ai_security import require_safe_context
-from app.core.observability import timed
+from app.core.observability import event, timed
 from app.models.advisor import AdvisorSession
 from app.models.ai import AIJob
 from app.repositories import advisor as repository
@@ -131,4 +131,7 @@ def turn(session, token, request):
         raise
     logger.info("advisor action=%s phase=%s turns=%d elapsed_ms=%d", request.action, state["phase"],
                 state["turns"], (monotonic() - started) * 1000)
+    event("ai_outcome", outcome=state["phase"], phase=state["phase"], action=request.action,
+          hard_count=sum(v is not None and v != [] and v is not False for v in state["intent"]["hard_filters"].values()),
+          preference_count=sum(v is not None for k, v in state["intent"]["preferences"].items() if k != "priorities"))
     return public(row)

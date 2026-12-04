@@ -23,6 +23,13 @@ logger = logging.getLogger(__name__)
 
 @timed("recommendation_search")
 def search(session, request, vector_encoder, *, validated_intent: SearchIntent | None = None):
+    result = _search(session, request, vector_encoder, validated_intent=validated_intent)
+    event("search_outcome", outcome=result["status"], returned=result["returned"], candidate_count=result["eligible_count"])
+    event("ai_outcome", outcome=result["status"])
+    return result
+
+
+def _search(session, request, vector_encoder, *, validated_intent: SearchIntent | None = None):
     started = monotonic()
     known = repository.known_brands(session)
     manual = request.hard_filters

@@ -1,6 +1,6 @@
 # Shoe Discovery App — Shared Project Memory
 
-Verified checkpoint: **2026-12-02 (Asia/Tehran)**. This is repository-local shared
+Verified checkpoint: **2026-12-04 (Asia/Tehran)**. This is repository-local shared
 context, not global memory. Read AGENTS.md too. Code is authoritative; check Git
 status and upstream before working. Relative paths below start at the Git root.
 
@@ -56,6 +56,15 @@ do not assume servers survive a reboot or a new session.
   journeys; architecture/secrets/Ruff/mypy97/ESLint/types/build pass (existing3D chunk
   warning). No new paid calls, deployment or CI-success claim; remote CI for this
   batch has not been verified. This Git approval is limited to this completed batch.
+- On2026-12-04 the user explicitly authorized committing/pushing the completed
+  observability batch. Fresh fetch confirmed0/0 at bf2d828 and no pre-existing staging.
+  Delivery is split into backend/metric-contract and admin-UI/documentation commits,
+  each with the established public author/co-author metadata and a memory update.
+  Publication is pending; this authorization does not cover future unrelated work.
+  Fresh pre-publication architecture/secrets/Ruff/mypy104/ESLint/TypeScript/diff
+  checks passed; source86ff2571 matches the already-tested539 backend/38 frontend/
+  12 browser/116 free-eval checkpoint. Fresh67/67 manual contracts pass with0calls.
+  LangSmith/Langfuse comparison was advisory only; neither exporter was enabled.
 - Git history is the detailed delivery record; older branch/recovery checkpoints and
   historical uncommitted statements below are not authoritative current sync state.
 
@@ -78,7 +87,7 @@ do not assume servers survive a reboot or a new session.
 | HTTP startup/config | `backend/app/main.py`, `core/config.py`, `db/session.py` under `backend/app/`: middleware, bounded requests/rate limiting, DB sessions, optional FX lifecycle |
 | Public APIs | `backend/app/api/{routes,advisor}.py`; schemas in `backend/app/schemas/` |
 | Business/data access | `backend/app/services/{catalog,presentation,offers,exchange_rates,analytics}.py`, `backend/app/repositories/` |
-| Persistence/import | `backend/app/models/{catalog,admin,embeddings,advisor,ai}.py`, `backend/app/importers/{catalog,store_links,domestic_crawls}.py`, `backend/alembic/versions/` (migrations 001–009); review workflows in `docs/{domestic-crawls,iran-coverage}.md` |
+| Persistence/import | `backend/app/models/{catalog,admin,embeddings,advisor,ai,observability}.py`, `backend/app/importers/{catalog,store_links,domestic_crawls}.py`, `backend/alembic/versions/` (migrations 001–010); review workflows in `docs/{domestic-crawls,iran-coverage}.md` |
 | Agentic RAG | `services/{advisor_graph,advisor_followup,rag_context,rag_generation,llm,ai_prompts,search_lexical}.py`, `schemas/rag.py`, `tests/test_rag.py`; current report `docs/agentic-rag.md`, public metrics `docs/retrieval-benchmark.json`, read-only experiment `scripts/benchmark_retrieval.py` |
 | Offline embeddings | `backend/app/embeddings/{spec,documents,clip,images,__main__}.py`; `repositories/embeddings.py`, `services/embeddings.py`, `tests/test_embeddings.py`; commands/contracts in `docs/embeddings.md` |
 | Frontend entry | `frontend/src/main.tsx` installs Query/Router/Motion/comparison providers; `App.tsx` routes and lazy loads detail/compare/finder/directories/admin |
@@ -110,6 +119,7 @@ The browser never downloads the raw dataset. No import HTTP endpoint exists.
 | Iranian coverage: applied reviewed batch | `docs/iran-coverage.md`: 54 links from PL Kicks, Mahabad Running, Colobis and Fandug gave 52 models their first Iranian link; source identities and prices use existing store-link services |
 | CLIP embeddings: implemented/populated | `docs/embeddings.md`: pgvector, 1167 canonical primary-photo vectors plus 1167 pooled specification vectors; resumable CLI; POST /api/search reuses these vectors after SQL eligibility; no ANN index or re-embedding |
 | Admin: implemented traffic module | `/admin`, `pages/Admin.tsx`, `pages/admin.css`, `lib/admin.ts`; protected shoe × store unique viewers/clickers/CTR, dates, search, merchant/market filters, active-only, sorting, pagination, mobile cards; no general catalog/store CRUD yet |
+| Agent observability: implemented locally | `/admin?section=observability`, migration010, `services/observability{,_metrics,_checks}.py`, `core/observability.py`; persisted nested spans, linked deferred explanations/eval cases,9 explicit KPIs, version-isolated safe usage/cost, stage diagnostics, in-panel policy assessments and67 manual gold contracts (original40 retained). [docs/agent-observability.md](docs/agent-observability.md) distinguishes telemetry correctness from model quality; independent human review and external monitoring remain pending |
 | Admin AI evals: implemented | `/admin?section=evals`, `components/admin/`, `lib/evaluations.ts`, backend `app/evaluations/`, schema009; versioned v6.1 synthetic cases, family scores/error-zero gates, free contract checks, budgeted live Metis runs, compatible baselines and separate human review; `docs/llmops-evaluations.md` |
 
 ## UI/UX and assets to preserve
@@ -376,6 +386,106 @@ production-scale/provider load, Docker/nginx/HTTPS and physical-device checks.
 AI budgets/logging/retention and isolated load tests are now implemented; do not
 re-plan them as missing. Jev remains exploratory with no approved integration contract.
 These recommendations are not approval for new implementation/publication.
+
+## Agent observability and manual eval audit — 2026-12-04
+
+Follow-up staged delivery (same date): plan/goals/gates are in
+`docs/observability-roadmap.md`. Initial baseline evidence below remains historical.
+- Stage1 reproduced4 red recording issues (cancelled nested spans/provider tagged
+  success, invented500 before response start, lazy fingerprint). Fixed;75 scoped
+  tests pass. Cancellation propagates and is excluded from completed availability/
+  latency; does not promise underlying synchronous provider work stops or is unbilled.
+- Stage2 adds independent per-stage counts, error categories, completed-time p50/p95
+  and representative trace links, without summing nested timings. Default current
+  scope matches code/model/prompt/options exactly; explicit all-version scope retains
+  history. Initial2 red diagnostics tests fixed,70 scoped pass; final review reproduced
+  same-code/model-options mixing, then23 scoped SQL/store tests passed after repair.
+- Stage3: pure `services/observability_alerts.py` evaluates8 ratio+3 latency+1
+  process-local collector checks, exact integer ratios, thresholds/minima, insufficient/
+  unavailable states and explicit in-panel-only actions. No external notifications,
+  dependency/schema change or production monitoring claim. Metric/policy versionsv2.
+  Handwritten `content/observability/contracts-v2.json` extends unchangedv1 with27
+  new cases:67/67,0calls. Independent human review still pending. Grader exceptions
+  become failed cases with class only; no false pass or lost remaining results.
+- Stage4 adds runtime-version selector, policy verdicts, stage evidence table, trace
+  links/version/cancellation labels in `Observability{,Diagnostics}.tsx`. Full initial
+  run538 backend/38 frontend passed; final filter refinement has23 scoped pass and
+  final full backend539 passed/58.03s. Final12 desktop/mobile eval/observability browser
+  journeys passed/18.1s, lint/mypy104/types/build/architecture/secrets pass (existing3D
+  chunk warning). Browser GET assertion was corrected for StrictMode repeated reads;
+  all gold/actual-UI behaviour checks retained. No paid calls or synthetic visitor
+  writes this follow-up. Prior edits/staging preserved; subsequent publication
+  authorization is limited to this completed batch and recorded above.
+- Fresh free shoe eval7ff1cdd0-001f-402b-904f-eab08ebbbc07:116/116,score100/gatepass,
+  calls/tokens/cost0, wall13.6325s, targetp50 4.75ms/p95 484.83ms, source86ff2571.
+  These are contract timings, not LLM latency. Saved current67/67 metric check;
+  old40-case snapshots remain. Final backend restarted on source86ff2571; actual protected API/sign-in verified
+ 12 policy checks/67 cases/current gold with0 JS errors and no mobile overflow.
+ Health/ready/doctor-db confirm schema010 and1167 shoes. Desktop/mobile screenshots
+ visually checked; no new model calls or visitor traffic. Public evidence summary:
+ `docs/observability-validation-2026-12-04.json`. Next evidence gate: real opt-in
+ traffic/SLO calibration, separately budgeted live eval and eventual independent
+ collector/export/alert delivery after deployment context exists. No live quality claim.
+
+- Initial observability baseline was local and unpublished before the later explicit
+  Dec4 batch authorization recorded above. Fresh task-start
+  fetch confirmed clean worktree/staging and0/0 at bf2d828; later fetch remains0/0.
+  No paid API or publication authorization was requested/used for this task.
+- Protected `/admin?section=observability`: real/synthetic modes, time/operation/
+  outcome filters, paged root traces, nested span waterfall, parent/child explanation
+  links and eval-case links (including errors). Public metrics exclude eval traces;
+  synthetic preview never writes traffic. Standalone metric tests are not model accuracy.
+- Forward migration010 adds `ai_traces` and `observability_evaluations`; applied to
+  existing local DB after checking009→010 chain. `make doctor-db` confirms head010,
+  1167 shoes, pgvector0.8.7; `alembic check` reports no pending schema operations.
+  No catalog/vector reimport/re-embedding, new dependency or changed model/prompt/ranking.
+- Core trace collection is bounded128 spans/events and100KB, approved primitive
+  attributes only; no raw messages/prompts/model output/cookies/visitor identifiers.
+  Independent PG pool2/no overflow,250ms pool wait,2s connect,200ms lock/750ms statement
+  bounds; fail-open post-response persistence. Default7-day retention (1–30) hidden
+  on read and cleaned by existing bounded scheduled cleanup. Stdout diagnostics and
+  persistent collection have separate switches. No OTel SDK/OTLP or external export.
+- Explicit n/d/null SLIs: technical availability, retrieval yield, RAG validator
+  acceptance/fallback, admission rejection, recorded-trace integrity, token coverage,
+  provider success and intent validator acceptance. Graph step count/mean/p95 and
+  outcome distribution are diagnostics, not user task success. Separate operation
+  p50/p95; explanation HTTP timing includes polls, TTFT unmeasured. Initial numeric
+  targets/min30 are project policy, not industry thresholds/significance/SLA. More
+  than5000 rows suppresses aggregate score rather than publishing a subset. Persistence
+  health counters cover current process only. Cost is timestamped tariff estimate,
+  unknown usage stays unknown; small charges retain10 decimals, not wallet claims.
+- `content/observability/contracts-v1.json`:40 explicit handwritten input/expected/
+  rationale contracts, fixed before running;40/40 passed,0 model calls. Admin shows
+  expected/actual/criterion/history and fingerprints; empty/unscored/duplicate gold
+  cannot pass. All227 existing v6.1 shoe input/expected contracts were manually read
+  for engineering review; their labels/history are unchanged. Static semantic gold
+  differs from independent SQL/source references frozen per run. This Codex review
+  is **not independent human labelling**; human review stays pending. No new live
+  accuracy claim. Do not generate reference labels from system output or loosen gold.
+- Model quality card requires latest whole-suite all-target/all-profile execution,
+  complete exact case population and matching source/evaluator/suite/model/options/
+  prompt/score/corpus. Focused pass cannot hide full fail; newer incomplete full run
+  supersedes old success and has no current score. Eval traces are owner-protected
+  admin data; job lineage comes from server-owned payload after owner/kind checks.
+- Fresh final backend run:502 passed/63.79s; frontend unit38 passed; scoped78
+  eval/judge/store tests passed. Final12 desktop/mobile admin/eval/observability browser
+  journeys passed/32.1s. Original admin traffic tests use existing local login and
+  record synthetic visitors; only this task’s10 synthetic traffic rows were removed
+  using its2 exact test markers, preserving actual visitor data. New observability/
+  eval UI tests mock APIs and never call inference.
+  `make eval-offline`:116/116,score100/gatepass,0 calls/tokens/cost, target p50 4.99ms/
+  p95 396.36ms,wall12.392s; run d338e28e-d920-42c5-8b74-a43f894648a2, source3249d5bd.
+  These are free contract timings, not live LLM latency.40 metric contracts passed;
+  all9 actual definitions and trace details visually inspected on desktop/mobile,
+  with no JS errors or page overflow. Ruff/mypy103/ESLint/types/
+  architecture/secrets/diff/build passed (existing3D chunk warning). No live API calls.
+- Docs: `docs/agent-observability.md`, index, development harness, eval guide. Final backend restarted on code3249d5bd with evaluation worker enabled, empty
+  queue verified and automatic startup contract disabled for this process; frontend
+  remains5173. Current40/40 metric check saved in local DB. Actual protected admin sign-in and
+  real endpoint rendering verified9 KPIs/40 cases/current gold with0 JS errors;
+  logout completed. Final health/ready/doctor-db confirm running1167-shoe catalog
+  and migration010. Public load/monitoring/
+  alerting and independent relevance labels remain future work. No Git commit/push without new authorization.
 
 ## Recent significant changes
 
@@ -868,8 +978,9 @@ No dependencies, migrations, catalog/vector edits, ranking-weight or UI changes.
 - `core/observability.py`: own request ID, bounded128 content-free JSON events/request,
   stages including nodes/intent/SQL/evidence/encoding/ranking/generation/validation/
   total session. No raw text/cookies/addresses/secrets. Encoder cache hits may bypass
-  inner miss-only timing. `core/ai_errors.py` stable evidence categories; no persistent
-  stage trace table/service. Existing aggregate AI metrics retained.
+  inner miss-only timing. `core/ai_errors.py` stable evidence categories. The original
+  Dec1 scope had no persistent trace table; the Dec4 implementation below supersedes
+  that limitation. Existing aggregate AI metrics retained.
 - `core/testing.py` refuses production mode and unsafe DB targets before engine/schema
   creation. Local tests still use disposable random schemas; separate low-privilege
   credentials are necessary for tunnels/mislabeled DBs. Pytest blocks real model
@@ -883,7 +994,7 @@ No dependencies, migrations, catalog/vector edits, ranking-weight or UI changes.
 - Production config validates secure cookies, hash secret and explicit origins.
   Compose keeps production default/secure cookies; HTTP previews need explicit dev
   settings. `/ready` returns safe503 on DB failure; `scripts/doctor.py` has no paid
-  calls/downloads/data import and optional read-only DB diagnostics. Local DB head009,
+  calls/downloads/data import and optional read-only DB diagnostics. Historical local DB head009,
   vector0.8.7,1167 products; CLIP/E5 assets present, not proof of operational inference.
 - Make targets for doctor/health/architecture/secrets/unit/browser/offline eval; AST
   checker enforces provider/layer boundaries with5 named historical presentation

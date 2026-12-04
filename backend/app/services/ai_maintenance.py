@@ -12,6 +12,7 @@ from app.embeddings.images import primary_photo
 from app.models.advisor import AdvisorSession
 from app.models.ai import AIBudget, AIJob, AIMetric, ProductImageVersion
 from app.models.catalog import Shoe
+from app.models.observability import AITrace
 from app.repositories.embeddings import documents
 from app.services.ai_runtime import logger
 
@@ -25,6 +26,7 @@ def cleanup(factory=SessionLocal, now=None, batch=100):
         for model, key, condition in [
             (AdvisorSession, AdvisorSession.token_hash, AdvisorSession.expires_at <= now),
             (AIJob, AIJob.id, AIJob.expires_at <= now),
+            (AITrace, AITrace.id, AITrace.expires_at <= now),
             (AIBudget, AIBudget.key, AIBudget.expires_at <= now),
             (AIMetric, AIMetric.id, AIMetric.created_at < now - timedelta(days=30)),
         ]:

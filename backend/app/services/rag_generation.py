@@ -110,6 +110,7 @@ def fallback(context):
 
 
 def public(context, draft, source, reason=None):
+    event("rag_outcome", fallback=bool(reason), status="llm" if source == "llm" else "deterministic")
     payload = draft.model_dump() if hasattr(draft, "model_dump") else draft
     return dict(
         **payload,
@@ -216,6 +217,7 @@ def answer(session, **parameters):
         if session is not None and in_request(session):
             session.rollback()
         event("rag_unavailable", fallback=True, error_category="CONTEXT_UNAVAILABLE")
+        event("rag_outcome", fallback=True, status="unavailable")
         logger.warning("rag unavailable stage=evidence_or_context type=%s", type(error).__name__)
         rows = (parameters.get("result") or {}).get("items", [])[:9]
         products = [dict(product_id=x["product_id"], name=x["name"], slug=x["slug"]) for x in rows]

@@ -1,0 +1,692 @@
+{
+  "version": "rad-observability-gold-v2",
+  "extends": "contracts-v1.json",
+  "authorship": "Explicitly handwritten inputs, expected outputs and rationales before execution. Original v1 gold is retained unchanged.",
+  "review_status": "manual_engineering_review_independent_human_review_pending",
+  "cases": [
+    {
+      "id": "cancel_before_response",
+      "title": "لغو پیش از پاسخ HTTP",
+      "rationale": "لغو با کد0 پاسخ HTTP نیست و نباید500 یا موفقیت باشد.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 0,
+            "cancelled": true,
+            "outcome": "cancelled",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "cancelled_requests": 1,
+        "availability.value": null,
+        "latency.advisor.n": 0,
+        "outcome_counts.cancelled": 1
+      }
+    },
+    {
+      "id": "cancel_after_headers",
+      "title": "لغو پس از ارسال header",
+      "rationale": "حتی با header200، درخواست لغوشده در موفقیت یا زمان پاسخ کامل وارد نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "cancelled": true,
+            "outcome": "cancelled",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "availability.denominator": 0,
+        "latency.advisor.n": 0,
+        "cancelled_requests": 1
+      }
+    },
+    {
+      "id": "cancel_and_success",
+      "title": "لغو کنار پاسخ کامل",
+      "rationale": "از دو درخواست، فقط پاسخ کامل مخرج دسترس‌پذیری است؛ ترافیک هر دو شمرده می‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 100
+          },
+          {
+            "operation": "advisor",
+            "http_status": 0,
+            "cancelled": true,
+            "outcome": "cancelled",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "request_count": 2,
+        "availability.denominator": 1,
+        "availability.value": 100,
+        "cancelled_requests": 1
+      }
+    },
+    {
+      "id": "stage_nested",
+      "title": "زمان‌های تو‌در‌تو جمع نمی‌شوند",
+      "rationale": "span بیرونی100 و داخلی80 هستند؛ زمان100 نباید180 نمایش داده شود.",
+      "input": {
+        "traces": [
+          {
+            "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "ok",
+                "elapsed_ms": 100
+              },
+              {
+                "name": "llm_structured",
+                "status": "ok",
+                "elapsed_ms": 80
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.graph_interpret.p95_ms": 100,
+        "stages.llm_structured.p95_ms": 80
+      }
+    },
+    {
+      "id": "stage_error_example",
+      "title": "trace نمونهٔ خطا مقدم بر موفقیت",
+      "rationale": "برای stage با یک موفق و یک خطا، نمونه باید trace خطا و p95 دو زمان10 و30 برابر29 باشد.",
+      "input": {
+        "traces": [
+          {
+            "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "llm_structured",
+                "status": "ok",
+                "elapsed_ms": 10
+              }
+            ]
+          },
+          {
+            "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation": "advisor",
+            "http_status": 503,
+            "outcome": "server_error",
+            "elapsed_ms": 30,
+            "spans": [
+              {
+                "name": "llm_structured",
+                "status": "error",
+                "elapsed_ms": 30,
+                "error_category": "TimeoutError"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.llm_structured.count": 2,
+        "stages.llm_structured.errors": 1,
+        "stages.llm_structured.p50_ms": 20,
+        "stages.llm_structured.p95_ms": 29,
+        "stages.llm_structured.example_trace_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "stages.llm_structured.error_categories.TimeoutError": 1
+      }
+    },
+    {
+      "id": "stage_unfinished",
+      "title": "span باز زمان نهایی ندارد",
+      "rationale": "elapsed_ms صفرِ span باز، latency کامل صفر نیست؛ timed باید0 و صدک نامشخص بماند.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 500,
+            "outcome": "server_error",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "running",
+                "elapsed_ms": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.graph_interpret.unfinished": 1,
+        "stages.graph_interpret.timed": 0,
+        "stages.graph_interpret.p95_ms": null,
+        "trace_health.value": 0
+      }
+    },
+    {
+      "id": "stage_cancelled",
+      "title": "لغو stage با error متفاوت است",
+      "rationale": "لغو یک پایان ثبت‌شده است ولی موفق یا خطای عادی نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 0,
+            "outcome": "cancelled",
+            "elapsed_ms": 12,
+            "cancelled": true,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "cancelled",
+                "elapsed_ms": 12,
+                "error_category": "CancelledError"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.graph_interpret.ok": 0,
+        "stages.graph_interpret.errors": 0,
+        "stages.graph_interpret.cancelled": 1,
+        "stages.graph_interpret.p95_ms": 12
+      }
+    },
+    {
+      "id": "stage_missing_duration",
+      "title": "زمان ثبت‌نشده صفر نمی‌شود",
+      "rationale": "پایان موفق بدون elapsed_ms در تعداد پایان‌ها هست ولی در مخرج زمان نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "sql_filter",
+                "status": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.sql_filter.count": 1,
+        "stages.sql_filter.timed": 0,
+        "stages.sql_filter.p50_ms": null
+      }
+    },
+    {
+      "id": "stage_negative_duration",
+      "title": "زمان منفی وارد صدک نمی‌شود",
+      "rationale": "زمان نامعتبر باید از زمان‌های اندازه‌گیری‌شده حذف شود، نه به صفر تبدیل شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "sql_filter",
+                "status": "ok",
+                "elapsed_ms": -1
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.sql_filter.timed": 0,
+        "stages.sql_filter.p95_ms": null
+      }
+    },
+    {
+      "id": "stage_absent",
+      "title": "هیچ stage ثبت نشده",
+      "rationale": "نباید نام stage یا زمان ساختگی اضافه شود.",
+      "input": {
+        "traces": []
+      },
+      "expected": {
+        "stages": {}
+      }
+    },
+    {
+      "id": "stage_unclassified_error",
+      "title": "خطای بدون دسته‌بندی",
+      "rationale": "خطا بدون کد هم باید به‌طور آشکار شمرده شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 500,
+            "outcome": "server_error",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "sql_filter",
+                "status": "error",
+                "elapsed_ms": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stages.sql_filter.error_categories.unclassified": 1,
+        "stages.sql_filter.errors": 1
+      }
+    },
+    {
+      "id": "cancelled_provider_usage",
+      "title": "لغو تماس مدل",
+      "rationale": "پذیرش لغوشده موفقیت provider نیست؛ مصرف نامعلوم صفر فرض نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 0,
+            "outcome": "cancelled",
+            "cancelled": true,
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "cancelled"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "provider_success.value": 0,
+        "token_coverage.value": 0,
+        "input_tokens": null
+      }
+    },
+    {
+      "id": "alert_empty",
+      "kind": "alerts",
+      "title": "بدون داده هشدار سبز نیست",
+      "rationale": "نبود نمونه به معنی سالم بودن سرویس یا collector نیست.",
+      "input": {
+        "stats": {},
+        "health": {}
+      },
+      "expected": {
+        "overall": "insufficient_data",
+        "active_count": 0,
+        "checks.availability.status": "insufficient_data",
+        "checks.persistence.status": "insufficient_data"
+      }
+    },
+    {
+      "id": "alert_low_sample",
+      "kind": "alerts",
+      "title": "خرابی در نمونهٔ کم",
+      "rationale": "حتی0 درصد با29 نمونه برای verdict آستانه‌ای کافی نیست؛ مقدار خام همچنان دیده می‌شود.",
+      "input": {
+        "stats": {
+          "availability": {
+            "numerator": 0,
+            "denominator": 29,
+            "value": 0
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.availability.status": "insufficient_data",
+        "checks.availability.denominator": 29,
+        "active_count": 0
+      }
+    },
+    {
+      "id": "alert_availability_breach",
+      "kind": "alerts",
+      "title": "دسترس‌پذیری زیر هدف",
+      "rationale": "29 موفق از30 کمتر از99 درصد است و هشدار می‌دهد.",
+      "input": {
+        "stats": {
+          "availability": {
+            "numerator": 29,
+            "denominator": 30,
+            "value": 96.6667
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.availability.status": "breach",
+        "active_count": 1,
+        "overall": "attention"
+      }
+    },
+    {
+      "id": "alert_availability_boundary",
+      "kind": "alerts",
+      "title": "مرز99 درصد معتبر",
+      "rationale": "99 موفق از100 دقیقاً هدف است و نباید breach باشد.",
+      "input": {
+        "stats": {
+          "availability": {
+            "numerator": 99,
+            "denominator": 100,
+            "value": 99
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.availability.status": "ok",
+        "active_count": 0
+      }
+    },
+    {
+      "id": "alert_fallback_boundary",
+      "kind": "alerts",
+      "title": "مرز5 درصد fallback",
+      "rationale": "دو fallback از40 دقیقاً5 درصد و مجاز است.",
+      "input": {
+        "stats": {
+          "fallback_rate": {
+            "numerator": 2,
+            "denominator": 40,
+            "value": 5
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.fallback_rate.status": "ok",
+        "checks.fallback_rate.threshold": 5
+      }
+    },
+    {
+      "id": "alert_fallback_breach",
+      "kind": "alerts",
+      "title": "fallback بیش از هدف",
+      "rationale": "سه از40 برابر7.5 درصد و بیش از5 درصد است.",
+      "input": {
+        "stats": {
+          "fallback_rate": {
+            "numerator": 3,
+            "denominator": 40,
+            "value": 7.5
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.fallback_rate.status": "breach",
+        "active_count": 1
+      }
+    },
+    {
+      "id": "alert_rounded_ratio",
+      "kind": "alerts",
+      "title": "گردکردن هشدار را پنهان نمی‌کند",
+      "rationale": "2499999 trace سالم از2500000 زیر100 درصد است حتی اگر نمایش چهاررقمی100 باشد؛ این fixture مرز ریاضی است نه ترافیک واقعی.",
+      "input": {
+        "stats": {
+          "trace_health": {
+            "numerator": 2499999,
+            "denominator": 2500000,
+            "value": 100
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.trace_health.status": "breach",
+        "active_count": 1
+      }
+    },
+    {
+      "id": "alert_latency_boundary",
+      "kind": "alerts",
+      "title": "مرز زمان پاسخ",
+      "rationale": "p95 دقیقاً10000ms با30 نمونه در هدف اولیه است.",
+      "input": {
+        "stats": {
+          "latency": {
+            "advisor": {
+              "n": 30,
+              "p95_ms": 10000
+            }
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.latency_advisor.status": "ok",
+        "checks.latency_advisor.threshold": 10000
+      }
+    },
+    {
+      "id": "alert_latency_breach",
+      "kind": "alerts",
+      "title": "p95 بیش از هدف",
+      "rationale": "10001ms با30 نمونه بیش از هدف است.",
+      "input": {
+        "stats": {
+          "latency": {
+            "advisor": {
+              "n": 30,
+              "p95_ms": 10001
+            }
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.latency_advisor.status": "breach",
+        "active_count": 1
+      }
+    },
+    {
+      "id": "alert_latency_low_sample",
+      "kind": "alerts",
+      "title": "زمان بالا با نمونهٔ کم",
+      "rationale": "p95 بالا با29 نمونه هنوز حکم آستانه‌ای ندارد.",
+      "input": {
+        "stats": {
+          "latency": {
+            "advisor": {
+              "n": 29,
+              "p95_ms": 30000
+            }
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.latency_advisor.status": "insufficient_data",
+        "active_count": 0
+      }
+    },
+    {
+      "id": "alert_incomplete_window",
+      "kind": "alerts",
+      "title": "پنجرهٔ ناقص verdict ندارد",
+      "rationale": "حتی نسبت ظاهراً100 درصد از پنجرهٔ ناقص نباید سالم معرفی شود.",
+      "input": {
+        "complete": false,
+        "stats": {
+          "availability": {
+            "numerator": 100,
+            "denominator": 100,
+            "value": 100
+          }
+        },
+        "health": {}
+      },
+      "expected": {
+        "checks.availability.status": "unavailable",
+        "checks.latency_advisor.status": "unavailable",
+        "overall": "insufficient_data"
+      }
+    },
+    {
+      "id": "alert_persistence_failure",
+      "kind": "alerts",
+      "title": "خرابی collector با یک نمونه",
+      "rationale": "خطای ذخیره‌سازی نیاز به30 نمونه ندارد؛ scope فقط فرایند فعلی است.",
+      "input": {
+        "stats": {},
+        "health": {
+          "attempted": 1,
+          "stored": 0,
+          "failed": 1
+        }
+      },
+      "expected": {
+        "checks.persistence.status": "breach",
+        "checks.persistence.scope": "current_process_since_restart",
+        "active_count": 1
+      }
+    },
+    {
+      "id": "alert_persistence_ok",
+      "kind": "alerts",
+      "title": "ذخیرهٔ بدون خطا دقت مدل نیست",
+      "rationale": "یک تلاش موفق فقط collector همین فرایند را تأیید می‌کند؛ کمبود سایر داده‌ها همچنان آشکار است.",
+      "input": {
+        "stats": {},
+        "health": {
+          "attempted": 1,
+          "stored": 1,
+          "failed": 0
+        }
+      },
+      "expected": {
+        "checks.persistence.status": "ok",
+        "overall": "insufficient_data",
+        "active_count": 0
+      }
+    },
+    {
+      "id": "alert_multiple",
+      "kind": "alerts",
+      "title": "چند هشدار مستقل",
+      "rationale": "availability پایین و خطای collector دو هشدار جدا با دو scope هستند.",
+      "input": {
+        "stats": {
+          "availability": {
+            "numerator": 0,
+            "denominator": 30,
+            "value": 0
+          }
+        },
+        "health": {
+          "attempted": 1,
+          "failed": 1
+        }
+      },
+      "expected": {
+        "active_count": 2,
+        "overall": "attention",
+        "checks.availability.scope": "selected_public_window"
+      }
+    },
+    {
+      "id": "alert_all_healthy",
+      "kind": "alerts",
+      "title": "پنجرهٔ کامل در محدودهٔ همهٔ هدف‌ها",
+      "rationale": "تمام12 بررسی نمونهٔ کافی و مقدار داخل هدف دارند؛ فقط در این حالت وضعیت کلی سالم است. این یک fixture ساختگی است، نه اندازه‌گیری مدل.",
+      "input": {
+        "stats": {
+          "availability": {
+            "numerator": 30,
+            "denominator": 30,
+            "value": 100
+          },
+          "grounding_acceptance": {
+            "numerator": 30,
+            "denominator": 30,
+            "value": 100
+          },
+          "fallback_rate": {
+            "numerator": 0,
+            "denominator": 30,
+            "value": 0
+          },
+          "capacity_rejection": {
+            "numerator": 0,
+            "denominator": 30,
+            "value": 0
+          },
+          "trace_health": {
+            "numerator": 30,
+            "denominator": 30,
+            "value": 100
+          },
+          "token_coverage": {
+            "numerator": 30,
+            "denominator": 30,
+            "value": 100
+          },
+          "provider_success": {
+            "numerator": 30,
+            "denominator": 30,
+            "value": 100
+          },
+          "intent_acceptance": {
+            "numerator": 30,
+            "denominator": 30,
+            "value": 100
+          },
+          "latency": {
+            "search": {
+              "n": 30,
+              "p95_ms": 10000
+            },
+            "advisor": {
+              "n": 30,
+              "p95_ms": 5000
+            },
+            "explanation": {
+              "n": 30,
+              "p95_ms": 100
+            }
+          }
+        },
+        "health": {
+          "attempted": 30,
+          "stored": 30,
+          "failed": 0
+        }
+      },
+      "expected": {
+        "overall": "ok",
+        "active_count": 0,
+        "uncertain_count": 0,
+        "delivery": "in_panel_only_no_external_notifications"
+      }
+    }
+  ]
+}

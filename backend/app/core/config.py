@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     ai_max_calls_per_operation: int = Field(default=4, ge=1, le=8)
     ai_max_concurrency: int = Field(default=2, ge=1, le=16)
     ai_diagnostics_enabled: bool = True
+    ai_observability_enabled: bool = True
+    ai_trace_retention_days: int = Field(default=7, ge=1, le=30)
     evaluation_worker_enabled: bool = True
     evaluation_auto_contract: bool = True
     evaluation_calls_per_minute: int = Field(default=30, ge=1, le=120)

@@ -7,6 +7,7 @@ from app.models import (
     catalog,  # noqa: F401
     embeddings,  # noqa: F401
     evaluations,  # noqa: F401
+    observability,  # noqa: F401
 )
 from sqlalchemy import text
 

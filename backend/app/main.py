@@ -16,6 +16,7 @@ from app.api.admin import router as admin_router
 from app.api.advisor import router as advisor_router
 from app.api.evaluations import router as evaluations_router
 from app.api.explanations import router as explanations_router
+from app.api.observability import router as observability_router
 from app.api.routes import router
 from app.core.ai_security import SensitiveAIContext
 from app.core.config import get_settings, validate_runtime
@@ -23,6 +24,7 @@ from app.core.observability import CorrelationMiddleware
 from app.core.security import BodyLimitMiddleware
 from app.services.ai_runtime import AIQuotaExceeded
 from app.services.catalog import NotFound
+from app.services.observability import persist as persist_trace
 
 settings = get_settings()
 
@@ -32,6 +34,9 @@ async def lifespan(app):
     from app.services.ai_maintenance import maintenance_loop
 
     validate_runtime(settings)
+    from app.services.observability import runtime_version
+
+    runtime_version()  # Fingerprint this loaded runtime before the first request.
     from app.services.exchange_rates import refresh_loop
 
     task = asyncio.create_task(refresh_loop()) if settings.fx_auto_refresh else None
@@ -70,7 +75,7 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(BodyLimitMiddleware)
-app.add_middleware(CorrelationMiddleware)
+app.add_middleware(CorrelationMiddleware, on_complete=persist_trace)
 
 windows: OrderedDict[str, deque] = OrderedDict()
 
@@ -121,6 +126,8 @@ async def not_found(request, exc):
 
 @app.exception_handler(SensitiveAIContext)
 async def sensitive_ai_context(request, exc):
+    from app.core.observability import event
+    event("ai_outcome", outcome="blocked_sensitive_input", error_category="SensitiveAIContext")
     return JSONResponse({"error": {"code": "sensitive_ai_context",
         "message": "این پیام شامل اطلاعات حساسی مثل کلید یا توکن است؛ آن بخش را حذف کن و دوباره بفرست."}},
         422, headers={"Cache-Control": "no-store"})
@@ -161,3 +168,4 @@ async def ai_quota(request, exc):
                         headers={"Retry-After": "60"})
 
 app.include_router(evaluations_router)
+app.include_router(observability_router)

@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from sqlalchemy import func, select, update
 
+from app.core.observability import event, link_trace, trace
 from app.models.ai import AIJob
 
 
@@ -12,6 +13,10 @@ class JobUnavailable(ValueError):
 
 
 def enqueue(session, owner, payload):
+    payload = dict(payload)
+    current = trace.get()
+    if current:
+        payload["_trace_link"] = current["id"]
     job = AIJob(id=str(uuid4()), owner=owner, kind="explanation", status="pending",
                 payload=payload, expires_at=datetime.now(timezone.utc) + timedelta(hours=1))
     session.add(job)
@@ -28,6 +33,8 @@ def explain(session, owner, identifier):
         .execution_options(populate_existing=True))
     if not job:
         raise JobUnavailable("explanation_expired")
+    link_trace(job.payload.get("_trace_link"))
+    event("explanation_state", job_state=job.status)
     if job.status == "complete":
         output = job.output
         session.commit()
@@ -42,6 +49,7 @@ def explain(session, owner, identifier):
     lease = str(uuid4())
     job.status, job.lease, job.lease_until = "running", lease, now + timedelta(seconds=90)
     parameters = dict(job.payload)
+    parameters.pop("_trace_link", None)
     session.commit()
     try:
         output = answer(session, **parameters)

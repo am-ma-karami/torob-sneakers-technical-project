@@ -410,6 +410,34 @@ def _execute(case, session):
 
 
 def execute(case, session):
+    from time import perf_counter
+
+    from app.core.config import get_settings
+    from app.core.observability import correlation
+    from app.services.observability import persist
+
+    with correlation() as current:
+        success = False
+        try:
+            checks, actual = _execute_referenced(case, session)
+            success = True
+            return checks, dict(actual, trace_id=current["id"])
+        except Exception as error:
+            setattr(error, "rad_trace_id", current["id"])
+            raise
+        finally:
+            if get_settings().ai_observability_enabled:
+                record = {k:v for k,v in current.items() if k not in {"started_perf", "events"}}
+                record.update(operation="evaluation", route="evaluation.case", http_status=0,
+                    elapsed_ms=round((perf_counter()-current["started_perf"])*1000, 3), case_id=case.id)
+                if len(record["records"]) >= 128:
+                    record["records"].pop()
+                    record["dropped_events"] += 1
+                record["records"].append(dict(event="ai_outcome", outcome="evaluated" if success else "evaluation_error"))
+                persist(record, source="evaluation")
+
+
+def _execute_referenced(case, session):
     from app.evaluations.grading import equivalent
     from app.evaluations.oracles import freeze
 

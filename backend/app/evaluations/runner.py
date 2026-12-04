@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from datetime import timedelta
 from threading import Event
 from time import perf_counter, sleep, time
@@ -21,6 +22,16 @@ from app.repositories import evaluations as repository
 from app.services.ai_runtime import AIQuotaExceeded, guard_calls, observe_calls, request_scope
 
 RUNTIME_CODE_HASH = None
+
+
+def _traced_target(executor, case, session, actual):
+    try:
+        return executor(case, session)
+    except Exception as error:
+        identifier = getattr(error, "rad_trace_id", None)
+        if isinstance(identifier, str) and re.fullmatch(r"[0-9a-f]{32}", identifier):
+            actual["trace_id"] = identifier
+        raise
 
 
 class EvaluationStopped(AIQuotaExceeded):
@@ -110,7 +121,7 @@ def process(factory, identifier, stop=None, executor=execute):
         for trial in range(1, rep + 1):
             started = perf_counter()
             checks = {}
-            actual = {}
+            actual: dict = {}
             reason = None
             status = "error"
             calls = []
@@ -135,11 +146,11 @@ def process(factory, identifier, stop=None, executor=execute):
                             ) as quota:
                                 quota_wait_ms = policy.pace(quota, case.max_calls)
                                 target_started = perf_counter()
-                                checks, actual = executor(case, session)
+                                checks, actual = _traced_target(executor, case, session, actual)
                                 target_ms = (perf_counter() - target_started) * 1000
                         else:
                             target_started = perf_counter()
-                            checks, actual = executor(case, session)
+                            checks, actual = _traced_target(executor, case, session, actual)
                             target_ms = (perf_counter() - target_started) * 1000
                     stage = "grading"
                     grading_started = perf_counter()

@@ -1,0 +1,1107 @@
+{
+  "version": "rad-observability-gold-v1",
+  "authorship": "Manually specified inputs, outputs and rationales before execution; no labels generated from system responses.",
+  "review_status": "manual_engineering_review_independent_human_review_pending",
+  "cases": [
+    {
+      "id": "empty",
+      "title": "پنجره بدون ترافیک",
+      "rationale": "بدون مخرج، درصد و صدک نامشخص است؛ تعداد درخواست صفر است.",
+      "input": {
+        "traces": []
+      },
+      "expected": {
+        "request_count": 0,
+        "availability.value": null,
+        "latency.advisor.p95_ms": null,
+        "fallback_rate.value": null
+      }
+    },
+    {
+      "id": "success",
+      "title": "یک جست‌وجوی موفق",
+      "rationale": "یک پاسخ موفق از یک درخواست معتبر، 100 درصد دسترس‌پذیری فنی دارد.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 100,
+            "records": [
+              {
+                "event": "search_outcome",
+                "outcome": "ok",
+                "returned": 9
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "request_count": 1,
+        "availability.numerator": 1,
+        "availability.denominator": 1,
+        "availability.value": 100,
+        "retrieval_yield.value": 100
+      }
+    },
+    {
+      "id": "server_error",
+      "title": "خطای سرور در مخرج معتبر",
+      "rationale": "5xx معتبر ولی ناموفق است؛ صفر از یک.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 503,
+            "outcome": "server_error",
+            "elapsed_ms": 300
+          }
+        ]
+      },
+      "expected": {
+        "availability.numerator": 0,
+        "availability.denominator": 1,
+        "availability.value": 0
+      }
+    },
+    {
+      "id": "invalid_request",
+      "title": "ورودی نامعتبر با 422",
+      "rationale": "4xx از دسترس‌پذیری فنی کنار می‌رود و جداگانه شمرده می‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 422,
+            "outcome": "validation_rejected",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "availability.value": null,
+        "availability.denominator": 0,
+        "rejected.value": 100
+      }
+    },
+    {
+      "id": "mixed_status",
+      "title": "مخرج دقیق در وضعیت‌های ترکیبی",
+      "rationale": "200،503،422: موفقیت یک از دو درخواست معتبر و رد ورودی یک از سه است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 10
+          },
+          {
+            "operation": "advisor",
+            "http_status": 503,
+            "outcome": "server_error",
+            "elapsed_ms": 20
+          },
+          {
+            "operation": "advisor",
+            "http_status": 422,
+            "outcome": "validation_rejected",
+            "elapsed_ms": 30
+          }
+        ]
+      },
+      "expected": {
+        "availability.value": 50,
+        "availability.denominator": 2,
+        "rejected.value": 33.3333,
+        "request_count": 3
+      }
+    },
+    {
+      "id": "poll_only",
+      "title": "polling درخواست تازهٔ کاربر نیست",
+      "rationale": "درخواست توضیح جدا دیده می‌شود و مخرج درخواست اصلی را زیاد نمی‌کند.",
+      "input": {
+        "traces": [
+          {
+            "operation": "explanation",
+            "http_status": 200,
+            "outcome": "processed",
+            "elapsed_ms": 20
+          }
+        ]
+      },
+      "expected": {
+        "request_count": 0,
+        "trace_count": 1,
+        "availability.value": null,
+        "provider_admissions": 0
+      }
+    },
+    {
+      "id": "poll_and_request",
+      "title": "جست‌وجو همراه polling",
+      "rationale": "یک درخواست اصلی و یک trace توضیح؛ فقط یک درخواست اصلی.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 100
+          },
+          {
+            "operation": "explanation",
+            "http_status": 200,
+            "outcome": "processed",
+            "elapsed_ms": 20
+          }
+        ]
+      },
+      "expected": {
+        "request_count": 1,
+        "trace_count": 2,
+        "availability.denominator": 1,
+        "availability.value": 100
+      }
+    },
+    {
+      "id": "no_matches",
+      "title": "بدون نتیجه، الزاماً خطا نیست",
+      "rationale": "پاسخ بدون کفش دسترس‌پذیر است ولی بازیابی دارای نتیجه نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "no_matches",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "search_outcome",
+                "outcome": "no_matches",
+                "returned": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "availability.value": 100,
+        "retrieval_yield.value": 0,
+        "retrieval_yield.denominator": 1,
+        "outcome_counts.no_matches": 1
+      }
+    },
+    {
+      "id": "unsupported",
+      "title": "200 به معنی پاسخ باکیفیت نیست",
+      "rationale": "نیاز پشتیبانی‌نشده در نرخ بازیابی موفق وارد نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "unsupported_requirements",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "search_outcome",
+                "outcome": "unsupported_requirements",
+                "returned": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "availability.value": 100,
+        "retrieval_yield.value": null,
+        "outcome_counts.unsupported_requirements": 1
+      }
+    },
+    {
+      "id": "fallback_half",
+      "title": "مخرج fallback مسیر RAG است",
+      "rationale": "یک fallback و یک پاسخ عادی، 50 درصد.",
+      "input": {
+        "traces": [
+          {
+            "operation": "explanation",
+            "http_status": 200,
+            "outcome": "processed",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "rag_outcome",
+                "fallback": true
+              },
+              {
+                "event": "rag_outcome",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "fallback_rate.numerator": 1,
+        "fallback_rate.denominator": 2,
+        "fallback_rate.value": 50
+      }
+    },
+    {
+      "id": "rag_absent",
+      "title": "عدم اجرای RAG صفر درصد نیست",
+      "rationale": "وقتی RAG اجرا نشده، نرخ fallback نامشخص است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "clarifying",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "fallback_rate.value": null,
+        "fallback_rate.denominator": 0,
+        "outcome_counts.clarifying": 1
+      }
+    },
+    {
+      "id": "grounding_half",
+      "title": "اعتبارسنجی، مستقل از HTTP",
+      "rationale": "یکی از دو خروجی مدل رد شده؛ پذیرش استناد 50 درصد است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "explanation",
+            "http_status": 200,
+            "outcome": "processed",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "response_validation",
+                "status": "ok"
+              },
+              {
+                "name": "response_validation",
+                "status": "error"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "grounding_acceptance.value": 50,
+        "grounding_acceptance.denominator": 2
+      }
+    },
+    {
+      "id": "concurrency_denial",
+      "title": "رد ظرفیت قبل از مدل",
+      "rationale": "یک تلاش ردشده و هیچ پذیرشی؛ نسبت رد 100، فراخوانی پذیرفته صفر.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 429,
+            "outcome": "rate_limited",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_rejected",
+                "error_category": "CONCURRENCY_LIMIT"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "capacity_rejection.value": 100,
+        "provider_admissions": 0,
+        "availability.value": null
+      }
+    },
+    {
+      "id": "mixed_admission",
+      "title": "پذیرش و رد هم‌زمان در پنجره",
+      "rationale": "از دو تلاش پذیرش، یکی رد شده است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "ok",
+                "input_tokens": 100,
+                "output_tokens": 20
+              },
+              {
+                "event": "ai_rejected",
+                "error_category": "OPERATION_CALL_LIMIT"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "capacity_rejection.value": 50,
+        "provider_admissions": 1,
+        "token_coverage.value": 100
+      }
+    },
+    {
+      "id": "quota_not_call",
+      "title": "سهمیهٔ ردشده فراخوانی مدل نیست",
+      "rationale": "ثبت quota پیش از admission به توکن یا هزینهٔ مدل تبدیل نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 429,
+            "outcome": "rate_limited",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "status": "quota",
+                "admitted": false
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "capacity_rejection.value": 100,
+        "provider_admissions": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "known_usage",
+      "title": "توکن‌های گزارش‌شدهٔ معتبر",
+      "rationale": "یک فراخوانی با 100 ورودی و20 خروجی، پوشش کامل دارد.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": 100,
+                "output_tokens": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "input_tokens": 100,
+        "output_tokens": 20,
+        "token_coverage.value": 100
+      }
+    },
+    {
+      "id": "missing_input_tokens",
+      "title": "توکن ورودی نامعلوم",
+      "rationale": "یک مقدار مفقود نباید صفر یا مجموع کامل گزارش شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": null,
+                "output_tokens": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "token_coverage.value": 0
+      }
+    },
+    {
+      "id": "missing_output_tokens",
+      "title": "توکن خروجی نامعلوم",
+      "rationale": "دانستن ورودی برای ادعای پوشش کامل کافی نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": 100
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "token_coverage.value": 0
+      }
+    },
+    {
+      "id": "partial_usage",
+      "title": "پوشش ناقص چند فراخوانی",
+      "rationale": "یک از دو فراخوانی کامل است؛ جمع کل نامشخص و پوشش50 درصد است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": 100,
+                "output_tokens": 20
+              },
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": null,
+                "output_tokens": 5
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "token_coverage.value": 50,
+        "provider_admissions": 2,
+        "input_tokens": null
+      }
+    },
+    {
+      "id": "boolean_not_tokens",
+      "title": "بولین عدد توکن نیست",
+      "rationale": "true نباید به عنوان عدد یک پذیرفته شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": true,
+                "output_tokens": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "token_coverage.value": 0,
+        "input_tokens": null
+      }
+    },
+    {
+      "id": "negative_tokens",
+      "title": "توکن منفی نامعتبر است",
+      "rationale": "مقدار منفی از پوشش معتبر کنار می‌رود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "input_tokens": -1,
+                "output_tokens": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "token_coverage.value": 0,
+        "output_tokens": null
+      }
+    },
+    {
+      "id": "percentiles",
+      "title": "صدک با درون‌یابی مشخص",
+      "rationale": "برای100 و300 میلی‌ثانیه، میانه200 و p95 برابر290 است؛ حجم نمونه برای قضاوت کافی نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100
+          },
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 300
+          }
+        ]
+      },
+      "expected": {
+        "latency.advisor.p50_ms": 200,
+        "latency.advisor.p95_ms": 290,
+        "latency.advisor.n": 2,
+        "latency.advisor.assessment": "insufficient_sample"
+      }
+    },
+    {
+      "id": "error_latency_separate",
+      "title": "زمان خطا وارد زمان پاسخ موفق نمی‌شود",
+      "rationale": "100 موفق و5000 ناموفق: صدک موفق100 و دسترس‌پذیری50 درصد.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100
+          },
+          {
+            "operation": "advisor",
+            "http_status": 503,
+            "outcome": "server_error",
+            "elapsed_ms": 5000
+          }
+        ]
+      },
+      "expected": {
+        "latency.advisor.p95_ms": 100,
+        "latency.advisor.n": 1,
+        "availability.value": 50
+      }
+    },
+    {
+      "id": "operation_latency",
+      "title": "تفکیک زمان کارت و توضیح",
+      "rationale": "زمان جست‌وجو100 و توضیح400 در گروه‌های جدا گزارش می‌شوند.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 100
+          },
+          {
+            "operation": "explanation",
+            "http_status": 200,
+            "outcome": "processed",
+            "elapsed_ms": 400
+          }
+        ]
+      },
+      "expected": {
+        "latency.search.p95_ms": 100,
+        "latency.explanation.p95_ms": 400,
+        "request_count": 1
+      }
+    },
+    {
+      "id": "truncated_trace",
+      "title": "حذف رویداد سلامت trace را کاهش می‌دهد",
+      "rationale": "trace با یک رویداد حذف‌شده کامل محسوب نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "dropped_events": 1
+          }
+        ]
+      },
+      "expected": {
+        "trace_health.value": 0,
+        "trace_health.denominator": 1
+      }
+    },
+    {
+      "id": "unfinished_span",
+      "title": "span ناتمام نشانهٔ trace ناقص است",
+      "rationale": "stage با وضعیت running در یک trace پایان‌یافته سالم محسوب نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "running"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "trace_health.value": 0
+      }
+    },
+    {
+      "id": "zero_duration",
+      "title": "زمان صفر دادهٔ معتبر است",
+      "rationale": "صفر با دادهٔ مفقود متفاوت است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 0
+          }
+        ]
+      },
+      "expected": {
+        "latency.search.p50_ms": 0,
+        "latency.search.p95_ms": 0
+      }
+    },
+    {
+      "id": "traffic_window",
+      "title": "واحد نرخ ترافیک ثابت و آشکار است",
+      "rationale": "دو درخواست در3600 ثانیه،0.000556 درخواست در ثانیه پس از گردکردن است.",
+      "input": {
+        "window_seconds": 3600,
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 10
+          },
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 20
+          }
+        ]
+      },
+      "expected": {
+        "request_count": 2,
+        "requests_per_second": 0.000556
+      }
+    },
+    {
+      "id": "security_rejection",
+      "title": "رد کلید حساس خطای سرور نیست",
+      "rationale": "422 امنیتی در دستهٔ مجزا می‌ماند و کیفیت پیشنهاد محسوب نمی‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 422,
+            "outcome": "blocked_sensitive_input",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "availability.value": null,
+        "outcome_counts.blocked_sensitive_input": 1,
+        "rejected.value": 100
+      }
+    },
+    {
+      "id": "yield_fraction",
+      "title": "درصد بازیابی برای سه درخواست",
+      "rationale": "دو بازیابی دارای کفش از سه بازیابی انجام‌شده برابر66.6667 درصد است.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "no_matches",
+            "elapsed_ms": 10,
+            "records": [
+              {
+                "event": "search_outcome",
+                "outcome": "no_matches",
+                "returned": 0
+              }
+            ]
+          },
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 20,
+            "records": [
+              {
+                "event": "search_outcome",
+                "outcome": "ok",
+                "returned": 3
+              }
+            ]
+          },
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 30,
+            "records": [
+              {
+                "event": "search_outcome",
+                "outcome": "ok",
+                "returned": 9
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "retrieval_yield.numerator": 2,
+        "retrieval_yield.denominator": 3,
+        "retrieval_yield.value": 66.6667
+      }
+    },
+    {
+      "id": "private_fields",
+      "title": "ورودی و خروجی خام در telemetry نیست",
+      "rationale": "فقط شمارندهٔ مجاز ذخیره می‌شود؛ پیام و کوکی و کلید اضافی حذف می‌شوند.",
+      "kind": "privacy",
+      "input": {
+        "candidate_count": 12,
+        "private_message": "PRIVATE_SENTINEL",
+        "cookie": "PRIVATE_SENTINEL",
+        "raw_output": "PRIVATE_SENTINEL"
+      },
+      "expected": {
+        "safe": {
+          "candidate_count": 12
+        }
+      }
+    },
+    {
+      "id": "nonfinite_fields",
+      "title": "مقادیر غیرعددی و مجموعه وارد attribute نمی‌شوند",
+      "rationale": "لیست شناسه و دیکشنری دلخواه مجاز نیستند؛ returned صحیح باقی می‌ماند.",
+      "kind": "privacy",
+      "input": {
+        "returned": 9,
+        "candidate_count": [
+          1,
+          2
+        ],
+        "model": {
+          "private": "PRIVATE_SENTINEL"
+        }
+      },
+      "expected": {
+        "safe": {
+          "returned": 9
+        }
+      }
+    },
+    {
+      "id": "provider_ok",
+      "title": "پاسخ موفق provider",
+      "rationale": "یک پذیرش با status=ok فقط موفقیت ارتباط را می‌سنجد؛ نمرهٔ کیفیت نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "provider_success.numerator": 1,
+        "provider_success.denominator": 1,
+        "provider_success.value": 100
+      }
+    },
+    {
+      "id": "provider_error",
+      "title": "پاسخ خطای provider",
+      "rationale": "پذیرش ناموفق از مخرج حذف نمی‌شود؛ وجود HTTP200 fallback نباید آن را موفق اعلام کند.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "TimeoutError"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "provider_success.value": 0,
+        "availability.value": 100
+      }
+    },
+    {
+      "id": "provider_denied",
+      "title": "عدم پذیرش تماس مدل",
+      "rationale": "تلاش ردشده تماس موفق یا ناموفق provider محسوب نمی‌شود؛ در فشار ظرفیت دیده می‌شود.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 429,
+            "outcome": "rate_limited",
+            "elapsed_ms": 1,
+            "records": [
+              {
+                "event": "ai_rejected",
+                "error_category": "CONCURRENCY_LIMIT"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "provider_success.value": null,
+        "capacity_rejection.value": 100
+      }
+    },
+    {
+      "id": "intent_mixed",
+      "title": "برداشت پذیرفته و ردشده",
+      "rationale": "یک اعتبارسنجی موفق از دو تلاش برابر50 درصد پذیرش است، نه50 درصد دقت مدل.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 10,
+            "spans": [
+              {
+                "name": "intent_validation",
+                "status": "ok"
+              },
+              {
+                "name": "intent_validation",
+                "status": "error"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "intent_acceptance.numerator": 1,
+        "intent_acceptance.denominator": 2,
+        "intent_acceptance.value": 50
+      }
+    },
+    {
+      "id": "intent_absent",
+      "title": "مسیر فاقد برداشت زبانی",
+      "rationale": "جست‌وجوی دستی بدون intent_validation نباید100 درصد پذیرش بسازد.",
+      "input": {
+        "traces": [
+          {
+            "operation": "search",
+            "http_status": 200,
+            "outcome": "ok",
+            "elapsed_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "intent_acceptance.value": null,
+        "graph_steps.n": 0,
+        "graph_steps.mean": null,
+        "graph_steps.p95": null
+      }
+    },
+    {
+      "id": "graph_nested",
+      "title": "شمارش اجرای node و نه span داخلی",
+      "rationale": "graph_interpret و graph_merge دو node هستند؛ llm_structured مرحلهٔ داخلی است و node تازه نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "ok"
+              },
+              {
+                "name": "llm_structured",
+                "status": "ok"
+              },
+              {
+                "name": "graph_merge",
+                "status": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "graph_steps.n": 1,
+        "graph_steps.mean": 2,
+        "graph_steps.p95": 2
+      }
+    },
+    {
+      "id": "graph_distribution",
+      "title": "صدک تعداد مراحل graph",
+      "rationale": "برای دو درخواست با2 و4 مرحله، میانگین3 و p95 خطی3.9 است؛ polling باgraph نامعتبر در این مخرج نیست.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "ok"
+              },
+              {
+                "name": "graph_merge",
+                "status": "ok"
+              }
+            ]
+          },
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "results",
+            "elapsed_ms": 200,
+            "spans": [
+              {
+                "name": "graph_interpret",
+                "status": "ok"
+              },
+              {
+                "name": "graph_merge",
+                "status": "ok"
+              },
+              {
+                "name": "graph_decide",
+                "status": "ok"
+              },
+              {
+                "name": "graph_recommend",
+                "status": "ok"
+              }
+            ]
+          },
+          {
+            "operation": "explanation",
+            "http_status": 200,
+            "outcome": "processed",
+            "elapsed_ms": 1,
+            "spans": [
+              {
+                "name": "graph_ignored",
+                "status": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "graph_steps.n": 2,
+        "graph_steps.mean": 3,
+        "graph_steps.p95": 3.9
+      }
+    },
+    {
+      "id": "provider_mixed",
+      "title": "خطای مدل در میان تماس‌های موفق",
+      "rationale": "دو تماس موفق از سه پذیرش برابر66.6667 درصد است؛ تعداد پذیرش‌ها3 می‌ماند.",
+      "input": {
+        "traces": [
+          {
+            "operation": "advisor",
+            "http_status": 200,
+            "outcome": "review",
+            "elapsed_ms": 100,
+            "records": [
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "ok"
+              },
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "TimeoutError"
+              },
+              {
+                "event": "ai_call",
+                "admitted": true,
+                "status": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "provider_success.value": 66.6667,
+        "provider_admissions": 3
+      }
+    }
+  ]
+}

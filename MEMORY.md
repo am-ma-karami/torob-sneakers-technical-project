@@ -38,14 +38,25 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
-- Active local design branch: design/home-refresh-20261207-115503 (no upstream).
-  Baseline feat/volumetric-shoe-intro/origin and backup/home-before-redesign-20261207-115503
-  point to92b1e6a5c530b8b4fec5506cbe0be4f091f63d4d; fresh pre-design fetch confirmed0/0.
-  Initial worktree/index/new relevant files were clean;610 tracked files including all
-  studio assets matched a separate dated Git archive byte-for-byte before edits.
-  User explicitly authorized local checkpoint/design commits but **no push/publication**
-  for this redesign. Do not reuse earlier push authorizations. Recovery commands and
-  archive digest are in the design report; no reset/clean/force/history rewrite used.
+- Active canonical/default branch: feat/volumetric-shoe-intro with matching origin
+  upstream. User accepted the charcoal/mint homepage as the main version on December7
+  and explicitly authorized this publication, superseding the earlier local-only limit.
+  Fast-forward92b1e6a→0659be1 preserved implementation history/attribution. Normal atomic
+  push published the default branch and design/home-refresh-20261207-115503 at0659be1,
+  plus backup/home-before-redesign-20261207-115503 at92b1e6a. Fresh fetch verified identical
+  full local/remote SHAs for all3 refs,0/0 and clean worktree/staging. GitHub HEAD was
+  independently verified to target feat/volumetric-shoe-intro; no default-setting change.
+  Design snapshot remains available; continue future authorized edits on the canonical
+  branch. Backup commit:92b1e6a5c530b8b4fec5506cbe0be4f091f63d4d, including the latest
+  anatomy-card removal;610 source/config/asset files matched its independent archive.
+  Recovery commands/digest are in the design report. No force/reset/clean/history rewrite.
+  Publication-only checks: architecture, worktree/staged secrets and whitespace passed;
+  the earlier48-unit/27-browser/build results below were retained, not rerun here.
+  No paid call, runtime/UI edit, production deployment or private-data publication.
+  This documentation/memory closure records the accepted default and verified push;
+  remote CI/deployment remain unverified. Authorization is limited to this batch, not
+  automatic future commits/pushes. Recover author/co-author from Git for each delivery.
+
 - Published observability commits dc2bb1c/102d4b7 and documentation5720f55 are in
   public Git history. Recover exact established primary author and Co-authored-by
   metadata there when a commit is authorized; never invent identities/global config.
@@ -270,8 +281,9 @@ schema removed after checks; no original tables or durable records deleted. Priv
 screens/results/checkpoint manifest: .local/home-refresh-20261207-115503/. No source
 assets/dependencies/backend/schema/vectors/provider contracts changed. Backend and
 paid eval suites not rerun for this frontend-only task. Existing626k Three.js chunk
-warning remains. Commit only task-owned UI/tests/docs/MEMORY with established attribution;
-the user authorized this local design commit and explicitly prohibited push/publication.
+warning remains. Implementation0659be1 was originally local-only; the user subsequently
+accepted and authorized its canonical publication (recorded above). No new UI/code tests
+were needed for the documentation-only promotion closure; no model evaluation inferred.
 
 Historical homepage-removal checks (before the redesign): npm run lint and npm run build passed
 (TypeScript included; existing626k Three.js chunk warning). Actual browser at1440×1000,

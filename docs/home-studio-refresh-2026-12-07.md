@@ -1,5 +1,18 @@
 # RAD homepage studio refresh — 2026-12-07
 
+## Accepted canonical version
+
+After reviewing the implementation, the user accepted this design as the main site
+version on December7 and explicitly authorized publication. Commit
+`0659be1ace6619c1145d9d871c5451ed73f3aa99` was fast-forwarded into the repository's
+verified default branch `feat/volumetric-shoe-intro`, preserving the existing two-person
+attribution. A normal atomic push published the default/design branches at0659be1
+and the backup branch at92b1e6a; fresh fetch verified all3 full SHA pairs and a clean
+working tree. Subsequent documentation-only closure records this acceptance.
+Continue future work from the canonical default branch. The initial local-only
+publication limit below applied during implementation and was superseded by this
+specific approval. No production hosting deployment or remote CI pass is claimed.
+
 ## Recovery checkpoint
 
 Before editing, Git status/index were clean, with no new relevant untracked files.
@@ -18,10 +31,11 @@ and brand assets were already tracked; none needed recovery from ignored files.
 - Archive SHA256: `7a43f30df84fc013d805ada551f92603aca0417befeb10d9266e9e2a87cbb4d4`.
 - Private screenshots/checkpoint manifest: `.local/home-refresh-20261207-115503/`.
 
-The persistent recovery reference is the local Git backup branch; the OS may eventually
+The persistent recovery reference is the backup branch, now also on GitHub; the OS may eventually
 clean its temporary directory. No reset, clean, history rewrite, force push or source
 asset replacement was used. The existing private data/configuration were not changed.
-No push/publication was authorized for this redesign.
+Implementation was originally authorized for local commits only; its later approved
+publication is recorded above. The original source checkpoint remains unchanged.
 
 With a clean working tree, safely view the original implementation:
 
@@ -33,10 +47,10 @@ git rev-parse HEAD
 # Must be92b1e6a5c530b8b4fec5506cbe0be4f091f63d4d.
 ```
 
-The design work remains on its own branch. Return using:
+The design snapshot remains on its own branch. Return to the accepted current version using:
 
 ```sh
-git switch design/home-refresh-20261207-115503
+git switch feat/volumetric-shoe-intro
 git log -1 --oneline
 ```
 
@@ -133,4 +147,5 @@ Private receipts/screenshots stay under the ignored checkpoint directory. No cla
 made of production deployment, Safari/WebKit certification, whole-project live-model
 quality or a new full backend regression run for this frontend-only change. The
 existing approximately626k Three.js build chunk warning remains; renderer and lower
-comparison content are lazy-loaded. Paid model calls:0. No publication performed.
+comparison content are lazy-loaded. Paid model calls:0. These are implementation-stage
+results; the later user-approved Git publication changed no runtime code or data.

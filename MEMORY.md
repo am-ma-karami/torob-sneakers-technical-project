@@ -1,6 +1,6 @@
 # RAD — shared project memory
 
-Verified checkpoint: **2026-12-07, Asia/Tehran**. Repository-local context only.
+Verified checkpoint: **2026-12-08, Asia/Tehran**. Repository-local context only.
 Read AGENTS.md too. Source, current migrations and fresh checks override docs.
 Use docs/index.md for focused context; do not read the entire historical archive.
 
@@ -24,12 +24,24 @@ single services/llm.py adapter. All provider clients belong there.
   remain except the explicitly requested homepage refresh below. Shared palette now
   charcoal #111315/#1B2024, off-white text #F3F4EF, secondary #A7AFB4 and mint #B8E3CF;
   local fonts remain. Product images/measurement provenance are unchanged.
+- Palette completion: shared surface/hover/selected/control-border/overlay/accent
+  tokens in frontend/src/glass.css now cover the remaining brand header/cards,
+  catalog filters, comparison, gallery controls/dialogs and anatomy UI surfaces.
+  pages/finder.css and pages/semantic-search.css use the same charcoal/mint tokens
+  for all3 search modes/forms/feedback and keyboard focus; theme.css legacy controls
+  consume them too. Brand-directory native scrolling/no-blur performance exception
+  is retained. Real photos, official logos, product color swatches, SVG construction
+  legend colors and semantic success/error colors remain distinct.
 - Homepage anatomy-promotion card stays removed. Home.tsx/home-studio.css now compose
   first-view copy/actions beside the existing photographic3D shoe, live taxonomy/count/
   search, an honest static finder preview and lazy HomeComparison using real metrics.
   FeaturedShowcase uses native free scroll, explicit selection and drag/keyboard angle
   controls; no chapter gate/inertia. Reduced-motion/model failure uses selected photo.
-  All4 original models/color mappings/assets and product-page anatomy remain intact.
+  Current featured IDs in services/catalog.py are40586/41349/40830 (adidas EVO SL,
+  ASICS Novablast6, Saucony Endorphin Speed5). Nike Pegasus41/40390 was removed from
+  featured selection at the user's request; it remains in the catalog with its assets.
+  Homepage comparison follows the first2 featured items (now EVO SL/Novablast6).
+  All original model/color assets and product-page anatomy remain intact.
   Recovery/implementation details: docs/home-studio-refresh-2026-12-07.md.
 - No secrets/raw datasets/.env/.local/backups/visitor identifiers in Git or docs.
   Do not read private credentials to fill documentation. No global memory/config edits.
@@ -38,6 +50,16 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
+- December8 publication scope: the user explicitly authorized all pending work through
+  palette completion and removal of Pegasus from the homepage selection. Fresh fetch
+  confirmed0/0 at990b2b4; all12 modified files were reviewed and staging was empty.
+  This delivery includes the related E2E selectors/order and shared docs/memory.
+  Architecture, credential and whitespace checks passed freshly; implementation tests
+  below are December7 evidence, not rerun for publication. Preserve established primary
+  author/co-author from Git; use normal push on the canonical branch and verify remote
+  SHA afterwards. Design/backup snapshots remain unchanged. No paid calls, runtime/data
+  changes, new deployment or remote CI verification in this publication-only task.
+  This authorization covers this batch only, not future automatic commits/pushes.
 - Active canonical/default branch: feat/volumetric-shoe-intro with matching origin
   upstream. User accepted the charcoal/mint homepage as the main version on December7
   and explicitly authorized this publication, superseding the earlier local-only limit.
@@ -266,7 +288,36 @@ outcome without weakening old gold. Admin dataset card exposes examples/criteria
 pending independent review. Deterministic judges inspect actual live model outputs;
 subjective fit, relevance, buyer satisfaction and authenticity remain uncalibrated.
 
-Current design verification (December7): ESLint/TypeScript/Vite production build and
+Current palette verification (December7): frontend ESLint/TypeScript/Vite build and
+48/48 unit tests passed; architecture/worktree secrets/whitespace passed. Initial
+isolated browser run:54 passed/3 admin timeouts. Admin's old price_toman ordering
+selected an offer absent from the UI's buying-sorted first page; aligning that test
+query with StoreOffers resolved all3 retries (3/3,19.2s), preserving analytics/security
+assertions. Existing glass anatomy navigation selector now targets .home-shoe-info a.
+Thus all57 scoped cases passed across these runs, not a single57/57 full-suite run.
+Computed-style audit of8 routes and actual1440/390px brand/finder screenshots verified
+neutral chrome, mint selected/keyboard-focus states, no overflow/JS errors. Only3
+intentional construction-legend colors remained blue on detail. Token contrast ratios:
+text/raised13, muted/raised6.45, mint/selected8.34, control-border/surface3.53; not a
+whole-site accessibility certification. Private receipt: .local/palette-consistency/.
+Task-owned8001/5174 processes, exact random test schema and synthetic credentials were
+removed; main8000/5173 retained.0paid calls; no production data/vector/provider changes.
+Prior uncommitted selector edits and empty staging preserved; task-start fresh fetch
+confirmed0/0 at990b2b4. Changes were local until the December8 publication authorization.
+Known626k Three.js build warning remains; backend/live AI suites not rerun for CSS.
+
+Selector change verification (December7):37 catalog tests passed/5.90s;
+Ruff, frontend ESLint/TypeScript/Vite build, architecture/secrets/whitespace passed.
+Actual main API/browser1440/390px returned exactly40586/41349/40830; all3 model selections
+and wraparound rendered, new comparison pair excluded Pegasus, its detail still200,
+no JS errors/overflow/paid calls. Main API restarted with existing normal worker/FX
+settings and ready1167; no data/schema/asset writes. E2E expectations updated to3;
+full27-browser suite not rerun here. Private receipt: .local/remove-featured-pegasus/.
+Initial fresh-fetch approval review timed out; its one permitted retry succeeded,
+confirming0/0 at990b2b4. Worktree initially clean; staging preserved empty. This new
+selector task was originally local-only; December8 authorization now includes it.
+
+Accepted design verification before selector change (December7): ESLint/TypeScript/Vite production build and
 48/48 frontend unit tests passed. Final isolated intro/redesign suite27/27/38.7s across
 1440/820/390px passed. Initial24 passed; adding delayed data found a5px mobile shift
 (26/27), fixed by full control-space reservation without relaxing the assertion,

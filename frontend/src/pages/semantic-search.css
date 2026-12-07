@@ -1,13 +1,71 @@
-.semantic-search { padding-block: clamp(32px, 6vw, 80px); }
-.semantic-intro { max-width: 760px; margin-bottom: 28px; }
-.semantic-form { padding: clamp(18px, 3vw, 32px); border: 1px solid #45556b; border-radius: 24px; background: #263448; }
-.semantic-form label { display: block; margin-bottom: 12px; font-weight: 600; }
-.semantic-form textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 110px; padding: 16px; border: 1px solid #56677d; border-radius: 14px; background: #171d27; color: #f3f2ee; font: inherit; line-height: 1.9; }
-.semantic-form textarea:focus-visible { outline: 2px solid #a6c8e9; outline-offset: 3px; }
-.semantic-notice { padding: 16px; border-inline-start: 3px solid #c7ac88; background: #263448; line-height: 1.9; }
-.semantic-embedded { padding: 32px; min-width: 0; display: flex; flex-direction: column; }
-.semantic-embedded .semantic-intro { margin-bottom: 24px; }
-.semantic-embedded .semantic-intro h2 { font-size: 1.5rem; margin: 0 0 16px; }
-.semantic-embedded .semantic-form { padding: 0; border: 0; background: transparent; flex: 1; display: flex; flex-direction: column; }
-.semantic-embedded textarea { flex: 1; min-height: 220px; }
-@media (max-width: 900px) { .semantic-embedded { padding: 24px; } }
+.semantic-search {
+  padding-block: clamp(32px, 6vw, 80px);
+}
+.semantic-intro {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+.semantic-form {
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  background: var(--surface);
+}
+.semantic-form label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.semantic-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 110px;
+  padding: 16px;
+  border: 1px solid var(--control-border);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.9;
+}
+.semantic-form textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.semantic-notice {
+  padding: 16px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface);
+  line-height: 1.9;
+}
+.semantic-embedded {
+  padding: 32px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.semantic-embedded .semantic-intro {
+  margin-bottom: 24px;
+}
+.semantic-embedded .semantic-intro h2 {
+  font-size: 1.5rem;
+  margin: 0 0 16px;
+}
+.semantic-embedded .semantic-form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.semantic-embedded textarea {
+  flex: 1;
+  min-height: 220px;
+}
+@media (max-width: 900px) {
+  .semantic-embedded {
+    padding: 24px;
+  }
+}

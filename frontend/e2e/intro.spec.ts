@@ -1,15 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { value } from "../src/lib/format";
 
-const ids = [40586, 40390, 41349, 40830];
+const ids = [40586, 41349, 40830];
 const names = [
   "adidas Adizero EVO SL",
-  "Nike Pegasus 41",
   "ASICS Novablast 6",
   "Saucony Endorphin Speed 5",
 ];
 
-test("the first view explains RAD and switches four matching photographic 3D models", async ({
+test("the first view explains RAD and switches the three selected photographic 3D models", async ({
   page,
 }) => {
   const shaderErrors: string[] = [];
@@ -48,7 +47,6 @@ test("the first view explains RAD and switches four matching photographic 3D mod
       new RegExp(
         [
           "adidas-adizero-evo-sl",
-          "nike-pegasus-41",
           "asics-novablast-6",
           "saucony-endorphin-speed-5",
         ][index],
@@ -205,7 +203,7 @@ test("real categories, search, finder and measured comparison keep the existing 
   const table = page.locator(".home-compare-table");
   await expect(table).toBeVisible();
   const data = await (
-    await page.request.get("/api/compare?ids=40586&ids=40390")
+    await page.request.get("/api/compare?ids=40586&ids=41349")
   ).json();
   for (const [label, key] of [
     ["وزن", "weight_g"],
@@ -228,7 +226,7 @@ test("real categories, search, finder and measured comparison keep the existing 
   }
   await expect(page.locator(".home-compare-products img")).toHaveCount(2);
   await page.getByRole("link", { name: "مقایسه این دو مدل" }).click();
-  await expect(page).toHaveURL(/\/compare\?ids=40586%2C40390/);
+  await expect(page).toHaveURL(/\/compare\?ids=40586%2C41349/);
   await expect(page.locator(".comparison-scroll")).toBeVisible();
   expect(
     await page.evaluate(

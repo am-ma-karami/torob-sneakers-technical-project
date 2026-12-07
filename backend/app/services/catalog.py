@@ -153,7 +153,7 @@ def rank_shoe(s: dict, p: FinderRequest):
     return score_preferences(preference_checks(s, p))
 
 
-FEATURED_IDS = [40586, 40390, 41349, 40830]
+FEATURED_IDS = [40586, 41349, 40830]
 
 
 def featured_catalog(repository):

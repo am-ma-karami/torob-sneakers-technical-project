@@ -32,7 +32,7 @@ test("admin login, real visible impressions and unique outbound clicks", async (
   const session = await (await page.request.get("/api/admin/session")).json();
   const options = await (
     await page.request.get(
-      "/api/shoes/adidas-adizero-evo-sl/offers?source=ShoeStoreLinks&sort=price_toman&page_size=6",
+      "/api/shoes/adidas-adizero-evo-sl/offers?source=ShoeStoreLinks&sort=buying&page_size=6",
     )
   ).json();
   const target = options.items[0];

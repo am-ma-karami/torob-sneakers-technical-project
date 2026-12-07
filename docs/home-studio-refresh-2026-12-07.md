@@ -13,6 +13,14 @@ Continue future work from the canonical default branch. The initial local-only
 publication limit below applied during implementation and was superseded by this
 specific approval. No production hosting deployment or remote CI pass is claimed.
 
+## Subsequent featured selection
+
+A later user request removes Nike Pegasus41 from the curated homepage list. The local
+selection is now EVO SL, Novablast6 and Endorphin Speed5; all original assets and the
+Pegasus catalog entry remain. The comparison preview follows the first2 featured
+items. Implementation-stage4-model verification below describes0659be1, not this
+subsequent change; fresh selector checks are recorded in MEMORY.
+
 ## Recovery checkpoint
 
 Before editing, Git status/index were clean, with no new relevant untracked files.

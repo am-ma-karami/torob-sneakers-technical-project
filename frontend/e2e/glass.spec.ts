@@ -43,7 +43,7 @@ test("layers separate, reassemble, replay and remain selectable after homepage n
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".intro-product-footer a").first().click();
+  await page.locator(".home-shoe-info a").click();
   const upper = page.locator(".exploded-layer[data-layer=upper]");
   const y = () => upper.evaluate((el: SVGGraphicsElement) => el.getCTM()!.f);
   await page.locator(".anatomy").scrollIntoViewIfNeeded();

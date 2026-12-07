@@ -7,7 +7,7 @@ test("reduced motion exposes all products and catalog browser back preserves fil
   await expect(page.locator(".home-shoe-poster")).toHaveCount(1);
   await expect(
     page.locator(".home-model-picker button[aria-pressed]"),
-  ).toHaveCount(4);
+  ).toHaveCount(3);
   await expect(page.locator(".intro-photo-frame")).toHaveCount(0);
   await page.goto("/shoes?brand=Nike&q=Pegasus&sort=weight");
   await page

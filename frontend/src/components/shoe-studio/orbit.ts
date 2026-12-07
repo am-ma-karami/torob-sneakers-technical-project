@@ -94,6 +94,8 @@ export function createOrbit(canvas: HTMLCanvasElement) {
   let incoming: Group | null = null;
   let angle = 0;
   let handoff = 0;
+  let tiltX = 0;
+  let tiltY = 0;
 
   function load(url: string) {
     let model = models.get(url);
@@ -115,10 +117,11 @@ export function createOrbit(canvas: HTMLCanvasElement) {
     const mix = incoming ? handoff * handoff * (3 - 2 * handoff) : 0;
     active.rotation.set(
       0.065 +
+        tiltX +
         0.32 * Math.sin(phase) ** 2 +
         0.12 * Math.sin(phase) -
         0.32 * Math.max(0, -Math.cos(phase)) ** 2,
-      -0.065 - phase,
+      -0.065 - phase + tiltY,
       -0.009,
     );
     const strength = projectionStrength.get(active);
@@ -182,9 +185,11 @@ export function createOrbit(canvas: HTMLCanvasElement) {
             /* The active chapter retries and handles its own load failure. */
           });
     },
-    pose(turn: number, transition: number) {
+    pose(turn: number, transition: number, pitch = 0, yaw = 0) {
       angle = turn;
       handoff = transition;
+      tiltX = MathUtils.clamp(pitch, -0.04, 0.04);
+      tiltY = MathUtils.clamp(yaw, -0.04, 0.04);
       draw();
     },
     dispose() {

@@ -21,11 +21,16 @@ single services/llm.py adapter. All provider clients belong there.
   and units. Asker C and Shore A are separate; photo estimates are not lab results.
   Unknown is never zero. Canonical lab facts cannot certify a replica listing.
 - Persian RTL, Latin digits, established comparison output and input-driven rotation
-  remain. Current theme: dark background/surfaces, beige accent, blue focus; local fonts.
-- Homepage anatomy-promotion card ("لایه‌ها را جدا کن") removed at the user's request
-  in frontend/src/pages/Home.tsx; remaining finder card uses a single full-width grid
-  in theme.css. Removed only its unused icon/first-shoe alias/decorative line CSS.
-  Product-page anatomy and scroll-driven shoe introduction are unchanged.
+  remain except the explicitly requested homepage refresh below. Shared palette now
+  charcoal #111315/#1B2024, off-white text #F3F4EF, secondary #A7AFB4 and mint #B8E3CF;
+  local fonts remain. Product images/measurement provenance are unchanged.
+- Homepage anatomy-promotion card stays removed. Home.tsx/home-studio.css now compose
+  first-view copy/actions beside the existing photographic3D shoe, live taxonomy/count/
+  search, an honest static finder preview and lazy HomeComparison using real metrics.
+  FeaturedShowcase uses native free scroll, explicit selection and drag/keyboard angle
+  controls; no chapter gate/inertia. Reduced-motion/model failure uses selected photo.
+  All4 original models/color mappings/assets and product-page anatomy remain intact.
+  Recovery/implementation details: docs/home-studio-refresh-2026-12-07.md.
 - No secrets/raw datasets/.env/.local/backups/visitor identifiers in Git or docs.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
@@ -33,9 +38,14 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
-- Branch/upstream: feat/volumetric-shoe-intro / origin/feat/volumetric-shoe-intro.
-  Publication fetch2026-12-07 confirmed0/0 at78affb8 after the normal push.
-  Fetch again before any later publication.
+- Active local design branch: design/home-refresh-20261207-115503 (no upstream).
+  Baseline feat/volumetric-shoe-intro/origin and backup/home-before-redesign-20261207-115503
+  point to92b1e6a5c530b8b4fec5506cbe0be4f091f63d4d; fresh pre-design fetch confirmed0/0.
+  Initial worktree/index/new relevant files were clean;610 tracked files including all
+  studio assets matched a separate dated Git archive byte-for-byte before edits.
+  User explicitly authorized local checkpoint/design commits but **no push/publication**
+  for this redesign. Do not reuse earlier push authorizations. Recovery commands and
+  archive digest are in the design report; no reset/clean/force/history rewrite used.
 - Published observability commits dc2bb1c/102d4b7 and documentation5720f55 are in
   public Git history. Recover exact established primary author and Co-authored-by
   metadata there when a commit is authorized; never invent identities/global config.
@@ -245,7 +255,25 @@ outcome without weakening old gold. Admin dataset card exposes examples/criteria
 pending independent review. Deterministic judges inspect actual live model outputs;
 subjective fit, relevance, buyer satisfaction and authenticity remain uncalibrated.
 
-Fresh homepage-removal checks (December7): npm run lint and npm run build passed
+Current design verification (December7): ESLint/TypeScript/Vite production build and
+48/48 frontend unit tests passed. Final isolated intro/redesign suite27/27/38.7s across
+1440/820/390px passed. Initial24 passed; adding delayed data found a5px mobile shift
+(26/27), fixed by full control-space reservation without relaxing the assertion,
+then the entire27 rerun passed. Unknown metrics remain unknown, no ranking/gold change.
+Actual main UI at1440×1000,375×812,844×390: actual3D/2comparison photos loaded; home,
+catalog and detail200, no horizontal overflow/JS errors/API POSTs. Model switching,
+exact metadata/color link, drag/keyboard/idle angle, free wheel/touch scroll, reduced
+motion/model failure and late-loading geometry are covered. Initial light overflow
+and comparison image sizing were fixed before these final checks.0paid calls.
+Main backend8000/Vite5173 retained. Task-owned isolated8001/5174 and exact random test
+schema removed after checks; no original tables or durable records deleted. Private
+screens/results/checkpoint manifest: .local/home-refresh-20261207-115503/. No source
+assets/dependencies/backend/schema/vectors/provider contracts changed. Backend and
+paid eval suites not rerun for this frontend-only task. Existing626k Three.js chunk
+warning remains. Commit only task-owned UI/tests/docs/MEMORY with established attribution;
+the user authorized this local design commit and explicitly prohibited push/publication.
+
+Historical homepage-removal checks (before the redesign): npm run lint and npm run build passed
 (TypeScript included; existing626k Three.js chunk warning). Actual browser at1440×1000,
 375×812 and844×390 returned200: exactly one finder preview, correct /finder link,
 no empty grid track/horizontal overflow/JS errors. First browser launch omitted the

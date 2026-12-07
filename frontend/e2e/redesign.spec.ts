@@ -4,7 +4,10 @@ test("reduced motion exposes all products and catalog browser back preserves fil
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".intro-flow article")).toHaveCount(4);
+  await expect(page.locator(".home-shoe-poster")).toHaveCount(1);
+  await expect(
+    page.locator(".home-model-picker button[aria-pressed]"),
+  ).toHaveCount(4);
   await expect(page.locator(".intro-photo-frame")).toHaveCount(0);
   await page.goto("/shoes?brand=Nike&q=Pegasus&sort=weight");
   await page
@@ -90,7 +93,10 @@ test("mapped galleries, fullscreen keyboard, focus, swipe and Persian reviews", 
   expect(visible.match(/RunRepeat/g)).toHaveLength(await chartCredits.count());
   expect(visible).not.toMatch(/[۰-۹٠-٩]/);
   // Seller-quality unknowns are required disclosure, not missing lab/UI placeholders.
-  const labPresentation = visible.replace(/کیفیت: نامشخص|ادعای مشخصی ثبت نشده/g, "");
+  const labPresentation = visible.replace(
+    /کیفیت: نامشخص|ادعای مشخصی ثبت نشده/g,
+    "",
+  );
   expect(labPresentation).not.toMatch(
     /SoleHunt|ShoeGeometry|ثبت نشده|نامشخص|MSRP|€|\$\d|پیشنهادهای فروشگاه/,
   );

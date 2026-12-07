@@ -1,29 +1,29 @@
 /* Glass Studio: opaque first, selective translucency, one product-led opening. */
 :root {
-  --paper: #171d27;
-  --alternate: #1d2633;
-  --surface: #263448;
-  --interactive: #334359;
-  --ink: #f3f2ee;
-  --muted: #bec9d8;
-  --subtle: #a9b9cc;
-  --accent: #c7ac88;
-  --cool: #a6c8e9;
-  --line: #53667d;
-  --glass-solid: #263345;
-  --glass-tint: rgba(35, 48, 66, 0.82);
-  --glass-raised: rgba(49, 66, 88, 0.88);
-  --glass-edge: rgba(210, 226, 247, 0.18);
-  --glass-shine: rgba(238, 246, 255, 0.12);
+  --paper: #111315;
+  --alternate: #171b1e;
+  --surface: #1b2024;
+  --interactive: #2b3338;
+  --ink: #f3f4ef;
+  --muted: #a7afb4;
+  --subtle: #a7afb4;
+  --accent: #b8e3cf;
+  --cool: #b8e3cf;
+  --line: #424c50;
+  --glass-solid: #1b2024;
+  --glass-tint: rgba(27, 32, 36, 0.78);
+  --glass-raised: rgba(36, 44, 47, 0.86);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-shine: rgba(255, 255, 255, 0.08);
   --glass-radius: 18px;
-  --glass-shadow: 0 14px 36px #070e1b35, inset 0 1px 0 var(--glass-shine);
+  --glass-shadow: 0 14px 36px #00000035, inset 0 1px 0 var(--glass-shine);
   --glass-blur: 14px;
   --glass-motion: 0.24s;
 }
 body {
   background:
-    radial-gradient(ellipse at 7% 10%, #41607b24, transparent 38%),
-    radial-gradient(ellipse at 94% 48%, #75624a16, transparent 40%),
+    radial-gradient(ellipse at 7% 10%, #749b8a0d, transparent 38%),
+    radial-gradient(ellipse at 94% 48%, #b8e3cf07, transparent 40%),
     var(--paper);
   background-attachment: fixed;
   color: var(--ink);
@@ -50,7 +50,7 @@ body {
 .measurement,
 .gauge-card,
 .inspector-detail {
-  background: #1d2938;
+  background: #1b2024;
   border-color: var(--glass-edge);
   box-shadow: inset 0 1px 0 #eef7ff05;
 }
@@ -79,7 +79,7 @@ body {
   }
 }
 .site-header {
-  background-color: #1e2a3aeb;
+  background-color: #171c1ee0;
   border-width: 0 0 1px;
   box-shadow:
     0 12px 28px #070e1b22,
@@ -87,13 +87,13 @@ body {
 }
 .brand-mark {
   background: linear-gradient(135deg, #d8e7ff12, #d8e7ff03);
-  border-color: #cfb59270;
+  border-color: #b8e3cf38;
 }
 .site-header nav a {
   color: var(--muted);
 }
 .site-header nav a.active {
-  color: #e0c49f;
+  color: var(--accent);
 }
 .site-header nav a:hover {
   color: var(--ink);
@@ -240,17 +240,17 @@ body {
   border-color: var(--glass-edge);
 }
 .button {
-  background: linear-gradient(145deg, #e0c7a2, #c7ac88);
-  border-color: #f0ddbf70;
+  background: var(--accent);
+  border-color: #b8e3cf80;
   box-shadow:
     0 7px 20px #090f1a25,
     inset 0 1px 0 #fff4;
-  color: #182231;
+  color: #111315;
   min-height: 46px;
 }
 .button:hover {
-  background: linear-gradient(145deg, #ead5b6, #d8bb96);
-  border-color: #f0ddbf9c;
+  background: #c8ecdc;
+  border-color: #d6f1e5;
 }
 .button.secondary,
 .icon-button {

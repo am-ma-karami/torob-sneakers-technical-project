@@ -5,6 +5,7 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
+| Current local homepage refresh / exact rollback | [home-studio-refresh-2026-12-07.md](home-studio-refresh-2026-12-07.md) | charcoal/mint home; same4 GLBs with native scroll/drag; real quick links and comparison; backup92b1e6a, separate local design branch, no push |
 | Current buying-data refresh / observed price comparison | [commerce-data-2026-12-07.md](commerce-data-2026-12-07.md), [receipt](commerce-data-2026-12-07.json) | bounded refresh_stores/snapshot_parser;45 domestic refreshes/21 eligible models;3 new foreign offers;3-domain median evidence; local6h workers |
 | Current guided shopping / price / eval delivery | [shopping-readiness-2026-12-05.md](shopping-readiness-2026-12-05.md), [machine receipt](shopping-readiness-2026-12-05.json) | guided native tool planning;274 cases;162 free pass; latest full live111/112 FAIL before final focused12/12;12 offer refreshes/13 seller claims |
 | Earlier real-vector / RAG / API / browser verification | [system-verification-2026-12-05.md](system-verification-2026-12-05.md), [machine evidence](system-verification-2026-12-05.json) | make verify-retrieval; full live109/111 before final two repairs, focused6/6 afterward; whole-suite final live gate remains unverified |

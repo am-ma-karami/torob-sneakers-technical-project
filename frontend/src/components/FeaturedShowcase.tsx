@@ -1,252 +1,298 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { OrbitStage } from "./shoe-studio/OrbitStage";
 import {
-  ArrowDown,
   ArrowUpLeft,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
+  MoveHorizontal,
 } from "lucide-react";
+import { OrbitStage } from "./shoe-studio/OrbitStage";
+import { allowStudio } from "./shoe-studio/eligibility";
+import albumsData from "./shoe-studio/photos.json";
+import mediaData from "../lib/featuredMedia.json";
 import type { FeaturedShoe } from "../lib/types";
 import { formatNumber, value } from "../lib/format";
-import mediaCatalog from "../lib/featuredMedia.json";
-import photoAlbums from "./shoe-studio/photos.json";
-import { allowStudio } from "./shoe-studio/eligibility";
-import {
-  usePacedScroll,
-  chapterDistance,
-  rotationDistance,
-} from "./shoe-studio/usePacedScroll";
-import "./shoe-studio/intro.css";
 
-const media = mediaCatalog as Record<number, (typeof mediaCatalog)["40586"]>;
 const albums: Record<number, { model: string; shots: { src: string }[] }> =
-  photoAlbums;
+  albumsData;
+const media = mediaData as Record<number, (typeof mediaData)["40586"]>;
 
-function Poster({ shoe, eager }: { shoe: FeaturedShoe; eager: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const src =
-    albums[shoe.shoe_id]?.shots[0]?.src ?? media[shoe.shoe_id]?.source_image;
-  return src && !failed ? (
-    <img
-      src={src}
-      alt={shoe.name}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <span className="intro-missing" dir="ltr">
-      {shoe.name}
-    </span>
-  );
-}
-
-function ProductInfo({ shoe }: { shoe: FeaturedShoe }) {
-  const image = media[shoe.shoe_id];
-  const specs = [
-    { data: shoe.weight_g, label: "وزن", unit: "g" },
-    { data: shoe.heel_stack_mm, label: "پاشنه", unit: "mm" },
-    { data: shoe.drop_mm, label: "دراپ", unit: "mm" },
-  ];
-  return (
-    <div className="intro-product-info" aria-live="polite" aria-atomic="true">
-      <h2 dir="ltr">{shoe.name}</h2>
-      <dl>
-        {specs
-          .filter(({ data }) => data != null)
-          .map(({ data, label, unit }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd dir="ltr">{value(data, unit)}</dd>
-            </div>
-          ))}
-      </dl>
-      <div className="intro-product-footer">
-        <Link
-          className="quiet-link"
-          to={`/shoes/${shoe.slug}${image ? `?colorway=${image.variant_key}` : ""}`}
-        >
-          جزئیات کفش <ArrowUpLeft size={15} />
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-export function FeaturedShowcase({ shoes }: { shoes: FeaturedShoe[] }) {
-  const root = useRef<HTMLElement>(null);
+export function FeaturedShowcase({
+  shoes,
+  failed,
+  retry,
+}: {
+  shoes: FeaturedShoe[];
+  failed: boolean;
+  retry: () => void;
+}) {
+  const [selected, setSelected] = useState(0);
   const [allowed, setAllowed] = useState(allowStudio);
-  const [distance, setDistance] = useState(0);
-  const position = useRef(0);
-  const live =
-    allowed &&
-    shoes.length > 0 &&
-    shoes.every(({ shoe_id }) => albums[shoe_id]?.model);
-  const last = shoes.length - 1;
-  const end = last * chapterDistance + rotationDistance;
-  const chapter = Math.min(Math.floor(distance / chapterDistance), last);
-  const local = distance - chapter * chapterDistance;
-  const angle = Math.min(1, local / rotationDistance);
-  const handoff =
-    chapter < last
-      ? Math.max(
-          0,
-          (local - rotationDistance) / (chapterDistance - rotationDistance),
-        )
-      : 0;
-  const index = handoff >= 0.5 ? chapter + 1 : chapter;
-  const shoe = shoes[index];
-  const album = albums[shoes[chapter]?.shoe_id];
-  const nextAlbum = albums[shoes[chapter + 1]?.shoe_id];
-
-  const seek = useCallback((to: number) => {
-    position.current = to;
-    setDistance(to);
-  }, []);
-  const move = useCallback(
-    (pixels: number) => {
-      const next = Math.min(end, Math.max(0, position.current + pixels));
-      if (position.current === next) return false;
-      seek(next);
-      return true;
-    },
-    [end, seek],
-  );
-  usePacedScroll(root, live, move);
+  const [turn, setTurn] = useState(0);
+  const [scrollTurn, setScrollTurn] = useState(0);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; turn: number } | null>(null);
+  const shoe = shoes[Math.min(selected, Math.max(0, shoes.length - 1))];
+  const album = shoe && albums[shoe.shoe_id];
+  const live = allowed && Boolean(album);
   const fallback = useCallback(() => setAllowed(false), []);
+
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => {
-      seek(0);
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const changed = () => {
       setAllowed(allowStudio());
+      setTilt({ x: 0, y: 0 });
+      setScrollTurn(0);
     };
-    query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
-  }, [seek]);
+    query.addEventListener("change", changed);
+    return () => query.removeEventListener("change", changed);
+  }, []);
 
-  function choose(next: number) {
-    seek(next * chapterDistance);
+  useEffect(() => {
+    if (!live) return;
+    let frame = 0;
+    const scroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const top = root.current?.getBoundingClientRect().top ?? 0;
+        // A small reaction to native page scroll, never a scroll lock or chapter gate.
+        setScrollTurn(Math.max(-0.035, Math.min(0.035, (100 - top) / 8000)));
+      });
+    };
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [live]);
+
+  function choose(index: number) {
+    setSelected((index + shoes.length) % shoes.length);
+    setTurn(0);
+    setScrollTurn(0);
+    setTilt({ x: 0, y: 0 });
+    drag.current = null;
+    setDragging(false);
   }
-
-  function showHomepage() {
-    const target = document.getElementById("home-content");
-    if (!target) return;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "start", behavior: "instant" });
-  }
-
-  if (!shoe) return null;
+  const poster =
+    album?.shots[0]?.src ?? shoe?.catalog_image_url ?? shoe?.image_url;
+  const variant = shoe && media[shoe.shoe_id]?.variant_key;
   return (
-    <section
+    <div
       ref={root}
-      className={`shoe-intro ${live ? "is-live" : "is-flow"}`}
-      aria-label="معرفی کفش‌های منتخب"
+      className="home-showcase"
+      aria-label="استودیوی کفش‌های منتخب"
       data-renderer={live ? "photo-textured-3d" : "catalog-photo"}
-      data-distance={distance}
-      data-finished={distance === end}
+      data-shoe-id={shoe?.shoe_id}
+      data-turn={turn}
+      data-scroll-turn={scrollTurn}
     >
-      <div className="intro-sticky">
-        <div className="intro-top">
-          <h1>کفش‌ها از نزدیک</h1>
-          <a
-            className="intro-skip"
-            href="#home-content"
-            onClick={(event) => {
-              if (document.getElementById("home-content")) {
-                event.preventDefault();
-                showHomepage();
-              }
-            }}
-          >
-            رفتن به صفحهٔ اصلی <ArrowDown size={16} />
-          </a>
-        </div>
-        {live && album ? (
-          <>
-            <article
-              className="intro-chapter intro-live-chapter"
-              data-shoe-id={shoe.shoe_id}
-              data-active-index={index}
-            >
-              <div className="intro-visual">
-                <OrbitStage
-                  model={album.model}
-                  next={nextAlbum?.model}
-                  angle={angle}
-                  handoff={handoff}
-                  poster={albums[shoe.shoe_id].shots[0].src}
-                  name={shoe.name}
-                  onFailure={fallback}
-                />
-              </div>
-              <ProductInfo shoe={shoe} />
-            </article>
-            <div className="intro-bottom">
-              <div
-                className="intro-progress"
-                aria-label={`${formatNumber(index + 1)} از ${formatNumber(shoes.length)}`}
-              >
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label="کفش منتخب قبلی"
-                  disabled={index === 0}
-                  onClick={() => choose(index - 1)}
-                >
-                  <ChevronRight size={18} />
-                </button>
-                {shoes.map((item, i) => (
-                  <button
-                    type="button"
-                    className="intro-position"
-                    key={item.shoe_id}
-                    aria-label={`نمایش ${item.name}`}
-                    aria-pressed={i === index}
-                    onClick={() => choose(i)}
-                  >
-                    <span />
-                    {formatNumber(i + 1)}
+      <div className={`home-shoe-stage ${dragging ? "is-dragging" : ""}`}>
+        <div className="home-shoe-light" aria-hidden="true" />
+        <div
+          className="home-shoe-surface"
+          onPointerDown={(event) => {
+            if (!live || !event.isPrimary || event.button !== 0) return;
+            drag.current = { id: event.pointerId, x: event.clientX, turn };
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDragging(true);
+            setTilt({ x: 0, y: 0 });
+          }}
+          onPointerMove={(event) => {
+            if (!live) return;
+            if (drag.current?.id === event.pointerId) {
+              setTurn(
+                drag.current.turn - (event.clientX - drag.current.x) / 460,
+              );
+            } else if (event.pointerType === "mouse") {
+              const box = event.currentTarget.getBoundingClientRect();
+              setTilt({
+                x: ((event.clientY - box.top) / box.height - 0.5) * 0.035,
+                y: ((event.clientX - box.left) / box.width - 0.5) * 0.035,
+              });
+            }
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null;
+            setDragging(false);
+          }}
+          onPointerUp={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId))
+              event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+            setDragging(false);
+          }}
+          onPointerLeave={() => {
+            if (!drag.current) setTilt({ x: 0, y: 0 });
+          }}
+        >
+          {shoe && poster ? (
+            live && album ? (
+              <OrbitStage
+                key={shoe.shoe_id}
+                model={album.model}
+                angle={turn + scrollTurn}
+                handoff={0}
+                tilt={tilt}
+                poster={poster}
+                name={shoe.name}
+                onFailure={fallback}
+              />
+            ) : (
+              <img
+                className="home-shoe-poster"
+                src={poster}
+                alt={shoe.name}
+                fetchPriority="high"
+              />
+            )
+          ) : (
+            <div className="home-model-status" role="status">
+              {failed ? (
+                <>
+                  نمایش کفش کامل نشد.
+                  <button type="button" onClick={retry}>
+                    تلاش دوباره
                   </button>
-                ))}
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={
-                    index === last ? "ادامه به صفحهٔ اصلی" : "کفش منتخب بعدی"
-                  }
-                  onClick={() =>
-                    index === last ? showHomepage() : choose(index + 1)
-                  }
-                >
-                  <ChevronLeft size={18} />
-                </button>
-              </div>
-              <p>
-                <ArrowDown size={16} aria-hidden="true" />
-                {distance === end
-                  ? "برای ورود به صفحهٔ اصلی اسکرول کن"
-                  : "با اسکرول، کفش را 360 درجه بچرخان"}
-              </p>
+                </>
+              ) : (
+                "در حال آماده‌سازی کفش…"
+              )}
             </div>
-          </>
-        ) : (
-          <div className="intro-flow">
-            {shoes.map((item, i) => (
-              <article
-                className="intro-chapter"
-                key={item.shoe_id}
-                data-shoe-id={item.shoe_id}
-              >
-                <div className="intro-poster">
-                  <Poster shoe={item} eager={i === 0} />
+          )}
+        </div>
+        {shoe && (
+          <div
+            className="home-shoe-info studio-glass"
+            key={shoe.shoe_id}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <span className="home-micro-label">از مدل‌های منتخب</span>
+            <h2 dir="ltr">{shoe.name}</h2>
+            <dl>
+              {[
+                { label: "وزن", amount: shoe.weight_g, unit: "g" },
+                {
+                  label: "ارتفاع پاشنه",
+                  amount: shoe.heel_stack_mm,
+                  unit: "mm",
+                },
+                { label: "دراپ", amount: shoe.drop_mm, unit: "mm" },
+              ].map(({ label, amount, unit }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {amount == null ? (
+                      "ثبت نشده"
+                    ) : (
+                      <bdi dir="ltr">{value(amount, unit)}</bdi>
+                    )}
+                  </dd>
                 </div>
-                <ProductInfo shoe={item} />
-              </article>
-            ))}
+              ))}
+            </dl>
+            <Link
+              to={`/shoes/${shoe.slug}${variant ? `?colorway=${variant}` : ""}`}
+            >
+              جزئیات و منابع اندازه‌گیری{" "}
+              <ArrowUpLeft size={15} aria-hidden="true" />
+            </Link>
           </div>
         )}
       </div>
-    </section>
+      {shoe && (
+        <>
+          <div className="home-model-toolbar">
+            <span>
+              <MoveHorizontal size={15} aria-hidden="true" />
+              {live ? "برای چرخاندن، کفش را بکش" : "تصویر واقعی مدل منتخب"}
+            </span>
+            <div
+              className="home-model-rotation studio-glass"
+              role="group"
+              aria-label="چرخش کفش"
+            >
+              <button
+                type="button"
+                aria-label="چرخش کفش به راست"
+                disabled={!live}
+                onClick={() => setTurn(turn - 0.125)}
+              >
+                <ChevronRight size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="بازنشانی زاویهٔ کفش"
+                disabled={!live}
+                onClick={() => {
+                  setTurn(0);
+                  setScrollTurn(0);
+                  setTilt({ x: 0, y: 0 });
+                }}
+              >
+                <RotateCcw size={15} />
+              </button>
+              <button
+                type="button"
+                aria-label="چرخش کفش به چپ"
+                disabled={!live}
+                onClick={() => setTurn(turn + 0.125)}
+              >
+                <ChevronLeft size={17} />
+              </button>
+            </div>
+          </div>
+          <div
+            className="home-model-picker"
+            role="group"
+            aria-label="انتخاب مدل منتخب"
+          >
+            <button
+              type="button"
+              className="home-model-arrow"
+              aria-label="کفش منتخب قبلی"
+              onClick={() => choose(selected - 1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+            {shoes.map((item, index) => (
+              <button
+                type="button"
+                key={item.shoe_id}
+                aria-label={`نمایش ${item.name}`}
+                aria-pressed={selected === index}
+                onClick={() => choose(index)}
+              >
+                <img
+                  src={
+                    albums[item.shoe_id]?.shots[0]?.src ??
+                    item.catalog_image_url ??
+                    item.image_url ??
+                    ""
+                  }
+                  alt=""
+                  loading="lazy"
+                />
+                <span className="sr-only">{formatNumber(index + 1)}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              className="home-model-arrow"
+              aria-label="کفش منتخب بعدی"
+              onClick={() => choose(selected + 1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

@@ -8,6 +8,7 @@ type Props = {
   angle: number;
   handoff: number;
   onFailure: () => void;
+  tilt?: { x: number; y: number };
 };
 
 export function OrbitStage({
@@ -18,6 +19,7 @@ export function OrbitStage({
   angle,
   handoff,
   onFailure,
+  tilt,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [engine, setEngine] = useState<ReturnType<typeof createOrbit> | null>(
@@ -67,8 +69,8 @@ export function OrbitStage({
   }, [engine, model, next, onFailure]);
 
   useLayoutEffect(() => {
-    engine?.pose(angle, handoff);
-  }, [engine, angle, handoff]);
+    engine?.pose(angle, handoff, tilt?.x ?? 0, tilt?.y ?? 0);
+  }, [engine, angle, handoff, tilt?.x, tilt?.y]);
 
   return (
     <div className="intro-orbit" data-ready={ready === model}>

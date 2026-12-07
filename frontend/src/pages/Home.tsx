@@ -1,6 +1,6 @@
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpLeft, Layers3, ScanLine } from "lucide-react";
+import { ArrowUpLeft, ScanLine } from "lucide-react";
 import { api } from "../lib/api";
 import type { FeaturedShoe } from "../lib/types";
 import { formatNumber } from "../lib/format";
@@ -13,8 +13,7 @@ export function Home() {
       api<{ items: FeaturedShoe[] }>("/featured", signal),
     staleTime: 600000,
   });
-  const shoes = data?.items || [],
-    shoe = shoes[0];
+  const shoes = data?.items || [];
   if (location.search)
     return <Navigate to={"/shoes" + location.search} replace />;
   return (
@@ -50,32 +49,6 @@ export function Home() {
           </Link>
         </div>
         <div className="home-previews">
-          <div className="editorial-preview">
-            <span className="eyebrow">
-              <Layers3 size={16} /> آنچه درون یک کفش می‌گذرد
-            </span>
-            <h2>
-              لایه‌ها را جدا کن.
-              <br />
-              تفاوت را لمس کن.
-            </h2>
-            <p>
-              رویه، کفی، فوم و زیره را در یک نمای تعاملی بررسی کن. اندازه‌ها، هر
-              کدام بخشی از داستان حرکت‌اند.
-            </p>
-            <Link
-              className="editorial-link"
-              to={`/shoes/${shoe?.slug || "adidas-adizero-evo-sl"}`}
-            >
-              کشف آناتومی کفش <ArrowUpLeft size={17} />
-            </Link>
-            <div className="preview-layer-lines" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-          </div>
           <div className="editorial-preview finder-preview">
             <span className="eyebrow">
               <ScanLine size={16} /> نقطه شروع، نیاز توست

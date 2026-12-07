@@ -22,6 +22,10 @@ single services/llm.py adapter. All provider clients belong there.
   Unknown is never zero. Canonical lab facts cannot certify a replica listing.
 - Persian RTL, Latin digits, established comparison output and input-driven rotation
   remain. Current theme: dark background/surfaces, beige accent, blue focus; local fonts.
+- Homepage anatomy-promotion card ("لایه‌ها را جدا کن") removed at the user's request
+  in frontend/src/pages/Home.tsx; remaining finder card uses a single full-width grid
+  in theme.css. Removed only its unused icon/first-shoe alias/decorative line CSS.
+  Product-page anatomy and scroll-driven shoe introduction are unchanged.
 - No secrets/raw datasets/.env/.local/backups/visitor identifiers in Git or docs.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
@@ -48,6 +52,10 @@ single services/llm.py adapter. All provider clients belong there.
   .env, .local, private receipts and actual DB contents were not published; dated
   delivery receipts retain their original pre-publication status. This authorization
   covers only the completed batch/closure, not future automatic publication.
+- The user separately authorized commit/push of the December7 homepage-card removal.
+  Fresh task-start fetch confirmed0/0 at5f49433; worktree/staging initially clean.
+  Publication is limited to Home.tsx, theme.css and this memory update; retain exact
+  established primary author/co-author from Git. No other work or deployment authorized.
 - Preserve all valid collaborator edits. Never force-push, hard-reset, rewrite history
   or discard staging. Merge memory against actual source, not blindly one side.
 
@@ -236,6 +244,15 @@ shopping/question/price cases were manually declared; v6.6 adds one omitted-acti
 outcome without weakening old gold. Admin dataset card exposes examples/criteria and
 pending independent review. Deterministic judges inspect actual live model outputs;
 subjective fit, relevance, buyer satisfaction and authenticity remain uncalibrated.
+
+Fresh homepage-removal checks (December7): npm run lint and npm run build passed
+(TypeScript included; existing626k Three.js chunk warning). Actual browser at1440×1000,
+375×812 and844×390 returned200: exactly one finder preview, correct /finder link,
+no empty grid track/horizontal overflow/JS errors. First browser launch omitted the
+project cache and failed before opening a page; rerun with existing .local/playwright
+passed all3 sizes, no download/model calls. Private screenshots/results are in
+.local/home-preview-removal/. make architecture secrets and git diff --check passed.
+No backend, dependency, data, prompt or gold changes; full historical suites not rerun.
 
 Fresh commerce delivery: **docs/commerce-data-2026-12-07.md/json**.
 - make check:708 backend/69.10s,48 frontend; architecture/secrets/Ruff/mypy/ESLint/TS/

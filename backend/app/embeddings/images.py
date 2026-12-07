@@ -5,9 +5,12 @@ import json
 import warnings
 from datetime import datetime, timezone
 from io import BytesIO
-from urllib.parse import urlsplit
+from time import monotonic
+from urllib.parse import unquote, urlsplit
 
 import httpx
+
+from app.core.outbound import SourceResponseError, read_source
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
@@ -22,6 +25,20 @@ def validate_url(url, shoe_id):
         port = parts.port
     except ValueError as error:
         raise ImageSourceError("invalid_primary_photo_url") from error
+    path = parts.path
+    # httpx/redirects may normalize literal or encoded dot/separator segments.
+    # Validate the decoded path as well, before any connection/cache write.
+    for _ in range(4):
+        if ("\\" in path or any(ord(c) <= 32 for c in path)
+                or any(part in ("", ".", "..") for part in path.split("/")[1:])
+                or not path.startswith(f"/storage/gallery/product_primary/{shoe_id}/")):
+            raise ImageSourceError("unapproved_primary_photo_path")
+        decoded = unquote(path)
+        if decoded == path:
+            break
+        path = decoded
+    else:
+        raise ImageSourceError("ambiguous_primary_photo_path")
     if (parts.scheme != "https" or parts.hostname != "cdn.runrepeat.com" or parts.username
             or parts.password or port not in (None, 443) or parts.query or parts.fragment
             or not parts.path.startswith(f"/storage/gallery/product_primary/{shoe_id}/")
@@ -35,7 +52,9 @@ def check_image(data):
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(BytesIO(data)) as image:
+            # Canonical photos need only these formats; don't initialize unrelated
+            # document/legacy image decoders for attacker-controlled source bytes.
+            with Image.open(BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as image:
                 if image.width * image.height > 20_000_000 or min(image.size) < 32:
                     raise ImageSourceError("invalid_photo_dimensions")
                 image.verify()
@@ -62,7 +81,9 @@ def primary_photo(document, cache_dir, *, refresh=False):
             check_image(data)
             return path, meta
     try:
-        with httpx.Client(timeout=25, follow_redirects=False) as client:
+        deadline = monotonic() + 45
+        with httpx.Client(timeout=15, follow_redirects=False, trust_env=False,
+                          headers={"Accept-Encoding": "gzip, deflate"}) as client:
             for _ in range(3):
                 with client.stream("GET", url, headers={"User-Agent": "RADCatalogEmbeddings/1.0"}) as response:
                     if response.is_redirect:
@@ -73,11 +94,7 @@ def primary_photo(document, cache_dir, *, refresh=False):
                         raise ImageSourceError(f"photo_http_{response.status_code}")
                     if not response.headers.get("content-type", "").lower().startswith("image/"):
                         raise ImageSourceError("not_an_image_response")
-                    data = b""
-                    for chunk in response.iter_bytes():
-                        data += chunk
-                        if len(data) > MAX_IMAGE_BYTES:
-                            raise ImageSourceError("photo_too_large")
+                    data = read_source(response, limit=MAX_IMAGE_BYTES, deadline=deadline)
                     check_image(data)
                     meta = dict(url=document.image_url, resolved_url=url,
                                 sha256=hashlib.sha256(data).hexdigest(), bytes=len(data),
@@ -88,5 +105,7 @@ def primary_photo(document, cache_dir, *, refresh=False):
                     meta_path.write_text(json.dumps(meta, sort_keys=True))
                     return path, meta
             raise ImageSourceError("too_many_photo_redirects")
+    except SourceResponseError as error:
+        raise ImageSourceError(str(error)) from error
     except httpx.HTTPError as error:
         raise ImageSourceError("photo_network_error") from error

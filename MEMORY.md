@@ -50,6 +50,11 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
+- Current December8 backend-security task: explicit authorization to audit/fix and
+  commit, **not push/deploy**. Task-start fetch verified0/0 at56a648c with clean
+  worktree/staging. Include task-owned security/source/encoder dependency fixes,
+  regressions and docs/memory; retain author/co-author from Git. Previous palette/
+  featured delivery56a648c was normally pushed and independently verified0/0.
 - December8 publication scope: the user explicitly authorized all pending work through
   palette completion and removal of Pegasus from the homepage selection. Fresh fetch
   confirmed0/0 at990b2b4; all12 modified files were reviewed and staging was empty.
@@ -269,6 +274,26 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   and was NOT changed. Compose requires RUNTIME_DATABASE_URL; migration identity is
   separate/unset before Uvicorn. Docker/frontend drop capabilities/no-new-privileges.
   Real Docker/Nginx/TLS/firewall/restore/capacity checks remain unverified.
+- December8 hardening: Settings accepts only development/production, positive bounded
+  HTTP rate and distinct production hash/proxy secrets. Runtime-role guard also rejects
+  REPLICATION/elevated membership. core/security.py rejects duplicate singleton authority/
+  session/framing headers, >128 headers/>32KiB header bytes, nondecimal/mismatched body
+  lengths, and stops on disconnect; repeatable headers and ordinary clients still work.
+  core/outbound.py bounds raw/decompressed gzip/deflate source bodies before parsers;
+  FX uses20s total async timeout; HTML/images use cooperative30s/45s budgets plus12s/15s
+  socket timeouts. Avoid minimum-size chunk buffering; no environment proxy inheritance.
+  Sync deadlines may overrun a blocked socket/DNS; retailer DNS preflight is not a
+  complete rebinding/egress defense. Image paths validate decoded product scope and
+  restrict JPEG/PNG/WebP; scheduled skip-locked cleanup includes expired admin sessions
+  and15m throttle windows, preserving active counters. No main DB setup writes/grants.
+  Full scope/evidence/production limits: docs/backend-security-2026-12-08.md.
+- Optional embedding lock now pins Pillow13.0.0/Transformers5.10.4/Hub1.33.0 and5 CLI
+  transitive packages to patch confirmed advisories.5.10.0 was yanked and not installed.
+  CLIP uses explicit unchanged BOS/chunk/EOS and projected pooler_output on Transformers5;
+  original E5 tokenizer/recipes/revisions/model keys remain. New dependencies were first
+  tested in a separate environment, then installed in .venv; pip check passes. Stored
+  vectors/model assets were not rewritten; the live API was restarted with normal prior
+  worker/FX settings and ready1167. This is local runtime verification, not deployment.
 - AI admission: atomic PostgreSQL12/min/peer,100/day/peer,2000/day/global defaults;
   max4 calls/operation,2 provider slots/worker,15s timeout, bounded prompts/output,
   no automatic retry/tracing. Evaluation defaults30/min200/day plus global budget.
@@ -279,6 +304,24 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+December8 backend security delivery: initial32 attack variants reproduced failures;
+final47 new regressions pass/1.13s, including all17 protected admin operations. Final
+make check passed755 backend/76.22s,48 frontend, architecture/secrets/Ruff/mypy(124files)/
+ESLint/TypeScript/build. Isolated browser security6/6/5.9s at1440/820/390px passed.
+An intermediate dependency upgrade broke a removed tokenizer helper/type declarations;
+compatibility was corrected before the final full check. A new small-chunk deadline
+test caught buffered reads; corrected, then full755 rerun passed. Earlier750/754 runs
+are intermediate evidence only. Final OSV queried91 locked packages:0returned advisories,
+0per-result errors; initial affected Pillow/Transformers advisories were confirmed.
+This dated known-advisory scan is not proof of no vulnerabilities. Actual local upgraded
+CLIP/E5 audit:1167products,2334CLIP512D+1167E5384D,1167cached photos,9 recomputedcosines
+>=0.99999985,4retrieval queries/6SQLRAGclaims,0errors/17.71s,0paid calls/0vector writes.
+doctor-db ready/head011/pgvector0.8.7/1167 pass. Main HTTP8 checks matched200/401/403/400
+and no-store/DENY. Task-owned8001/5174 processes and exact random test schema removed;
+temporary replication-role tests rolled back. Receipts stay .local/security-review-2026-12-08/.
+No live-model eval/public-server pentest/full production verification was performed.
+Commit authorized; push not authorized for this new batch. See current Git for IDs.
 
 Current **v6.6**:274 cases =162 free contracts +112 live cases (full maximum121 calls).
 Evaluator rad-evaluator-v6-outcome-contracts; task-family-exact-v3 score unchanged.

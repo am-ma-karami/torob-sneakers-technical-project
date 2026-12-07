@@ -4,12 +4,13 @@ from sqlalchemy import text
 
 def validate_runtime_role(session):
     unsafe = session.scalar(text("""
-        SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls
+        SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls OR rolreplication
             OR has_database_privilege(current_user, current_database(), 'CREATE')
             OR has_schema_privilege(current_user, current_schema(), 'CREATE')
             OR EXISTS (
                 SELECT 1 FROM pg_roles elevated
-                WHERE (elevated.rolsuper OR elevated.rolcreatedb OR elevated.rolcreaterole OR elevated.rolbypassrls)
+                WHERE (elevated.rolsuper OR elevated.rolcreatedb OR elevated.rolcreaterole
+                       OR elevated.rolbypassrls OR elevated.rolreplication)
                   AND pg_has_role(current_user, elevated.oid, 'MEMBER')
             )
             OR EXISTS (

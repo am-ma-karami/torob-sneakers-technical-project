@@ -2,6 +2,7 @@ import re
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
@@ -15,8 +16,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://rad:change-me@127.0.0.1:5432/rad"
     data_dir: Path = Path(".")
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
-    environment: str = "development"
-    rate_limit: int = 240
+    environment: Literal["development", "production"] = "development"
+    rate_limit: int = Field(default=240, ge=1, le=1_000_000)
     rate_limit_backend: str = Field(default="memory", pattern=r"^(memory|proxy)$")
     offer_ttl_hours: int = Field(default=24, ge=1, le=168)
     retailer_domains: dict[str, list[str]] = Field(default_factory=dict)
@@ -84,3 +85,6 @@ def validate_runtime(settings):
             raise RuntimeError("production_explicit_origins_required")
         if settings.rate_limit_backend == "proxy" and not settings.ai_proxy_secret.get_secret_value():
             raise RuntimeError("production_proxy_secret_required")
+        if (settings.ai_proxy_secret.get_secret_value()
+                and settings.ai_proxy_secret.get_secret_value() == settings.ai_hash_secret.get_secret_value()):
+            raise RuntimeError("production_distinct_security_secrets_required")

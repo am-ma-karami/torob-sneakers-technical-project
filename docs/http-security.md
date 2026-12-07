@@ -1,5 +1,10 @@
 # Backend, browser and agent boundary review — 2026-12-05
 
+Latest follow-up: [December8 backend review](backend-security-2026-12-08.md) adds
+strict configuration/replication/header/body guards, bounded source decoding,
+authentication retention and patched optional model/image dependencies. The results
+below remain the historical December5 evidence, not the current test counts.
+
 This supplements the historical [agent review](agentic-security.md). The scope is
 this checkout and isolated loopback tests, not a penetration test of a public server.
 Security is not complete or certified. No deployment, data migration, vector refresh,

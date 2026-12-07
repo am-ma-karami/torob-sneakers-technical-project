@@ -77,8 +77,8 @@ class TextEncoder:
         if json.loads((Path(directory)/'rad-model.json').read_text()) != SPEC:
             raise ValueError('text_model_descriptor_mismatch')
         torch.set_num_threads(2)
-        # Transformers4.57.6 incorrectly flags non-Mistral local configs saved by
-        # 4.57.x. E5 uses XLM-R's tokenizer; retain its original pre-tokenizer.
+        # E5 uses XLM-R's tokenizer; retain its original pre-tokenizer when reading
+        # the pinned local artifact created with Transformers4.57.x.
         self.tokenizer = AutoTokenizer.from_pretrained(directory, local_files_only=True,
             trust_remote_code=False, fix_mistral_regex=False)
         self.model = AutoModel.from_pretrained(directory, local_files_only=True, trust_remote_code=False,

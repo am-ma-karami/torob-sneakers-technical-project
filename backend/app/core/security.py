@@ -3,6 +3,7 @@
 import asyncio
 import hmac
 import ipaddress
+import re
 from collections import deque
 from urllib.parse import urlsplit
 
@@ -67,6 +68,22 @@ class HTTPBoundaryMiddleware:
                 message["headers"].extend((k.lower().encode(), v.encode()) for k, v in policy.items())
             await send(message)
 
+        # Ambiguous authority/session headers must not acquire different meanings
+        # at the edge, ASGI server and application. Ordinary repeatable headers stay valid.
+        singletons = {b"host", b"origin", b"cookie", b"x-csrf-token", b"x-real-ip",
+                      b"x-rad-proxy-key", b"sec-fetch-site", b"content-type",
+                      b"content-length", b"transfer-encoding"}
+        seen = set()
+        raw_headers = scope.get("headers", [])
+        if len(raw_headers) > 128 or sum(len(k) + len(v) for k, v in raw_headers) > 32768:
+            return await JSONResponse({"error": {"code": "headers_too_large", "message": "Request headers exceed limit"}}, 431)(scope, receive, secured_send)
+        for key, _ in raw_headers:
+            key = key.lower()
+            if key in singletons:
+                if key in seen:
+                    return await JSONResponse({"error": {"code": "ambiguous_headers", "message": "Ambiguous request headers"}}, 400)(scope, receive, secured_send)
+                seen.add(key)
+
         await TrustedHostMiddleware(self.app, allowed_hosts=sorted(allowed), www_redirect=False)(
             scope, receive, secured_send
         )
@@ -83,14 +100,15 @@ class BodyLimitMiddleware:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         raw_headers = scope.get("headers", [])
-        headers = dict(raw_headers)
+        headers = {k.lower(): v for k, v in raw_headers}
         lengths = [v for k, v in raw_headers if k.lower() == b"content-length"]
         if len(lengths) > 1 or (lengths and b"transfer-encoding" in headers):
             return await JSONResponse({"error": {"code": "invalid_length", "message": "Ambiguous request framing"}}, 400)(scope, receive, send)
         try:
-            declared = int(headers.get(b"content-length", b"0"))
-            if declared < 0:
+            length = headers.get(b"content-length", b"0")
+            if not re.fullmatch(rb"[0-9]{1,20}", length):
                 raise ValueError
+            declared = int(length)
         except ValueError:
             return await JSONResponse(
                 {"error": {"code": "invalid_length", "message": "Invalid content length"}}, 400
@@ -110,12 +128,14 @@ class BodyLimitMiddleware:
                 if len(messages) > self.max_messages:
                     return await self.reject(scope, receive, send)
                 if message["type"] == "http.disconnect":
-                    break
+                    return
                 size += len(message.get("body", b""))
                 if size > self.max_bytes:
                     return await self.reject(scope, receive, send)
                 if not message.get("more_body", False):
                     break
+            if lengths and size != declared:
+                return await JSONResponse({"error": {"code": "invalid_length", "message": "Body length does not match framing"}}, 400)(scope, receive, send)
 
             async def buffered_receive():
                 return messages.popleft() if messages else await receive()

@@ -15,6 +15,7 @@ import httpx
 
 from app.core.commerce import retailer_url
 from app.core.offer_quality import extract_quality
+from app.core.outbound import read_source
 
 VOID = {
     "area",
@@ -117,6 +118,7 @@ def audit_pages(offers, directory, fetch=None):
     failures = dict.fromkeys(locks, 0)
 
     def download(offer):
+        deadline = time.monotonic() + 30
         url = retailer_url(offer["url"], offer["source"], offer["retailer_id"])
         host = urlsplit(url).hostname
         addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
@@ -127,18 +129,14 @@ def audit_pages(offers, directory, fetch=None):
             timeout=12,
             follow_redirects=False,
             trust_env=False,
-            headers={"User-Agent": "RAD/0.1 product-evidence-audit"},
+            headers={"User-Agent": "RAD/0.1 product-evidence-audit", "Accept-Encoding": "gzip, deflate"},
         ) as client:
             with client.stream("GET", url) as response:
                 response.raise_for_status()
                 if response.status_code != 200 or "html" not in response.headers.get("content-type", ""):
                     raise ValueError("not_product_html")
-                body = bytearray()
-                for chunk in response.iter_bytes():
-                    body.extend(chunk)
-                    if len(body) > 2_000_000:
-                        raise ValueError("page_exceeds_limit")
-                return bytes(body).decode("utf-8", errors="replace")
+                body = read_source(response, limit=2_000_000, deadline=deadline)
+                return body.decode("utf-8", errors="replace")
 
     def inspect(offer):
         candidate = dict(

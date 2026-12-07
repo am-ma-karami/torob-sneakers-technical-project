@@ -15,14 +15,16 @@ def chunk_tokens(tokenizer, name, statements, max_length=77):
     payload = []
     for statement in statements:
         payload.extend(tokenizer.encode(statement + " ", add_special_tokens=False, verbose=False))
-    return [tokenizer.build_inputs_with_special_tokens(prefix + payload[start:start + capacity])
+    # Transformers5 removed build_inputs_with_special_tokens. Preserve the pinned
+    # CLIP recipe exactly: BOS + complete identity-prefixed chunk + EOS.
+    return [[tokenizer.bos_token_id, *prefix, *payload[start:start + capacity], tokenizer.eos_token_id]
             for start in range(0, max(1, len(payload)), capacity)]
 
 
 class ClipEncoder:
     def __init__(self, cache_dir, device="auto", batch_size=32, local_files_only=False):
         import torch
-        from transformers import CLIPImageProcessor, CLIPModel, CLIPTokenizerFast
+        from transformers import CLIPImageProcessor, CLIPModel, CLIPTextConfig, CLIPTokenizer
 
         if batch_size < 1 or batch_size > 128:
             raise ValueError("Encoder batch size must be 1–128")
@@ -41,10 +43,12 @@ class ClipEncoder:
             if not snapshot.is_dir():
                 raise OSError('pinned_clip_weights_not_cached')
             source = str(snapshot)
-        self.tokenizer = CLIPTokenizerFast.from_pretrained(source, **options, fix_mistral_regex=False)
+        self.tokenizer = CLIPTokenizer.from_pretrained(source, **options, fix_mistral_regex=False)
         self.processor = CLIPImageProcessor.from_pretrained(source, **options)
         self.model = CLIPModel.from_pretrained(source, **options, use_safetensors=False)
-        if self.model.config.projection_dim != DIMENSIONS or self.model.config.text_config.max_position_embeddings != 77:
+        if (self.model.config.projection_dim != DIMENSIONS
+                or not isinstance(self.model.config.text_config, CLIPTextConfig)
+                or self.model.config.text_config.max_position_embeddings != 77):
             raise ValueError("Unexpected CLIP projection/context configuration")
         self.model.to(device).eval()
 
@@ -58,7 +62,8 @@ class ClipEncoder:
                 batch = chunks[start:start + self.batch_size]
                 inputs = self.tokenizer.pad({"input_ids": batch}, padding=True, return_tensors="pt")
                 inputs = {key: value.to(self.device) for key, value in inputs.items()}
-                encoded = self.model.get_text_features(**inputs).float()
+                encoded = self.model.get_text_features(**inputs)
+                encoded = (encoded if torch.is_tensor(encoded) else encoded.pooler_output).float()
                 features.append(torch.nn.functional.normalize(encoded, dim=-1).cpu())
         pooled = torch.cat(features).mean(dim=0)
         vector = torch.nn.functional.normalize(pooled, dim=0).tolist()
@@ -75,11 +80,12 @@ class ClipEncoder:
             for start in range(0, len(paths), self.batch_size):
                 batch = []
                 for path in paths[start:start + self.batch_size]:
-                    with Image.open(path) as image:
+                    with Image.open(path, formats=["JPEG", "PNG", "WEBP"]) as image:
                         batch.append(image.convert("RGB"))
                 try:
                     inputs = self.processor(images=batch, return_tensors="pt")
                     encoded = self.model.get_image_features(pixel_values=inputs["pixel_values"].to(self.device))
+                    encoded = encoded if torch.is_tensor(encoded) else encoded.pooler_output
                     result.extend(torch.nn.functional.normalize(encoded.float(), dim=-1).cpu().tolist())
                 finally:
                     for converted in batch:

@@ -5,16 +5,19 @@ import logging
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from html.parser import HTMLParser
+from time import monotonic
 
 import httpx
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import get_settings
+from app.core.outbound import read_source_async
 from app.db.session import SessionLocal
 from app.models.catalog import ExchangeRate
 
 PROFILES = {"USD": "price_dollar_rl", "EUR": "price_eur", "GBP": "price_gbp", "AUD": "price_aud"}
+FETCH_DEADLINE_SECONDS = 20
 
 
 class QuoteParser(HTMLParser):
@@ -87,16 +90,20 @@ def save_quotes(quotes):
 
 async def refresh_rates():
     async with httpx.AsyncClient(
-        timeout=15, follow_redirects=False, headers={"User-Agent": "RAD/0.1 price-reference"}
+        timeout=15, follow_redirects=False, trust_env=False,
+        headers={"User-Agent": "RAD/0.1 price-reference", "Accept-Encoding": "gzip, deflate"}
     ) as client:
 
         async def fetch(currency, profile):
             url = "https://www.tgju.org/profile/" + profile
-            response = await client.get(url)
-            response.raise_for_status()
-            if len(response.content) > 2_000_000:
-                raise ValueError("Quote response exceeds limit")
-            rate, label = parse_quote(response.text)
+            async with asyncio.timeout(FETCH_DEADLINE_SECONDS):
+                async with client.stream("GET", url) as response:
+                    response.raise_for_status()
+                    if response.status_code != 200:
+                        raise ValueError("Unexpected quote response")
+                    body = await read_source_async(response, limit=2_000_000,
+                        deadline=monotonic() + FETCH_DEADLINE_SECONDS)
+                    rate, label = parse_quote(body.decode(response.encoding or "utf-8", errors="replace"))
             return dict(
                 currency=currency,
                 toman_per_unit=rate,

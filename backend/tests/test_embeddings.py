@@ -44,6 +44,8 @@ def test_documents_preserve_unknown_zero_false_and_measurement_provenance():
 
 class WordTokenizer:
     """Test token budget and lossless splitting without downloading a model in CI."""
+    bos_token_id = 1
+    eos_token_id = 2
     def __init__(self):
         self.words = {}
 

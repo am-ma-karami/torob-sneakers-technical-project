@@ -86,11 +86,18 @@ tables, retaining the potentially shared extension. Other dimensions require an
 explicit future schema change; vectors from different models/recipes must not mix.
 
 Runtime dependencies add `pgvector==0.4.2` and NumPy; heavy ML dependencies remain an
-optional offline installation. HTTP workers never import/load a CLIP model. The
-local execution used torch **2.15.0**, Transformers **4.57.6**, Pillow **12.3.0** and
+optional installation. Later semantic-query paths lazily load cached encoders;
+they do not download/retrain models in HTTP requests. The original embedding job
+used torch **2.15.0**, Transformers **4.57.6**, Pillow **12.3.0** and
 Apple MPS. CPU and explicit CUDA are also supported by the worker, but only MPS
 execution was verified here. `requirements-embeddings.lock` pins the worker's
 Python packages; CUDA platform dependencies may differ on Linux.
+
+December8 security follow-up pins Transformers **5.10.4**, Pillow **13.0.0** and
+compatible Hub dependencies. Actual CPU CLIP/E5 inference retained the existing
+recipes and revisions: all nine sampled text/image vectors had cosine agreement
+above0.999 with stored vectors; retrieval and SQL-grounded claims passed. No stored
+vector was replaced. See [the security review](backend-security-2026-12-08.md).
 
 ## Installation and commands
 

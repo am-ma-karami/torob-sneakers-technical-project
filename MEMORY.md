@@ -30,16 +30,24 @@ single services/llm.py adapter. All provider clients belong there.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - Branch/upstream: feat/volumetric-shoe-intro / origin/feat/volumetric-shoe-intro.
-  Fresh task-start fetch2026-12-07 confirmed0/0 at5720f55. Fetch again before publishing.
+  Publication fetch2026-12-07 confirmed0/0 at78affb8 after the normal push.
+  Fetch again before any later publication.
 - Published observability commits dc2bb1c/102d4b7 and documentation5720f55 are in
   public Git history. Recover exact established primary author and Co-authored-by
   metadata there when a commit is authorized; never invent identities/global config.
 - **No automatic commit/push for future tasks.** On2026-12-07 the user explicitly
   authorized committing/pushing all pending project work through the commerce delivery.
-  This batch includes advisor/evals, security, source-quality/data reporting and buying
-  evidence/UI. Preparing normal attributed publication; staging was empty at start.
-  Fresh publication fetch confirmed0/0 at5720f55; no collaborator conflicts found.
-  No production deployment, raw dataset/DB publication or new paid evaluation authorized.
+  Published implementation78affb8 includes advisor/evals, security, source-quality/data
+  reporting, buying evidence/UI, current docs and memory. Normal push from5720f55;
+  fresh fetch verified identical full local/upstream SHA,0/0, clean worktree/staging.
+  Primary author and Co-authored-by were recovered exactly from existing Git history.
+  Fresh architecture/worktree+staged credential/whitespace checks passed. The full
+  tests recorded below were already run on the completed delivery tree, not rerun
+  for this publication-only task. This memory closure changes no runtime or gold.
+  Remote CI, full live-model quality and deployment remain unverified. Raw datasets,
+  .env, .local, private receipts and actual DB contents were not published; dated
+  delivery receipts retain their original pre-publication status. This authorization
+  covers only the completed batch/closure, not future automatic publication.
 - Preserve all valid collaborator edits. Never force-push, hard-reset, rewrite history
   or discard staging. Merge memory against actual source, not blindly one side.
 

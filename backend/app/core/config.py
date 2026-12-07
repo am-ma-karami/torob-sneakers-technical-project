@@ -2,6 +2,7 @@ import re
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -71,5 +72,15 @@ def validate_runtime(settings):
             raise RuntimeError("production_ai_hash_secret_required")
         if not settings.admin_cookie_secure:
             raise RuntimeError("production_secure_cookies_required")
-        if "*" in settings.cors_origins:
+        def secure_origin(origin):
+            try:
+                url = urlsplit(origin)
+                return (url.scheme == "https" and bool(url.hostname) and "*" not in origin
+                        and not url.username and not url.password and not url.path
+                        and not url.query and not url.fragment and url.port != 0)
+            except ValueError:
+                return False
+        if not settings.cors_origins or not all(secure_origin(origin) for origin in settings.cors_origins):
             raise RuntimeError("production_explicit_origins_required")
+        if settings.rate_limit_backend == "proxy" and not settings.ai_proxy_secret.get_secret_value():
+            raise RuntimeError("production_proxy_secret_required")

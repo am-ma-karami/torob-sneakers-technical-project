@@ -1,7 +1,7 @@
 """Current-turn extraction through the common bounded LangChain service."""
 
 from app.core.observability import timed
-from app.schemas.search import SearchIntent
+from app.schemas.search import CatalogSearchTool, SearchIntent
 from app.services.ai_prompts import ADVISOR_TURN
 from app.services.ai_runtime import AIQuotaExceeded
 from app.services.llm import structured
@@ -15,8 +15,10 @@ from app.services.search_intent import (
 
 @timed("intent_extraction")
 def extract_turn(message, previous, question, brands):
+    from app.services.advisor_tools import catalog_tool_enabled
+    schema = CatalogSearchTool if catalog_tool_enabled.get() else SearchIntent
     try:
-        parsed = structured(SearchIntent, intent_instructions(brands) + ADVISOR_TURN,
+        parsed = structured(schema, intent_instructions(brands) + ADVISOR_TURN,
                             {"PREVIOUS": previous, "QUESTION": question, "CURRENT_MESSAGE": message})
     except AIQuotaExceeded:
         raise

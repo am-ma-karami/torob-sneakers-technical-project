@@ -27,6 +27,7 @@ class FollowupDecision(StrictModel):
             "stability",
             "distance",
             "cushioning",
+            "stores",
         ]
     ] = Field(default_factory=list, max_length=6)
     catalog_name: str = Field(default="", max_length=160)

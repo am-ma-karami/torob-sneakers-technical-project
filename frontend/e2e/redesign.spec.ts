@@ -89,7 +89,9 @@ test("mapped galleries, fullscreen keyboard, focus, swipe and Persian reviews", 
   await expect(chartCredits).toHaveText(["RunRepeat"]);
   expect(visible.match(/RunRepeat/g)).toHaveLength(await chartCredits.count());
   expect(visible).not.toMatch(/[۰-۹٠-٩]/);
-  expect(visible).not.toMatch(
+  // Seller-quality unknowns are required disclosure, not missing lab/UI placeholders.
+  const labPresentation = visible.replace(/کیفیت: نامشخص|ادعای مشخصی ثبت نشده/g, "");
+  expect(labPresentation).not.toMatch(
     /SoleHunt|ShoeGeometry|ثبت نشده|نامشخص|MSRP|€|\$\d|پیشنهادهای فروشگاه/,
   );
   await expect(page.locator(".histogram")).toHaveCount(4);

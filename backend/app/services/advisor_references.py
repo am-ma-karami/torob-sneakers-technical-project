@@ -35,6 +35,7 @@ ATTRIBUTE_TERMS = {
     "stability": r"پایداری|stability",
     "distance": r"مسافت|distance",
     "cushioning": r"جذب ضربه|shock.absorption|cushioning",
+    "stores": r"فروشگاه|درگاه|خرید|بخر|قیمت|تومان|موجودی|اصل|اصالت|های.?کپی|\bstores?\b|\bbuy\b|\bprice\b|\bstock\b",
 }
 
 
@@ -97,7 +98,7 @@ def resolve(message, conversation, decision):
         decision.positions = []
         decision.scope = scope
         return decision
-    if pending and not re.search(r"وزن|سبک|فوم|نرم|سفت|دراپ|عرض|دوام|جذب|weight|foam|drop|width|durab", text):
+    if pending and not attributes:
         decision.attributes = pending.get("attributes", decision.attributes)
         decision.kind = pending.get("kind", "answer")
     elif decision.kind == "clarify" and (decision.attributes or re.search(r"مقایسه|compare", text)):

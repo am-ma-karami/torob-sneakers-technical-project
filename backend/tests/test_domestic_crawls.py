@@ -76,6 +76,25 @@ def importer(store, monkeypatch):
 SHOE = SimpleNamespace(name="adidas Adizero EVO SL", brand="adidas")
 
 
+def test_replica_opt_in_needs_individual_statement_stock_and_separate_quality(store, monkeypatch, tmp_path):
+    from app.models.catalog import OfferQualityEvidence
+    row = listing(product_copy_marker_present=True, seller_authenticity_claim="unknown")
+    mapping = review(row, quality_statement="کیفیت: مستر کوالیتی ویتنام",
+                     quality_statement_reviewed="yes", quality_evidence_url=row["product_url"])
+    with pytest.raises(ValueError):
+        reviewed_offer(row, mapping, SHOE)
+    assert reviewed_offer(row, mapping, SHOE, allow_reviewed_replicas=True).authenticity == "seller_declares_master_quality"
+    for changed in (dict(row, availability="unknown"), dict(row, product_original_marker_present=True)):
+        with pytest.raises(ValueError):
+            reviewed_offer(changed, mapping, SHOE, allow_reviewed_replicas=True)
+    module = importer(store, monkeypatch)
+    result = module.import_domestic_crawls([package(tmp_path, [row], [mapping])], apply=True,
+        allow_reviewed_replicas=True, report_path=tmp_path / "report.json")
+    assert result["stores"]["npstyle"]["accepted"] == 1
+    evidence = store[0].scalar(select(OfferQualityEvidence))
+    assert evidence.payload["product_text"] == mapping["quality_statement"]
+
+
 @pytest.mark.parametrize("retailer", sorted(STORES))
 def test_all_registered_stores_use_their_exact_approved_host(retailer):
     row = listing(retailer, product_original_marker_present=True)

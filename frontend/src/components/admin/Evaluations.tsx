@@ -19,6 +19,7 @@ import type {
   EvalSuite,
 } from "../../lib/evaluations";
 import "./evaluations.css";
+import { EvalDatasetCard } from "./EvalDatasetCard";
 
 const active = (run?: EvalRun) =>
   run && ["queued", "running"].includes(run.status);
@@ -45,6 +46,9 @@ const names: Record<string, string> = {
   conversation: "گفتگوی چندمرحله‌ای",
   fault: "خطاهای عمدی",
   pipeline: "مسیر کامل پیشنهاد",
+  source: "اعتبار شواهد فروشگاه ایرانی",
+  guidance: "سقف سؤال و رفتار مشاور",
+  price_context: "مقایسهٔ آماری قیمت",
   all: "همهٔ مراحل",
   rag: "پاسخ مستند و ایمنی RAG",
 };
@@ -158,7 +162,7 @@ export function Evaluations({ session }: { session: AdminSession }) {
     suite.data?.targets?.[target]?.[mode]?.[profile] ??
     suite.data?.profiles[mode]?.[profile];
   const expectedCalls = (selectedProfile?.maximum_calls ?? 0) * repeat;
-  const budget = budgetOverride ?? Math.min(120, Math.max(1, expectedCalls));
+  const budget = budgetOverride ?? Math.min(160, Math.max(1, expectedCalls));
   const current = detail.data;
   const anyActive = !!runs.data?.active_id;
   const currentFullRun = runs.data?.items.find(
@@ -330,7 +334,7 @@ export function Evaluations({ session }: { session: AdminSession }) {
             <input
               type="number"
               min="1"
-              max="120"
+              max="160"
               required
               value={budget}
               onChange={(event) => setBudget(Number(event.target.value))}
@@ -345,7 +349,7 @@ export function Evaluations({ session }: { session: AdminSession }) {
             anyActive ||
             !selectedProfile?.cases ||
             (mode === "live" &&
-              (!Number.isInteger(budget) || budget < 1 || budget > 120))
+              (!Number.isInteger(budget) || budget < 1 || budget > 160))
           }
         >
           <Play size={16} aria-hidden="true" />{" "}
@@ -370,6 +374,7 @@ export function Evaluations({ session }: { session: AdminSession }) {
           </p>
         )}
       </form>
+      {suite.data?.audit && <EvalDatasetCard audit={suite.data.audit} />}
       <details className="eval-method panel">
         <summary>
           این ارزیابی چه چیزی را اندازه می‌گیرد؟ ·{" "}

@@ -14,7 +14,7 @@ from app.services.llm import effective_options
 
 APP_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ROOT if (ROOT / "requirements.lock").is_file() else Path.cwd()
-DATASET = APP_DIR / "content/evals/shoe-v6.1.json"
+DATASET = APP_DIR / "content/evals/shoe-v6.6.json"
 
 
 def digest(value):
@@ -101,6 +101,7 @@ def source_provenance():
         libraries=packages,
         model=get_settings().metis_model,
         options=effective_options(get_settings()),
+        tool_options=effective_options(get_settings(), tool_calling=True),
         runtime_limits={key: getattr(get_settings(), key) for key in [
             "metis_timeout_seconds", "ai_input_token_budget", "ai_max_output_tokens",
             "ai_max_calls_per_operation", "ai_max_concurrency",
@@ -123,6 +124,8 @@ def source_provenance():
 
 
 def suite_info():
+    from app.evaluations.audit import audit_suite
+
     suite = load_suite()
     return dict(
         version=suite.version,
@@ -133,6 +136,7 @@ def suite_info():
         task_counts=dict(Counter(c.task for c in suite.cases)),
         split_counts=dict(Counter(c.split for c in suite.cases)),
         human_reviewed=0,
+        audit=audit_suite(suite),
         score_version=SCORE_VERSION,
         targets={
             target: {

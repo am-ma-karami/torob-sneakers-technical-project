@@ -1,9 +1,9 @@
-"""Explicit bounded LangGraph workflow; only the confirmed node searches products."""
+"""Bounded graph: guided discovery searches directly; legacy flows retain confirmation."""
 
 import re
 from copy import deepcopy
 from datetime import datetime, timezone
-from typing import Callable, TypedDict
+from typing import Callable, NotRequired, TypedDict
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
@@ -41,9 +41,11 @@ class FlowState(TypedDict):
     request: dict
     incoming: dict
     selection: str
+    recommendation_pending: NotRequired[bool]
+    finished: NotRequired[bool]
 
 
-def initial_state():
+def initial_state(*, guided=False):
     return dict(
         schema_version=3,
         phase="collecting",
@@ -58,7 +60,16 @@ def initial_state():
         pending=None,
         preference_answered=False,
         turns=0,
-        messages=[dict(role="assistant", content="برای چه کاری کفش می‌خوای و چه چیزی برات مهمه؟")],
+        guided=guided,
+        clarification_count=0,
+        messages=[
+            dict(
+                role="assistant",
+                content="نیازت رو بگو؛ بر اساس مشخصات ثبت‌شده چند گزینهٔ نزدیک پیشنهاد می‌دم."
+                if guided
+                else "برای چه کاری کفش می‌خوای و چه چیزی برات مهمه؟",
+            )
+        ],
     )
 
 
@@ -91,7 +102,7 @@ def interpret(state: FlowState, config: RunnableConfig):
             raise InvalidTurn("این گزینه دیگر معتبر نیست؛ وضعیت گفتگو را تازه کن.")
         add_message(conversation, "user", choices.get(choice, "حذف یک شرط از خلاصهٔ نیازها"))
         return {"conversation": conversation, "selection": choice, "incoming": {}}
-    if conversation["phase"] == "conflict":
+    if conversation["phase"] == "conflict" and not conversation.get("guided"):
         raise InvalidTurn("ابتدا تعارض شرط‌ها را با انتخاب یکی از گزینه‌ها حل کن.")
     message = request["message"]
     add_message(conversation, "user", message)
@@ -100,7 +111,9 @@ def interpret(state: FlowState, config: RunnableConfig):
 
     removal = removal_only(message, conversation["intent"])
     if removal:
-        conversation["intent"] = patch(SearchIntent.model_validate(conversation["intent"]), removal).model_dump()
+        conversation["intent"] = patch(
+            SearchIntent.model_validate(conversation["intent"]), removal
+        ).model_dump()
         return {"conversation": conversation, "incoming": {}, "selection": ""}
     neutral = {
         normalize(v)
@@ -113,17 +126,44 @@ def interpret(state: FlowState, config: RunnableConfig):
     if (conversation.get("question") or {}).get("kind") == "price_unverified":
         from app.services.intent_evidence import literal, price_only_requirement
 
-        accepted = {"بله", "آره", "اره", "باشه", "قبوله", "ادامه بده",
-                    "بدون فیلتر قیمت ادامه بده", "yes", "continue without price filtering"}
+        accepted = {
+            "بله",
+            "آره",
+            "اره",
+            "باشه",
+            "قبوله",
+            "ادامه بده",
+            "بدون فیلتر قیمت ادامه بده",
+            "yes",
+            "continue without price filtering",
+        }
         unsupported = conversation["intent"]["unsupported_requirements"]
-        if literal(message.strip(" .!?؟")) in accepted and unsupported and all(
-            price_only_requirement(clause) for clause in unsupported
+        if (
+            literal(message.strip(" .!?؟")) in accepted
+            and unsupported
+            and all(price_only_requirement(clause) for clause in unsupported)
         ):
             return {"conversation": conversation, "incoming": {}, "selection": "omit_unsupported"}
-    incoming = extract_turn(
-        message, conversation["intent"], conversation["question"], config["configurable"]["brands"]
-    )
+    try:
+        from app.services.advisor_tools import catalog_tool_scope
+
+        with catalog_tool_scope(conversation.get("guided", False)):
+            incoming = extract_turn(
+                message, conversation["intent"], conversation["question"], config["configurable"]["brands"]
+            )
+    except Exception as error:
+        from app.services.search_intent import IntentUnavailable
+
+        if not conversation.get("guided") or not isinstance(error, IntentUnavailable):
+            raise
+        from app.services.advisor_guidance import literal_recovery
+
+        incoming = literal_recovery(message, config["configurable"]["brands"])
     collect_purchase(conversation, message, incoming)
+    if conversation.get("guided"):
+        from app.services.search_intent import recover_affordability
+
+        recover_affordability(incoming, message)
     return {"conversation": conversation, "incoming": incoming.model_dump(), "selection": ""}
 
 
@@ -234,6 +274,9 @@ def merge(state: FlowState):
 def decide(state: FlowState):
     c = state["conversation"]
     intent = SearchIntent.model_validate(c["intent"])
+    if c.get("guided"):
+        # Don't spend a question on optional preferences when we can already search.
+        c["preference_answered"] = True
     if c["conflicts"]:
         c["phase"] = "conflict"
         c["question"] = question(
@@ -253,11 +296,16 @@ def decide(state: FlowState):
             "price_unverified" if price_only else "unsupported",
             "کم‌هزینه بودن برات مهمه. این جست‌وجو هنوز فیلتر قیمت فروشگاه‌ها نداره؛ "
             "می‌تونم کفش‌ها رو با بقیهٔ نیازهات پیشنهاد بدم و قیمت رو از فروشگاه‌های هر کفش بررسی کنی. "
-            "می‌خوای بدون فیلتر قیمت ادامه بدیم؟" if price_only else
-            "این بخش از درخواست با داده‌های موجود قابل تأیید نیست. می‌تونی توضیحش رو تغییر بدی "
+            "می‌خوای بدون فیلتر قیمت ادامه بدیم؟"
+            if price_only
+            else "این بخش از درخواست با داده‌های موجود قابل تأیید نیست. می‌تونی توضیحش رو تغییر بدی "
             "یا با انتخاب گزینهٔ زیر، بدون این بخش ادامه بدی؛ بقیهٔ نیازها حفظ می‌شن.",
-            [("omit_unsupported", "ادامه بدون فیلتر قیمت" if price_only else
-              "بخش‌های غیرقابل‌بررسی را از درخواست حذف کن")],
+            [
+                (
+                    "omit_unsupported",
+                    "ادامه بدون فیلتر قیمت" if price_only else "بخش‌های غیرقابل‌بررسی را از درخواست حذف کن",
+                )
+            ],
         )
     elif not intent.hard_filters.category and not intent.preferences.usage:
         c["phase"] = "clarifying"
@@ -274,9 +322,17 @@ def decide(state: FlowState):
     else:
         c["phase"], c["question"] = "review", None
         c["preference_answered"] = True
+    if c.get("guided") and c.get("question"):
+        from app.services.advisor_guidance import cap_question
+
+        cap_question(c)
+        if c["question"] is None:
+            return {"conversation": c}
     text = (
         c["question"]["text"]
         if c["question"]
+        else "با نیازهایی که گفتی، گزینه‌های نزدیک رو در دیتاست بررسی می‌کنم."
+        if c.get("guided")
         else "خلاصهٔ نیازها آماده است. شرط‌ها را بررسی کن و برای دیدن کفش‌ها تأیید کن."
     )
     add_message(c, "assistant", text)
@@ -309,6 +365,14 @@ def recommend(state: FlowState, config: RunnableConfig):
         encode = reference_encoder
 
     result = search(config["configurable"]["session"], request, encode, validated_intent=intent)
+    if c.get("guided"):
+        from app.services.advisor_shopping import annotate
+
+        result = annotate(
+            config["configurable"]["session"],
+            result,
+            c.get("current_user_message", "") + " " + intent.semantic_query,
+        )
     c["previous_result"] = deepcopy(c.get("result"))
     c["previous_result_at"] = c.get("result_at")
     c["previous_result_version"] = c.get("result_version", 0)
@@ -324,14 +388,17 @@ def recommend(state: FlowState, config: RunnableConfig):
     c["result_at"] = datetime.now(timezone.utc).isoformat()
     c["comparison_targets"] = []
     c["pending_followup"] = None
-    add_message(c, "user", "نیازها را تأیید می‌کنم؛ کفش‌ها را پیدا کن.")
+    if not c.get("guided"):
+        add_message(c, "user", "نیازها را تأیید می‌کنم؛ کفش‌ها را پیدا کن.")
     if not result["items"]:
         add_message(
             c,
             "assistant",
             "کفشی مطابق همهٔ شرط‌ها پیدا نشد؛ هیچ شرطی خودکار تغییر نکرده است. می‌توانی شرط‌های خلاصه را بازبینی کنی.",
         )
-    return {"conversation": c}
+    elif result.get("shopping_notice"):
+        add_message(c, "assistant", result["shopping_notice"])
+    return {"conversation": c, "recommendation_pending": True}
 
 
 def collect_purchase(c, message, incoming):
@@ -370,8 +437,26 @@ def route_intent(state: FlowState, config: RunnableConfig):
     from app.services.search_intent import IntentUnavailable
 
     c, message = state["conversation"], state["request"]["message"]
+    if c.get("guided") and normalize(message.strip(".!؟")) in {
+        "ترجیحی ندارم",
+        "ترجیح خاصی ندارم",
+        "فرقی نداره",
+        "no preference",
+    }:
+        add_message(c, "user", message)
+        add_message(
+            c,
+            "assistant",
+            "پس همین گزینه‌ها را با نیازهای فعلی نگه می‌داریم؛ مشخصات و قیمت‌های ثبت‌شده برای مقایسه در دسترس‌اند.",
+        )
+        return {"conversation": c, "finished": True}
     try:
-        decision = advisor_followup.route(message, c, config["configurable"]["brands"])
+        if c.get("guided") and len(normalize(message)) <= 2:
+            from app.schemas.rag import FollowupDecision
+
+            decision = FollowupDecision(kind="clarify")
+        else:
+            decision = advisor_followup.route(message, c, config["configurable"]["brands"])
         from app.services.advisor_references import resolve
 
         decision = resolve(message, c, decision)
@@ -386,7 +471,9 @@ def route_intent(state: FlowState, config: RunnableConfig):
     c["followup"] = decision.model_dump() if decision else {"kind": "clarify"}
     if decision and decision.kind == "clarify":
         c["pending_followup"] = dict(
-            kind=decision.clarification_kind or "answer", attributes=decision.attributes, scope=decision.scope,
+            kind=decision.clarification_kind or "answer",
+            attributes=decision.attributes,
+            scope=decision.scope,
             question=message,
         )
     elif decision:
@@ -444,6 +531,13 @@ def clarify_followup(
     state, text="منظورت کدام گزینه است؟ شماره یا نام دقیق کفش را بنویس؛ برای مقایسه شمارهٔ هر دو را مشخص کن."
 ):
     c = state["conversation"]
+    if c.get("guided"):
+        from app.services.advisor_guidance import MAX_QUESTIONS
+
+        if c.get("clarification_count", 0) >= MAX_QUESTIONS:
+            text = "گزینه‌های قبلی و نیازهایت حفظ شده‌اند. برای بررسی دقیق این بخش هنوز مرجع روشنی ندارم؛ نام کامل یا شمارهٔ کفش را می‌توانی در پیام بعد بنویسی."
+        else:
+            c["clarification_count"] = c.get("clarification_count", 0) + 1
     add_message(c, "assistant", text)
     c["followup"] = {"kind": "clarify"}
     return {"conversation": c}
@@ -457,7 +551,8 @@ def respond(state: FlowState, config: RunnableConfig):
 
     c, session = state["conversation"], config["configurable"]["session"]
     extra = []
-    if state["request"]["action"] == "confirm":
+    is_recommendation = state["request"]["action"] == "confirm" or state.get("recommendation_pending", False)
+    if is_recommendation:
         if not c["current_products"]:
             return {"conversation": c}
         ids, kind, attributes = [x["product_id"] for x in c["current_products"]], "recommendation", None
@@ -468,11 +563,9 @@ def respond(state: FlowState, config: RunnableConfig):
             return clarify_followup(state)
         ids = advisor_followup.targets(c, decision)
         kind, attributes = decision.kind, decision.attributes or ["weight", "drop"]
-        requirements = deepcopy(
-            c.get("previous_requirements", c["intent"])
-            if decision.scope == "previous"
-            else c.get("result_requirements", c["intent"])
-        )
+        from app.services.advisor_memory import result_requirements
+
+        requirements = result_requirements(c, decision.scope)
         if kind == "why_not":
             requirements = deepcopy(c["intent"])
             product = advisor_followup.catalog_target(session, decision.catalog_name)
@@ -507,11 +600,11 @@ def respond(state: FlowState, config: RunnableConfig):
             return clarify_followup(state)
         c["comparison_targets"] = ids
     requirements["purchase_requirements"] = c.get("purchase_requirements", [])
-    previous_scope = state["request"]["action"] != "confirm" and decision.scope == "previous"
+    previous_scope = not is_recommendation and decision.scope == "previous"
     requirements["snapshot_scope"] = "previous" if previous_scope else "current"
     score_result = (
         c.get("previous_result")
-        if state["request"]["action"] != "confirm" and decision.scope == "previous"
+        if not is_recommendation and decision.scope == "previous"
         else c.get("result")
     )
     result = (
@@ -519,9 +612,20 @@ def respond(state: FlowState, config: RunnableConfig):
     )
     if state["request"].get("defer_explanation") and kind == "recommendation":
         from app.services.ai_jobs import enqueue
-        c["explanation_job_id"] = enqueue(session, config["configurable"]["owner"], dict(
-            identifiers=ids, kind=kind, message=state["request"].get("message", ""),
-            requirements=requirements, result=result, attributes=attributes, extra_facts=extra))
+
+        c["explanation_job_id"] = enqueue(
+            session,
+            config["configurable"]["owner"],
+            dict(
+                identifiers=ids,
+                kind=kind,
+                message=state["request"].get("message", ""),
+                requirements=requirements,
+                result=result,
+                attributes=attributes,
+                extra_facts=extra,
+            ),
+        )
         c["rag_response"] = None
         return {"conversation": c}
     response = rag_generation.answer(
@@ -556,7 +660,11 @@ builder.add_node("respond", respond)
 builder.add_conditional_edges(
     START,
     lambda state: (
-        "recommend"
+        END
+        if state["request"]["action"] == "confirm"
+        and state["conversation"].get("guided")
+        and state["conversation"]["phase"] == "results"
+        else "recommend"
         if state["request"]["action"] == "confirm"
         else "route_intent"
         if state["request"]["action"] == "message"
@@ -568,7 +676,11 @@ builder.add_conditional_edges(
 builder.add_conditional_edges(
     "route_intent",
     lambda s: (
-        "refine_search" if s["conversation"]["followup"]["kind"] in {"refine", "similar"} else "respond"
+        END
+        if s.get("finished")
+        else "refine_search"
+        if s["conversation"]["followup"]["kind"] in {"refine", "similar"}
+        else "respond"
     ),
 )
 builder.add_conditional_edges(
@@ -576,7 +688,12 @@ builder.add_conditional_edges(
 )
 builder.add_edge("interpret", "merge")
 builder.add_edge("merge", "decide")
-builder.add_edge("decide", END)
+builder.add_conditional_edges(
+    "decide",
+    lambda s: (
+        "recommend" if s["conversation"].get("guided") and s["conversation"]["phase"] == "review" else END
+    ),
+)
 builder.add_edge("recommend", "respond")
 builder.add_edge("respond", END)
 graph = builder.compile()

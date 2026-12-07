@@ -21,7 +21,7 @@ from app.api.routes import router
 from app.core.ai_security import SensitiveAIContext
 from app.core.config import get_settings, validate_runtime
 from app.core.observability import CorrelationMiddleware
-from app.core.security import BodyLimitMiddleware
+from app.core.security import SECURITY_HEADERS, BodyLimitMiddleware, HTTPBoundaryMiddleware, trusted_proxy
 from app.services.ai_runtime import AIQuotaExceeded
 from app.services.catalog import NotFound
 from app.services.observability import persist as persist_trace
@@ -34,6 +34,11 @@ async def lifespan(app):
     from app.services.ai_maintenance import maintenance_loop
 
     validate_runtime(settings)
+    if settings.environment == "production":
+        from app.db.session import SessionLocal
+        from app.repositories.runtime_security import validate_runtime_role
+        with SessionLocal() as session:
+            validate_runtime_role(session)
     from app.services.observability import runtime_version
 
     runtime_version()  # Fingerprint this loaded runtime before the first request.
@@ -63,6 +68,7 @@ app = FastAPI(
     title="RAD · Footwear atlas",
     version="0.1.0",
     docs_url="/api/docs" if settings.environment == "development" else None,
+    openapi_url="/api/openapi.json" if settings.environment == "development" else None,
     redoc_url=None,
     lifespan=lifespan,
 )
@@ -82,6 +88,9 @@ windows: OrderedDict[str, deque] = OrderedDict()
 
 @app.middleware("http")
 async def controls(request: Request, call_next):
+    if (settings.rate_limit_backend == "proxy" and request.url.path.startswith("/api/")
+            and request.url.path not in ("/api/health", "/api/ready") and not trusted_proxy(request)):
+        return JSONResponse({"error": {"code": "untrusted_proxy", "message": "Trusted edge required"}}, 403)
     if len(request.url.query) > 8192:
         return JSONResponse(
             {"error": {"code": "request_too_large", "message": "Request exceeds size limit"}}, 413
@@ -110,6 +119,9 @@ async def controls(request: Request, call_next):
     if request.url.path.startswith(("/api/admin/", "/api/advisor/")):
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+app.add_middleware(HTTPBoundaryMiddleware)
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -152,7 +164,8 @@ async def database_error(request, exc):
 @app.exception_handler(Exception)
 async def unexpected(request, exc):
     logging.getLogger("rad").error("Request failed: %s", type(exc).__name__)
-    return JSONResponse({"error": {"code": "internal_error", "message": "Unexpected error"}}, 500)
+    return JSONResponse({"error": {"code": "internal_error", "message": "Unexpected error"}}, 500,
+                        headers={**SECURITY_HEADERS, "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"})
 
 
 app.include_router(router)

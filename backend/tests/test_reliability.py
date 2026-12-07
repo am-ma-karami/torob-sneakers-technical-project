@@ -225,16 +225,17 @@ def test_evidence_sql_failure_does_not_abort_confirmed_session(client, monkeypat
         ),
     )
     monkeypatch.setattr(search, "query_vector", lambda _: [1.0] + [0.0] * 511)
+    def failed_sql(session, *a, **kw):
+        session.execute(text("SELECT audit_intentionally_missing_column FROM shoes"))
+
+    monkeypatch.setattr(rag_generation, "retrieve", failed_sql)
+
     state = client.get("/api/advisor/session").json()
     state = client.post(
         "/api/advisor/turn",
         json=dict(request_id=str(uuid4()), version=state["version"], message="برای دویدن"),
     ).json()
 
-    def failed_sql(session, *a, **kw):
-        session.execute(text("SELECT audit_intentionally_missing_column FROM shoes"))
-
-    monkeypatch.setattr(rag_generation, "retrieve", failed_sql)
     response = client.post(
         "/api/advisor/turn", json=dict(request_id=str(uuid4()), version=state["version"], action="confirm")
     )

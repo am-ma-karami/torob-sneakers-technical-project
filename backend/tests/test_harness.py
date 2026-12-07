@@ -120,6 +120,7 @@ def test_production_cookie_configuration_is_validated():
     with pytest.raises(RuntimeError, match="secure_cookies"):
         validate_runtime(settings)
     settings.admin_cookie_secure = True
+    settings.cors_origins = ["https://rad.example"]
     validate_runtime(settings)
     settings.cors_origins = ["*"]
     with pytest.raises(RuntimeError, match="origins"):

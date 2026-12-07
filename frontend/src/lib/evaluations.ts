@@ -1,3 +1,26 @@
+export type SuiteAudit = {
+  cases: number;
+  families: number;
+  normalized_outcome_cases: number;
+  rubric_criteria: number;
+  independent_human_reviewed: number;
+  human_review_pending: number;
+  tasks: {
+    task: string;
+    cases: number;
+    families: number;
+    critical: number;
+    with_explicit_gold: number;
+  }[];
+  examples: {
+    id: string;
+    title: string;
+    input: Record<string, unknown>;
+    expected: Record<string, unknown>;
+    criteria: string[];
+  }[];
+};
+
 export type EvalCase = {
   id: string;
   title: string;
@@ -150,6 +173,7 @@ export type EvalDetail = EvalRun & {
   };
 };
 export type EvalSuite = {
+  audit?: SuiteAudit;
   version: string;
   hash: string;
   name: string;

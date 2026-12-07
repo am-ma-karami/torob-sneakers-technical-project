@@ -1,0 +1,71 @@
+"""Listing-level seller evidence is distinct from an authenticity certificate."""
+from datetime import datetime, timedelta, timezone
+from typing import Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+QualityCategory = Literal["original", "master_quality", "high_copy", "other", "unknown", "conflicting"]
+
+
+class QualityCapture(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    shoe_id: int = Field(gt=0)
+    offer_key: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_url: str = Field(min_length=10, max_length=8192)
+    captured_at: AwareDatetime
+    # Only product-specific title/attributes, never a whole storefront/footer.
+    product_text: str = Field(min_length=1, max_length=12000)
+    identity_reviewed: Literal[True]
+
+    @model_validator(mode="after")
+    def valid_time(self):
+        if self.captured_at > datetime.now(timezone.utc) + timedelta(minutes=5):
+            raise ValueError("capture_in_future")
+        return self
+
+
+class SellerQuality(BaseModel):
+    category: QualityCategory = "unknown"
+    basis: Literal["seller_product_statement", "not_stated"] = "not_stated"
+    country: str | None = None
+    evidence: list[str] = Field(default_factory=list)
+    source_url: str | None = None
+    captured_at: datetime | None = None
+    stale: bool = False
+    disclaimer: str = "گفتهٔ فروشنده است؛ تأیید مستقل اصالت نیست."
+
+
+class PriceProposal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: Literal["original", "master_quality", "high_copy", "unknown"]
+
+
+class PriceEstimate(BaseModel):
+    status: Literal["estimated", "insufficient_data", "unavailable", "seller_declared"]
+    category: Literal["original", "master_quality", "high_copy", "unknown"] = "unknown"
+    basis: Literal["ai_price_hypothesis"] = "ai_price_hypothesis"
+    message: str
+    # Server-owned facts only. No country or calibrated confidence invented by LLM.
+    inputs: dict = Field(default_factory=dict)
+    model: str | None = None
+
+
+class PriceComparison(BaseModel):
+    status: Literal["available", "insufficient_data"]
+    basis: Literal["observed-foreign-price-median-v1", "observed-foreign-price-median-v2"]
+    quality_category: Literal["unknown"] = "unknown"
+    country: None = None
+    retailers: int = Field(ge=0)
+    listing_price_toman: int | None = None
+    reference_median_toman: int | None = None
+    reference_min_toman: float | None = None
+    reference_max_toman: float | None = None
+    ratio: float | None = None
+    signal: Literal["far_below_reference", "above_reference_range", "within_reference_range"] | None = None
+    message: str
+    caveat: str | None = None
+    observed_at: str | None = None
+    fx: list[dict] = Field(default_factory=list, max_length=16)
+    comparison_scope: Literal["mapped_variant", "model_level_size_color_unverified"] = "model_level_size_color_unverified"
+    references: list[dict] = Field(default_factory=list, max_length=64)
+    references_truncated: bool = False

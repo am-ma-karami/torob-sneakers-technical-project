@@ -5,6 +5,9 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
+| Current buying-data refresh / observed price comparison | [commerce-data-2026-12-07.md](commerce-data-2026-12-07.md), [receipt](commerce-data-2026-12-07.json) | bounded refresh_stores/snapshot_parser;45 domestic refreshes/21 eligible models;3 new foreign offers;3-domain median evidence; local6h workers |
+| Current guided shopping / price / eval delivery | [shopping-readiness-2026-12-05.md](shopping-readiness-2026-12-05.md), [machine receipt](shopping-readiness-2026-12-05.json) | guided native tool planning;274 cases;162 free pass; latest full live111/112 FAIL before final focused12/12;12 offer refreshes/13 seller claims |
+| Earlier real-vector / RAG / API / browser verification | [system-verification-2026-12-05.md](system-verification-2026-12-05.md), [machine evidence](system-verification-2026-12-05.json) | make verify-retrieval; full live109/111 before final two repairs, focused6/6 afterward; whole-suite final live gate remains unverified |
 | Exact 45-item screenshot checklist | [harness-checklist.md](harness-checklist.md) | 35 verified within tested scope,9 partial,1 unverified; per-item evidence |
 | Push / CI / actual-model validation | [publication-validation-2026-12-01.json](publication-validation-2026-12-01.json) | CI pass after browser-path fix; live83/84, focused2/3; remaining defect explicit |
 | Harness audit / current gaps | [harness-engineering.md](harness-engineering.md) | core/observability, services/llm, tests/test_harness |
@@ -13,13 +16,17 @@ relevant row. Source, migrations and fresh checks override historical reports.
 | Search / SQL / ranking | [hybrid-search.md](hybrid-search.md), [finder-experience.md](finder-experience.md) | services/recommendations, recommendation_scoring, search_intent |
 | Advisor / graph / state | [conversational-advisor.md](conversational-advisor.md) | services/advisor_graph, advisor_followup, requirement_changes, schemas/advisor_state |
 | RAG / evidence / historical answers | [agentic-rag.md](agentic-rag.md) | services/rag_context, rag_generation, core/ai_errors |
-| Persian understanding coverage / current release policy | [eval-language-coverage.md](eval-language-coverage.md) | v6.1:227 cases; [measured language validation](eval-language-validation-2026-12-02.json), [daily-use repair evidence](advisor-daily-validation-2026-12-02.json), family-balanced score, zero target-error gate |
+| Persian understanding coverage / current release policy | [eval-language-coverage.md](eval-language-coverage.md), [system verification](system-verification-2026-12-05.md) | v6.6:274 cases; previous versions preserved;162 free/112 live; full and focused results remain separate |
 | Eval workflow / gold / metrics | [llmops-evaluations.md](llmops-evaluations.md) | app/evaluations, api/evaluations, components/admin |
 | Agent observability / manually authored metric gold | [agent-observability.md](agent-observability.md) | protected trace waterfall, version-isolated KPI populations,67 manual contracts, in-panel assessments, model-eval links |
 | Staged observability delivery | [observability-roadmap.md](observability-roadmap.md), [measured evidence](observability-validation-2026-12-04.json) | explicit goals, reproductions, acceptance gates and measured follow-up results |
 | AI operation controls | [ai-reliability.md](ai-reliability.md), current harness report | ai_runtime, ai_jobs, ai_maintenance |
 | Agentic security / abuse regressions | [agentic-security.md](agentic-security.md) | core/ai_security, services/ai_jobs, llm, rag_context, tests/test_agent_security |
+| Backend/browser security and production permissions | [http-security.md](http-security.md) | configured Origin/Host, headers/body bounds, authenticated proxy, runtime DB guard, dependency audit and remaining deployment checks |
 | Commerce / sources | [data-contract.md](data-contract.md), [store-links.md](store-links.md), [domestic-crawls.md](domestic-crawls.md) | importers, repositories/offers |
+| Store quality / domestic coverage | [offer-quality.md](offer-quality.md) | migration011; independently reviewed seller statements, country provenance, optional price hypothesis and private audit queue |
+| Current context/memory/model policy and Iranian data quality | [ai-data-engineering.md](ai-data-engineering.md) | /admin?section=dataset; read-only report, scoped store RAG, legacy-memory safety, per-product E5/CLIP fallback,20 manual golds |
+| Latest domestic expansion / foreign fallback | [domestic-expansion-2026-12-05.md](domestic-expansion-2026-12-05.md) | 52 new links/28 models; honest no-domestic card; current authorized eval worker |
 | UI / photography / 3D | [design-system.md](design-system.md), 3d-intro/ | frontend/components, styles, shoe-studio |
 
 Dated JSON reports are observations for their recorded source/dataset, not perpetual

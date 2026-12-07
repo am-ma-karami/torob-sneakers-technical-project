@@ -63,14 +63,17 @@ describe("reactive catalog", () => {
       () => expect(screen.getByTestId("url")).toHaveTextContent("q=adidas"),
       { timeout: 1500 },
     );
-    expect(
-      fetchMock.mock.calls.some(
-        ([url, options]) =>
-          String(url).includes("/catalog?") &&
-          String(url).includes("q=adidas") &&
-          options.signal instanceof AbortSignal,
-      ),
-    ).toBe(true);
+    // URL rendering may finish before React Query starts the corresponding fetch.
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([url, options]) =>
+            String(url).includes("/catalog?") &&
+            String(url).includes("q=adidas") &&
+            options.signal instanceof AbortSignal,
+        ),
+      ).toBe(true),
+    );
   });
   it("updates facets and chips in the URL, and resets them", async () => {
     mount();

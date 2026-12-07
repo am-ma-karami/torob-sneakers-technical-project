@@ -105,10 +105,51 @@ def reference_eligible(session, hard):
 
 def _execute(case, session):
     inp, expected = case.input, case.expected
+    if case.task == "guidance":
+        c = advisor_graph.initial_state(guided=True)
+        c.update(deepcopy(inp["state"]))
+        before = deepcopy(c["intent"])
+        for _ in range(inp["decisions"]):
+            c = advisor_graph.decide(dict(conversation=c))["conversation"]
+        actual = dict(phase=c["phase"], question_count=c["clarification_count"],
+                      question_present=c["question"] is not None, requirements_preserved=c["intent"] == before)
+        return {key: actual[key] == value for key, value in expected.items()}, actual
+    if case.task == "price_context":
+        from datetime import datetime
+        from decimal import Decimal
+        from types import SimpleNamespace
+
+        from app.services.price_comparison import compare_prices
+        def price_row(raw):
+            values = deepcopy(raw)
+            values['price'] = Decimal(values['price'])
+            for key in ['checked_at', 'expires_at']:
+                values[key] = datetime.fromisoformat(values[key])
+            return SimpleNamespace(**values)
+        rates = {currency: SimpleNamespace(**dict(data,
+            toman_per_unit=Decimal(data['toman_per_unit']), fetched_at=datetime.fromisoformat(data['fetched_at'])))
+            for currency, data in inp['rates'].items()}
+        actual = compare_prices(price_row(inp['target']), [price_row(r) for r in inp['references']], rates,
+                                datetime.fromisoformat(inp['now']))
+        return {key: actual[key] == value for key, value in expected.items()}, actual
+    if case.task == "source":
+        from datetime import datetime
+        from decimal import Decimal
+        from types import SimpleNamespace
+
+        from app.core.retailer_evidence import assess
+        values = deepcopy(inp["offer"])
+        values["price"] = Decimal(values["price"]) if values["price"] is not None else None
+        for key in ("checked_at", "expires_at"):
+            values[key] = datetime.fromisoformat(values[key]) if values[key] else None
+        actual = assess(SimpleNamespace(**values), datetime.fromisoformat(inp["now"]))
+        return {key: type(actual[key]) is type(value) and actual[key] == value for key, value in expected.items()}, actual
     brands = tuple(repository.known_brands(session))
     task = case.task
     if task == "intent":
-        parsed = extract_turn(inp["q"], SearchIntent().model_dump(), None, brands)
+        from app.services.advisor_tools import catalog_tool_scope
+        with catalog_tool_scope(bool(inp.get('native_tool'))):
+            parsed = extract_turn(inp["q"], SearchIntent().model_dump(), None, brands)
         c = advisor_graph.initial_state()
         advisor_graph.collect_purchase(c, inp["q"], parsed)
         actual = dict(parsed.model_dump(), purchase_requirements=c["purchase_requirements"])
@@ -136,7 +177,12 @@ def _execute(case, session):
             actual = dict(accepted=True, intent=parsed.model_dump())
         except ValueError:
             actual = dict(accepted=False)
-        return dict(acceptance=actual["accepted"] == expected["accept"]), actual
+        checks = dict(acceptance=actual["accepted"] == expected["accept"])
+        if expected.get("normalized") is not None:
+            checks["normalized_intent"] = bool(actual["accepted"] and all(
+                intent_checks(actual["intent"], expected["normalized"]).values()
+            ) and actual["intent"]["unsupported_requirements"] == expected["unsupported_exact"])
+        return checks, actual
     if task == "merge":
         old, new = SearchIntent.model_validate(inp["old"]), SearchIntent.model_validate(inp["incoming"])
         result, conflicts = advisor_graph.combine(old, new)

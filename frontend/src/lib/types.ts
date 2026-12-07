@@ -47,6 +47,12 @@ export type DetailedSummary = {
   upper_material: string | null;
   outsole_material: string | null;
   reference_price?: ReferencePrice | null;
+  shopping_evidence?: {
+    minimum_toman: string | null;
+    observed_at: string | null;
+    eligible_snapshots: number;
+    registered_links: number;
+  };
   pros: string | null;
   cons: string | null;
   terrain: string | null;
@@ -82,7 +88,11 @@ export type Summary = Pick<
   | "forefoot_stack_mm"
   | "drop_mm"
   | "geometry_status"
-> & { selected_colorway?: unknown; reference_price?: ReferencePrice | null };
+> & {
+  selected_colorway?: unknown;
+  reference_price?: ReferencePrice | null;
+  shopping_evidence?: DetailedSummary["shopping_evidence"];
+};
 export type Variant = {
   key: string;
   name: string;
@@ -109,6 +119,67 @@ export type Offer = {
   availability?: "in_stock" | "out_of_stock" | "unknown";
   freshness?: "fresh" | "expired" | "unknown";
   url_type?: "direct_product" | "partner_redirect" | "model_listing" | null;
+  quality?: SellerQuality;
+  price_comparison?: {
+    status: "available" | "insufficient_data";
+    retailers: number;
+    listing_price_toman: number | null;
+    reference_median_toman: number | null;
+    ratio: number | null;
+    signal: string | null;
+    message: string;
+    caveat?: string | null;
+    comparison_scope?: "mapped_variant" | "model_level_size_color_unverified";
+    references_truncated?: boolean;
+    references?: {
+      retailer: string;
+      store_group: string;
+      source_url: string | null;
+      currency: string;
+      price_amount: string;
+      price_toman: number;
+      checked_at: string;
+      expires_at: string;
+      manufacturer_sku?: string | null;
+    }[];
+    fx?: {
+      currency: string;
+      source: string;
+      source_url: string;
+      fetched_at: string;
+      rate_toman_per_unit: string;
+    }[];
+  } | null;
+  store_product_title?: string | null;
+};
+export type QualityCategory =
+  | "original"
+  | "master_quality"
+  | "high_copy"
+  | "other"
+  | "unknown"
+  | "conflicting";
+export type SellerQuality = {
+  category: QualityCategory;
+  basis: "seller_product_statement" | "not_stated";
+  country: string | null;
+  evidence: string[];
+  source_url: string | null;
+  captured_at: string | null;
+  stale: boolean;
+  disclaimer: string;
+};
+export type QualityEstimate = {
+  status: "estimated" | "insufficient_data" | "unavailable" | "seller_declared";
+  category: Exclude<QualityCategory, "other" | "conflicting">;
+  message: string;
+  model: string | null;
+  inputs: {
+    listing_price_toman?: number;
+    reference_median_toman?: number;
+    reference_msrp_toman?: number;
+    reference_msrp_usd?: number;
+  };
 };
 export type StoreConversion = {
   kind: "native_toman" | "rial_to_toman" | "free_market";

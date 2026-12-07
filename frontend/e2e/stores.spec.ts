@@ -13,12 +13,14 @@ test("domestic and foreign store prices stay in toman with a visible conversion 
   await iran.press("Enter");
   await expect(iran).toHaveAttribute("aria-pressed", "true");
   const domestic = await page.request.get(
-    "/api/shoes/adidas-adizero-evo-sl/offers?source=ShoeStoreLinks&market=iran&sort=price_toman&page_size=6",
+    "/api/shoes/adidas-adizero-evo-sl/offers?source=ShoeStoreLinks&market=iran&sort=buying&page_size=6",
   );
   expect(domestic.status()).toBe(200);
   const domesticBody = await domestic.json();
   expect(domesticBody.total).toBeGreaterThan(0);
   const firstDomestic = domesticBody.items[0];
+  expect(firstDomestic.freshness).toBe("fresh");
+  expect(firstDomestic.availability).toBe("in_stock");
   const firstRow = stores.locator(".store-offer").first();
   await expect(firstRow.getByRole("heading")).toHaveText(firstDomestic.retailer);
   await expect(firstRow.locator(".store-offer-price strong")).toContainText(
@@ -44,7 +46,7 @@ test("domestic and foreign store prices stay in toman with a visible conversion 
     stores.getByRole("heading", { name: "مبنای تبدیل قیمت خارجی" }),
   ).toBeVisible();
   const response = await page.request.get(
-    "/api/shoes/adidas-adizero-evo-sl/offers?source=ShoeStoreLinks&market=foreign&sort=price_toman&page_size=6",
+    "/api/shoes/adidas-adizero-evo-sl/offers?source=ShoeStoreLinks&market=foreign&sort=buying&page_size=6",
   );
   expect(response.status()).toBe(200);
   const body = await response.json();

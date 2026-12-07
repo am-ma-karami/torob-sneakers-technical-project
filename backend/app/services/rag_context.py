@@ -171,7 +171,25 @@ def build(data, *, kind, message, requirements, result=None, attributes=None, ex
         for attr in attrs:
             if attr == "score":
                 continue
-            if attr in FIELDS:
+            if attr == "stores":
+                snapshot = data.get("commerce", {}).get(sid)
+                if snapshot is None:
+                    add(f"{sid}:stores_missing", [sid], "domestic_store_snapshot", None, None,
+                        [f"شواهد فروشگاه‌های داخلی برای {name} اکنون در دسترس نیست؛ موجودی یا قیمت حدس زده نمی‌شود."])
+                    continue
+                count, fresh = snapshot["registered_links"], snapshot["eligible_snapshots"]
+                price = (f" کمترین قیمت در این مشاهده‌های معتبر {snapshot['minimum_toman']} تومان است "
+                         f"(زمان مشاهده: {snapshot['price_observed_at']})." if snapshot["minimum_toman"] else
+                         " قیمت تازهٔ قابل اتکا برای خرید در این داده‌ها نداریم.")
+                add(f"{sid}:stores", [sid], "domestic_store_snapshot",
+                    {k: snapshot[k] for k in ("registered_links", "eligible_snapshots", "minimum_toman", "price_observed_at")},
+                    None, [f"برای {name}، {count} لینک داخلی ثبت شده و {fresh} مشاهدهٔ معتبرِ دارای موجودی و قیمت داریم.{price} این تأیید لحظه‌ای فروشگاه نیست."],
+                    dict(source="reviewed_domestic_offer_snapshots", as_of=snapshot["as_of"], policy=snapshot["policy"]))
+                claims = snapshot["seller_claims"]
+                add(f"{sid}:seller_claims", [sid], "seller_quality_statements", claims, None,
+                    [f"ادعاهای ثبت‌شدهٔ فروشندگان برای {name}: اصل {claims.get('original', 0)}، مسترکوالیتی {claims.get('master_quality', 0)}، های‌کپی {claims.get('high_copy', 0)}، متناقض {claims.get('conflicting', 0)} و نامشخص {claims.get('unknown', 0)}. این‌ها تأیید مستقل اصالت نیستند؛ از قیمت یا عکس، اصالت و کشور ساخت را نتیجه نمی‌گیریم."],
+                    dict(source="seller_product_statements"))
+            elif attr in FIELDS:
                 found = False
                 for field, label, unit in FIELDS[attr]:
                     metric = metrics.get(field)
@@ -346,6 +364,12 @@ def build(data, *, kind, message, requirements, result=None, attributes=None, ex
             ],
             mandatory=True,
         )
+        if requirements.get("snapshot_requirements_verified") is False:
+            add("history:requirements_unknown", ids, "historical_requirements", None, None,
+                ["نیازهای دقیقِ هنگام پیشنهاد قبلی ذخیره نشده‌اند؛ شرط‌های فعلی را به آن پیشنهاد نسبت نمی‌دهیم."], mandatory=True)
+    if ids and "stores" in attrs:
+        add("purchase:source_limitations", ids, "purchase_verification", None, None,
+            ["لینک داخلی به‌تنهایی موجودی فعلی، سایز، رنگ یا اصالت را تضمین نمی‌کند. قیمت‌ها مشاهدهٔ منبع هستند؛ صفحهٔ فروشگاه هر کفش را پیش از خرید بررسی کن."], mandatory=True)
     products = [
         dict(
             product_id=i,
@@ -370,6 +394,9 @@ def build(data, *, kind, message, requirements, result=None, attributes=None, ex
         required_fact_ids=required,
         suggested_followups=SUGGESTIONS if len(ids) > 1 else SUGGESTIONS[1:],
     )
+    if "stores" in attrs:
+        context["commerce_source_hashes"] = {str(sid): data["commerce"][sid]["evidence_hash"]
+            for sid in ids if sid in data.get("commerce", {})}
     # Keep context readable and bounded; no unbounded raw archive or full transcript.
     if len(json.dumps(context, ensure_ascii=False)) > 26000:
         for fact in facts.values():

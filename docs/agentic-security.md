@@ -1,5 +1,9 @@
 # Agentic security review — 2026-12-02
 
+This is the historical agent-boundary report. The subsequent
+[2026-12-05 backend/browser review](http-security.md) records new Host/Origin,
+proxy, body/header, database-permission and dependency fixes with fresh tests.
+
 Scope: the existing bounded LangGraph advisor, shared LangChain/Metis boundary,
 retrieved product evidence, anonymous session ownership, deferred AI explanations,
 and the existing admission/authorization controls. Source and isolated local tests
@@ -47,7 +51,7 @@ The final dedicated `backend/tests/test_agent_security.py` includes **27** cases
 existing ownership, CSRF, evidence-forgery, quota, replay and privacy regressions
 also remain in the normal test suite.
 
-Fresh checks on this working tree:
+Historical checks on the2026-12-02 working tree:
 
 - `make test`: **432 backend tests passed** (50.16s), **38 frontend tests passed**.
 - Focused security/advisor/RAG/delivery/harness checks: **110 passed** (17.77s).

@@ -309,7 +309,14 @@ def test_proxy_mode_and_spoofed_forwarded_headers(client, monkeypatch):
     assert client.get("/api/health").status_code == 200
     windows.clear()
     monkeypatch.setattr(settings, "rate_limit_backend", "proxy")
-    assert all(client.get("/api/catalog").status_code == 200 for _ in range(3))
+    from pydantic import SecretStr
+
+    secret = "synthetic-proxy-" + "z" * 32
+    monkeypatch.setattr(settings, "ai_proxy_secret", SecretStr(secret))
+    assert client.get("/api/catalog").status_code == 403
+    assert all(
+        client.get("/api/catalog", headers={"X-Rad-Proxy-Key": secret}).status_code == 200 for _ in range(3)
+    )
     assert not windows
 
 
@@ -407,3 +414,57 @@ def test_invalid_source_container_aborts_before_any_persistent_changes(store):
     with pytest.raises(ValidationError):
         importer.import_catalog(data_dir)
     assert session.scalar(select(func.count()).select_from(Offer)) == before
+
+
+def test_buying_sort_prefers_verified_fresh_inventory_over_a_cheaper_expired_price(store):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models.catalog import Offer
+    from app.repositories.offers import list_offers
+    from app.schemas.offers import OffersQuery
+    from sqlalchemy import select
+
+    session = store[0]
+    rows = list(session.scalars(select(Offer).where(Offer.shoe_id == 40586)))
+    assert len(rows) >= 2
+    now = datetime.now(timezone.utc)
+    fresh, old = rows[:2]
+    for row in rows:
+        row.checked_at = now - timedelta(days=3)
+        row.expires_at = now - timedelta(days=2)
+    fresh.checked_at = now - timedelta(minutes=1)
+    fresh.expires_at = now + timedelta(hours=1)
+    fresh.availability = "in_stock"
+    fresh.price = 200
+    fresh.currency = "IRT"
+    fresh.market = "iran"
+    fresh.country = "IR"
+    fresh.payload = dict(
+        fresh.payload,
+        price=200,
+        currency="IRT",
+        market="iran",
+        country="IR",
+        checked_at=fresh.checked_at.isoformat(),
+        expires_at=fresh.expires_at.isoformat(),
+        availability="in_stock",
+        url_type="direct_product",
+        match_status="reviewed_exact_model",
+    )
+    old.price = 100
+    old.currency = "IRT"
+    old.market = "iran"
+    old.country = "IR"
+    old.payload = dict(
+        old.payload,
+        price=100,
+        currency="IRT",
+        market="iran",
+        country="IR",
+        checked_at=old.checked_at.isoformat(),
+        expires_at=old.expires_at.isoformat(),
+    )
+    session.flush()
+    result = list_offers(session, 40586, OffersQuery(sort="buying"))
+    assert result["items"][0]["key"] == fresh.key
+    assert result["items"][0]["price_toman"] == 200

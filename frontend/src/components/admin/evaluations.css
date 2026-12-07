@@ -362,9 +362,44 @@
   padding: 24px;
   border-color: var(--accent);
 }
-.eval-score strong { display: block; font-size: 38px; margin-block: 10px; }
-.eval-score p { color: var(--muted); font-size: 13px; line-height: 1.9; }
-.eval-checks li { max-width: 100%; line-height: 1.8; }
-.eval-reference { margin-block: 16px; }
-.eval-reference pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
-@media (max-width: 600px) { .eval-score { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 10px; } }
+.eval-score strong {
+  display: block;
+  font-size: 38px;
+  margin-block: 10px;
+}
+.eval-score p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.eval-checks li {
+  max-width: 100%;
+  line-height: 1.8;
+}
+.eval-reference {
+  margin-block: 16px;
+}
+.eval-reference pre {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .eval-score {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+    gap: 10px;
+  }
+}
+.eval-dataset-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.7;
+}
+.eval-dataset-card summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+}

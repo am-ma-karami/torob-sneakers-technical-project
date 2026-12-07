@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from typing import Literal
 
 from langchain_core.messages import SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
@@ -28,8 +29,12 @@ def input_upper_bound(messages):
     return total
 
 
-def effective_options(settings):
+def effective_options(settings, *, tool_calling=False):
     options = generation_options(settings.metis_model)
+    # Verified Metis error: gpt-6-luna Chat Completions rejects reasoning=low
+    # with function tools. Keep the existing reasoning mode for other purposes.
+    if tool_calling and settings.metis_model == 'gpt-6-luna':
+        options['reasoning_effort'] = 'none'
     key = "max_completion_tokens" if "max_completion_tokens" in options else "max_tokens"
     options[key] = min(options[key], settings.ai_max_output_tokens)
     return options
@@ -40,7 +45,7 @@ def structured(schema, instructions, payload):
     settings = get_settings()
     if not settings.metis_api_key.get_secret_value():
         raise ValueError("model_not_configured")
-    options = effective_options(settings)
+    options = effective_options(settings, tool_calling=schema.__name__ == 'CatalogSearchTool')
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
     if len(encoded) > 48000:
         raise ValueError("ai_context_budget_exceeded")
@@ -75,7 +80,8 @@ def structured(schema, instructions, payload):
             **options,
         )
 
-        result = model.with_structured_output(schema, method="json_mode", include_raw=True).invoke(
+        method: Literal['function_calling', 'json_mode'] = "function_calling" if schema.__name__ == "CatalogSearchTool" else "json_mode"
+        result = model.with_structured_output(schema, method=method, include_raw=True).invoke(
             messages
         )
         if isinstance(result, dict) and 'parsed' in result:

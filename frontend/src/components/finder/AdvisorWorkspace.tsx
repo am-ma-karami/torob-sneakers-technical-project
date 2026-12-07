@@ -231,7 +231,7 @@ export function AdvisorWorkspace({
         )}
         {state && (
           <>
-            {!state.messages.length && !mutation.isPending && (
+            {!state.messages.some((message) => message.role === "user") && !mutation.isPending && (
               <div className="advisor-welcome">
                 <span className="advisor-welcome-kicker">
                   از اینجا شروع کنیم

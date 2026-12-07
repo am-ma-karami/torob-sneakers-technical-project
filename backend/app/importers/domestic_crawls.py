@@ -83,7 +83,7 @@ def check_model_qualifiers(title: str, url: str, name: str):
             raise ValueError("Unresolved model edition/width/age qualifier")
 
 
-def reviewed_offer(raw, mapping, shoe):
+def reviewed_offer(raw, mapping, shoe, *, allow_reviewed_replicas=False):
     row = CrawlListing.model_validate(raw)
     if row.retailer_id not in STORES:
         raise ValueError("Unregistered domestic retailer")
@@ -112,10 +112,21 @@ def reviewed_offer(raw, mapping, shoe):
     check_model_qualifiers(row.product_name, row.product_url, shoe.name)
     if row.source_price_range is not None or row.test_price_per_seller_policy:
         raise ValueError("Range/test price is not a reviewed model price")
-    if row.product_copy_marker_present:
+    replica = row.product_copy_marker_present and allow_reviewed_replicas
+    if row.product_copy_marker_present and not replica:
         raise ValueError("Product contains an explicit copy marker")
     authenticity = row.seller_authenticity_claim
-    if row.retailer_id in PRODUCT_REVIEW_STORES:
+    if replica:
+        from app.core.offer_quality import extract_quality
+        statement = mapping.get("quality_statement") or ""
+        category = extract_quality(statement)["category"]
+        if (row.availability != "in_stock" or row.product_original_marker_present
+            or mapping.get("quality_statement_reviewed") != "yes"
+            or mapping.get("quality_evidence_url") != row.product_url
+            or category not in {"high_copy", "master_quality"}):
+            raise ValueError("Replica requires reviewed product quality evidence and explicit domestic stock")
+        authenticity = "seller_declares_" + category
+    elif row.retailer_id in PRODUCT_REVIEW_STORES:
         if (
             not row.product_original_marker_present
             or mapping.get("product_original_claim_reviewed", "").strip().lower() != "yes"
@@ -184,7 +195,7 @@ def read_package(path: Path, reviews_dir: Path | None = None):
     )
 
 
-def import_domestic_crawls(paths, *, reviews_dir=None, apply=False, report_path=None):
+def import_domestic_crawls(paths, *, reviews_dir=None, apply=False, report_path=None, allow_reviewed_replicas=False):
     packages = [read_package(Path(path), reviews_dir) for path in paths]
     if not packages or len({p[0] for p in packages}) != len(packages):
         raise ValueError("Supply one nonempty package per retailer")
@@ -196,6 +207,7 @@ def import_domestic_crawls(paths, *, reviews_dir=None, apply=False, report_path=
             counts: Counter[str] = Counter(rows=len(products))
             issues = []
             grouped = defaultdict(list)
+            quality_captures = []
             for mapping in mappings:
                 product_id = mapping["retailer_product_id"]
                 if mapping["approved"].strip().lower() != "yes":
@@ -204,7 +216,8 @@ def import_domestic_crawls(paths, *, reviews_dir=None, apply=False, report_path=
                 counts["approved"] += 1
                 try:
                     shoe_id = int(mapping["shoe_id"])
-                    offer = reviewed_offer(products[product_id], mapping, shoes.get(shoe_id))
+                    offer = reviewed_offer(products[product_id], mapping, shoes.get(shoe_id),
+                                           allow_reviewed_replicas=allow_reviewed_replicas)
                 except (ValidationError, ValueError) as error:
                     counts["rejected"] += 1
                     reason = str(error) if not isinstance(error, ValidationError) else "Invalid crawl fields"
@@ -213,10 +226,16 @@ def import_domestic_crawls(paths, *, reviews_dir=None, apply=False, report_path=
                 # Exact reviewed listing mapping, independent of URL, price and row order.
                 map_product(session, STORE_SOURCE, offer.source_product_id, shoe_id)
                 grouped[shoe_id].append(offer.model_dump(mode="json", exclude={"key", "price_amount"}))
+                if offer.authenticity and offer.authenticity.startswith("seller_declares_"):
+                    quality_captures.append(dict(shoe_id=shoe_id, offer_key=offer.key, source_url=offer.url,
+                        captured_at=offer.checked_at, product_text=mapping["quality_statement"], identity_reviewed=True))
             for shoe_id, offers in grouped.items():
                 result = refresh_offers(session, shoe_id, STORE_SOURCE, offers)
                 counts["accepted"] += result["accepted"]
                 counts["rejected"] += result["rejected"]
+            if quality_captures:
+                from app.importers.offer_quality import import_captures
+                import_captures(session, quality_captures)
             report["stores"][retailer] = dict(**counts, **hashes, issues=issues)
         after = session.scalar(select(func.count()).select_from(Offer)) or 0
         report.update(offers_before=before, offers_after=after, offers_added=after - before)
@@ -233,6 +252,8 @@ if __name__ == "__main__":
     parser.add_argument("reviews", nargs="+", type=Path, help="Original crawl review.csv paths")
     parser.add_argument("--reviews-dir", type=Path, help="Reviewed STORE.csv copies; originals stay unchanged")
     parser.add_argument("--apply", action="store_true", help="Persist; default validates and rolls back")
+    parser.add_argument("--allow-reviewed-replicas", action="store_true", help="Opt in only for individually reviewed replica declarations with domestic stock")
     args = parser.parse_args()
-    print(json.dumps(import_domestic_crawls(args.reviews, reviews_dir=args.reviews_dir, apply=args.apply),
+    print(json.dumps(import_domestic_crawls(args.reviews, reviews_dir=args.reviews_dir, apply=args.apply,
+                                          allow_reviewed_replicas=args.allow_reviewed_replicas),
                      ensure_ascii=False, indent=2))

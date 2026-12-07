@@ -152,7 +152,7 @@ def _search(session, request, vector_encoder, *, validated_intent: SearchIntent 
                 response['degraded_reason'] = 'multilingual_encoder_unavailable_using_clip'
                 logger.info('text encoder unavailable type=%s', type(error).__name__)
         try:
-            if focus != 'technical' or not text_scores:
+            if focus != 'technical' or len(text_scores) < len(docs):
                 vector = vector_encoder(intent.semantic_query)
                 semantic = repository.semantic_scores(session, docs, vector)
         except (ImportError, OSError, RuntimeError, ValueError) as error:
@@ -160,11 +160,16 @@ def _search(session, request, vector_encoder, *, validated_intent: SearchIntent 
             logger.info("search encoder unavailable type=%s", type(error).__name__)
         if text_scores:
             for sid in docs:
-                semantic.setdefault(sid, {}).pop('text', None)
                 if sid in text_scores:
+                    semantic.setdefault(sid, {})
                     semantic[sid]['text'] = text_scores[sid]
         if not any(semantic.values()):
             response['degraded_reason'] = 'no_fresh_semantic_evidence'
+    from app.services.model_policy import retrieval_report
+    response['model_policy'] = retrieval_report(docs, semantic, text_scores if request.q and not degraded else {}, focus)
+    for channel, field in [("e5_text", "e5_text_products"), ("clip_text", "clip_text_fallback_products"), ("clip_image", "clip_image_products")]:
+        event("retrieval_channel", model=channel, candidate_count=len(docs), returned=response['model_policy'][field],
+              fallback=channel == "clip_text" and response['model_policy'][field] > 0, purpose="model_roles_v1")
     with stage("ranking"):
         lexical_scores = catalog_scores(query, [product.name for product in products])
         ranked = []

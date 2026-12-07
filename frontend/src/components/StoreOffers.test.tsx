@@ -69,15 +69,56 @@ function show() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("store prices in toman", () => {
+  it("shows a domestic absence card and preserves real foreign availability", async () => {
+    const user = userEvent.setup();
+    const fetch = vi.fn(async () => ({
+      ok: true,
+      json: async () =>
+        result([{ ...foreign, availability: "out_of_stock" }], {
+          market_counts: { iran: 0, foreign: 1 },
+        }),
+    }));
+    vi.stubGlobal("fetch", fetch);
+    show();
+    expect(await screen.findByText("گزینهٔ داخلی پیدا نشد")).toBeVisible();
+    expect(screen.getByText("ناموجود در آخرین بررسی")).toBeVisible();
+    expect(screen.queryByText("موجود در آخرین بررسی")).toBeNull();
+    const link = screen.getByRole("link", { name: "مشاهده در Amazon" });
+    expect(link).toHaveAttribute("href", foreign.url);
+    await user.click(
+      screen.getByRole("button", { name: "دیدن فروشگاه‌های خارجی" }),
+    );
+    await waitFor(() => expect(fetch.mock.calls.length).toBe(2));
+    expect(
+      screen.getByRole("button", { name: /^خارج از ایران/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+  it("does not invent a store, link or price when neither market has a listing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () =>
+          result([], {
+            market_counts: { iran: 0, foreign: 0 },
+          }),
+      }),
+    );
+    show();
+    expect(await screen.findByText("گزینهٔ داخلی پیدا نشد")).toBeVisible();
+    expect(
+      screen.getByText(/فعلاً لینک فروشگاه خارجی هم در دسترس نیست/),
+    ).toBeVisible();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByText("0 تومان")).toBeNull();
+  });
   it("shows native and converted prices, original amount, source and rate time", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue({
-          ok: true,
-          json: async () => result([domestic, foreign]),
-        }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => result([domestic, foreign]),
+      }),
     );
     show();
     expect(await screen.findByText("38,990,000")).toBeVisible();

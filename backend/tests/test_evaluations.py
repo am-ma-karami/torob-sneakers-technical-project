@@ -566,9 +566,9 @@ def test_soft_brand_gold_rejects_mandatory_brand_and_dropped_meaning():
 def test_v6_has_language_controls_and_a_full_run_fits_the_explicit_budget():
     from collections import defaultdict
     suite = load_suite()
-    assert suite.version == 'rad-shoe-eval-v6.1'
+    assert suite.version == 'rad-shoe-eval-v6.6'
     live = select_cases(suite,'live','all')
-    assert len(live) > 84 and sum(c.max_calls for c in live) <= 120
+    assert len(live) > 84 and sum(c.max_calls for c in live) <= 160
     assert {'inverse_weight','orthography','soft_brand','numeric_boundary','purchase_size','followup'} <= {
         tag for c in live for tag in c.tags}
     controls = defaultdict(set)

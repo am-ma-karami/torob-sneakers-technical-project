@@ -1,0 +1,528 @@
+{
+  "verified_at": "2026-12-05T04:20:28.012521+03:30",
+  "branch": "feat/volumetric-shoe-intro",
+  "head": "5720f55e067134062fdccc3785d343ec002930a3",
+  "worktree_dirty": true,
+  "publication": "not_authorized_no_commit_or_push",
+  "budget": {
+    "authorized_calls": 240,
+    "actual_calls": 239,
+    "unused_calls": 1,
+    "input_tokens": 798882,
+    "output_tokens": 38118,
+    "estimated_cost_usd": "0.0404434690",
+    "cost_caveat": "Frozen public tariff observed 2026-11-29; not verified wallet debit.",
+    "temporary_override": "Only controlled evaluation subprocesses used EVALUATION_CALLS_PER_DAY=300 to fit both explicitly authorized budgets; per-run, global and operation limits retained."
+  },
+  "live_runs": [
+    {
+      "id": "fbbb5630-5405-42ce-abd2-bef39fc5119f",
+      "suite_version": "rad-shoe-eval-v6.2",
+      "suite_hash": "7d995607138e28bfc34d4b6af920f65d561a6eb8dd090f35a5362a4fe3c28c7a",
+      "code_hash": "167ba8e4aba1a2b121ea56b894002d305d6ed24ed59224d97c464ff23673cc6e",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 111,
+      "status": "completed",
+      "metrics": {
+        "statuses": {
+          "fail": 1,
+          "pass": 108,
+          "error": 2
+        },
+        "calls": 113,
+        "input_tokens": 377383,
+        "output_tokens": 17961,
+        "unknown_token_records": 0,
+        "quality_score": 99.55,
+        "pass_rate": 0.973,
+        "gate": "fail",
+        "wall_ms": 264742.32,
+        "p50_ms": 2030.14,
+        "p95_ms": 4551.74,
+        "target_p50_ms": 2018.89,
+        "target_p95_ms": 4536.61,
+        "cost": {
+          "amount": 0.022053042,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.022053042,
+          "uncached_assumption_calls": 0
+        }
+      },
+      "failed_cases": [
+        {
+          "case_id": "intent_hiking_size",
+          "status": "fail",
+          "failed_checks": [
+            "preferences_exact"
+          ]
+        },
+        {
+          "case_id": "intent_soft_daily_0",
+          "status": "error",
+          "failed_checks": []
+        },
+        {
+          "case_id": "v6_inverse_3",
+          "status": "error",
+          "failed_checks": []
+        }
+      ]
+    },
+    {
+      "id": "779e7d79-7115-4cec-8ec2-212bb0dd4c72",
+      "suite_version": "rad-shoe-eval-v6.2",
+      "suite_hash": "7d995607138e28bfc34d4b6af920f65d561a6eb8dd090f35a5362a4fe3c28c7a",
+      "code_hash": "167ba8e4aba1a2b121ea56b894002d305d6ed24ed59224d97c464ff23673cc6e",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 2,
+      "status": "completed",
+      "metrics": {
+        "statuses": {
+          "pass": 1,
+          "error": 1
+        },
+        "calls": 2,
+        "input_tokens": 6720,
+        "output_tokens": 315,
+        "unknown_token_records": 0,
+        "quality_score": 50.0,
+        "pass_rate": 0.5,
+        "gate": "fail",
+        "wall_ms": 6516.33,
+        "p50_ms": 2121.53,
+        "p95_ms": 2407.27,
+        "target_p50_ms": 2117.9,
+        "target_p95_ms": 2402.74,
+        "cost": {
+          "amount": 0.000247764,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.000247764,
+          "uncached_assumption_calls": 0
+        }
+      },
+      "failed_cases": [
+        {
+          "case_id": "v6_inverse_3",
+          "status": "error",
+          "failed_checks": []
+        }
+      ]
+    },
+    {
+      "id": "73cd90b7-b793-422f-85ff-0dc9e7da4c13",
+      "suite_version": "rad-shoe-eval-v6.3",
+      "suite_hash": "b8d48f7c5d21b2bf9d12f9b1d8bd1ead83e59e8fcd54d7008c115b47191de8e8",
+      "code_hash": "99e081a7ec5200fb8dc589f8d051d253e0ec74964f6fb1a46990f29f78f54c60",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 3,
+      "status": "completed",
+      "metrics": {
+        "statuses": {
+          "pass": 2,
+          "error": 1
+        },
+        "calls": 3,
+        "input_tokens": 10075,
+        "output_tokens": 493,
+        "unknown_token_records": 0,
+        "quality_score": 66.67,
+        "pass_rate": 0.6667,
+        "gate": "fail",
+        "wall_ms": 10708.03,
+        "p50_ms": 2753.19,
+        "p95_ms": 3216.55,
+        "target_p50_ms": 2749.86,
+        "target_p95_ms": 3210.6,
+        "cost": {
+          "amount": 0.000382866,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.000382866,
+          "uncached_assumption_calls": 0
+        }
+      },
+      "failed_cases": [
+        {
+          "case_id": "intent_soft_daily_0",
+          "status": "error",
+          "failed_checks": []
+        }
+      ]
+    },
+    {
+      "id": "2061eec5-9060-4a41-bfc6-9e80980acf06",
+      "suite_version": "rad-shoe-eval-v6.3",
+      "suite_hash": "3e4fdd67fb135a83d08ce74a62c1af58c64498387deae956ecd6c5542379b9f0",
+      "code_hash": "e231eb7ba2e01f9e8c154f680104d17282404d519897d8b02615e6f9c8c665fb",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 2,
+      "status": "completed",
+      "metrics": {
+        "statuses": {
+          "pass": 2
+        },
+        "calls": 2,
+        "input_tokens": 6718,
+        "output_tokens": 361,
+        "unknown_token_records": 0,
+        "quality_score": 100.0,
+        "pass_rate": 1.0,
+        "gate": "pass",
+        "wall_ms": 7478.43,
+        "p50_ms": 2354.32,
+        "p95_ms": 2670.85,
+        "target_p50_ms": 2348.76,
+        "target_p95_ms": 2665.06,
+        "cost": {
+          "amount": 0.000273042,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.000273042,
+          "uncached_assumption_calls": 0
+        }
+      },
+      "failed_cases": []
+    },
+    {
+      "id": "231ba4da-dc33-469b-976c-830bc9199158",
+      "suite_version": "rad-shoe-eval-v6.3",
+      "suite_hash": "3e4fdd67fb135a83d08ce74a62c1af58c64498387deae956ecd6c5542379b9f0",
+      "code_hash": "e231eb7ba2e01f9e8c154f680104d17282404d519897d8b02615e6f9c8c665fb",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 111,
+      "status": "completed",
+      "metrics": {
+        "statuses": {
+          "fail": 2,
+          "pass": 109
+        },
+        "calls": 113,
+        "input_tokens": 377388,
+        "output_tokens": 18114,
+        "unknown_token_records": 0,
+        "quality_score": 99.46,
+        "pass_rate": 0.982,
+        "gate": "fail",
+        "wall_ms": 266020.39,
+        "p50_ms": 2125.24,
+        "p95_ms": 4246.8,
+        "target_p50_ms": 2110.33,
+        "target_p95_ms": 4231.74,
+        "cost": {
+          "amount": 0.0163198915,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.0163198915,
+          "uncached_assumption_calls": 0
+        }
+      },
+      "failed_cases": [
+        {
+          "case_id": "v61_daily_style",
+          "status": "fail",
+          "failed_checks": [
+            "unsupported"
+          ]
+        },
+        {
+          "case_id": "v6_soft_brand_0",
+          "status": "fail",
+          "failed_checks": [
+            "hard_exact"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a7afdd57-0ab4-4e3f-8eee-6e6f27a3d304",
+      "suite_version": "rad-shoe-eval-v6.3",
+      "suite_hash": "3e4fdd67fb135a83d08ce74a62c1af58c64498387deae956ecd6c5542379b9f0",
+      "code_hash": "4e050b94c35ab4fcbfa8f377fe780259df9ba2a17dbe4f1406025d2b6de5f640",
+      "corpus_hash": "88bf5297e89cc892e5dbb58e4ab51fbe4867a26d67e1689b399f14b04991779b",
+      "total": 6,
+      "status": "completed",
+      "metrics": {
+        "statuses": {
+          "pass": 6
+        },
+        "calls": 6,
+        "input_tokens": 20598,
+        "output_tokens": 874,
+        "unknown_token_records": 0,
+        "quality_score": 100.0,
+        "pass_rate": 1.0,
+        "gate": "pass",
+        "wall_ms": 15516.22,
+        "p50_ms": 2304.22,
+        "p95_ms": 2596.75,
+        "target_p50_ms": 2299.19,
+        "target_p95_ms": 2592.16,
+        "cost": {
+          "amount": 0.0011668635,
+          "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+          "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+          "status": "estimate",
+          "currency": "USD",
+          "observed_at": "2026-11-29T12:14:59.870863+00:00",
+          "unknown_calls": 0,
+          "known_subtotal": 0.0011668635,
+          "uncached_assumption_calls": 0
+        }
+      },
+      "failed_cases": []
+    }
+  ],
+  "offline": {
+    "id": "45a33cea-dca1-4f84-8579-efc91ca9b90f",
+    "suite_version": "rad-shoe-eval-v6.3",
+    "code_hash": "21bfc33672a8ca53db459d8377d19235054ebf4d8af5a1d24c47aec7ee674867",
+    "total": 141,
+    "status": "completed",
+    "summary": {
+      "calls": 0,
+      "statuses": {
+        "pass": 141
+      },
+      "gate": "pass",
+      "p50_ms": 13.7,
+      "p95_ms": 444.71
+    }
+  },
+  "retrieval": {
+    "generated_at": "2026-12-05T00:27:29.629724+00:00",
+    "paid_calls": 0,
+    "writes": 0,
+    "errors": [],
+    "products": 1167,
+    "clip_vectors": 2334,
+    "e5_vectors": 1167,
+    "cached_images_verified": 1167,
+    "dimensions": {
+      "clip": 512,
+      "e5": 384
+    },
+    "rag": {
+      "sql_numeric_claims_verified": 6,
+      "product_ids": [
+        40586,
+        40390,
+        41349
+      ],
+      "source": "deterministic"
+    },
+    "recomputed": [
+      {
+        "product_id": 40586,
+        "cosines": {
+          "clip_text": 1.0000000120845451,
+          "clip_image": 0.999999970999262,
+          "e5_text": 0.9999999999379934
+        }
+      },
+      {
+        "product_id": 40390,
+        "cosines": {
+          "clip_text": 1.0000000187513407,
+          "clip_image": 0.999999956840923,
+          "e5_text": 1.0000000350504086
+        }
+      },
+      {
+        "product_id": 41349,
+        "cosines": {
+          "clip_text": 1.000000004552303,
+          "clip_image": 1.00000000830157,
+          "e5_text": 0.9999998526417897
+        }
+      }
+    ],
+    "queries": [
+      {
+        "query": "برای دویدن کفش سبک",
+        "ids": [
+          40919,
+          41086,
+          40584,
+          41472,
+          40282,
+          40902,
+          40605,
+          34761,
+          40754
+        ],
+        "elapsed_ms": 1261.02,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "technical",
+          "eligible_products": 670,
+          "e5_text_products": 670,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 0,
+          "image_influences_ranking": false,
+          "vector_spaces_mixed": false
+        }
+      },
+      {
+        "query": "نایک زیر 250 گرم",
+        "ids": [
+          40613,
+          41395,
+          40527,
+          39572,
+          40695,
+          41531,
+          37005,
+          40232,
+          40248
+        ],
+        "elapsed_ms": 95.93,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "technical",
+          "eligible_products": 33,
+          "e5_text_products": 33,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 0,
+          "image_influences_ranking": false,
+          "vector_spaces_mixed": false
+        }
+      },
+      {
+        "query": "adidas Adizero EVO SL",
+        "ids": [
+          40586,
+          39493,
+          41082,
+          40384,
+          40625,
+          40621,
+          39959,
+          40797,
+          39958
+        ],
+        "elapsed_ms": 2221.85,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "general",
+          "eligible_products": 1167,
+          "e5_text_products": 1167,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 1167,
+          "image_influences_ranking": true,
+          "vector_spaces_mixed": false
+        }
+      },
+      {
+        "query": "کفش با ظاهر حجیم",
+        "ids": [
+          40860,
+          40518,
+          29696,
+          17499,
+          40365,
+          41445,
+          40324,
+          41233,
+          38918
+        ],
+        "elapsed_ms": 2574.22,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "visual",
+          "eligible_products": 1167,
+          "e5_text_products": 1167,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 1167,
+          "image_influences_ranking": true,
+          "vector_spaces_mixed": false
+        }
+      }
+    ],
+    "status": "pass",
+    "elapsed_ms": 17395.76,
+    "limitations": "Cached-image byte agreement is not a fresh remote image check; semantic descriptions are smoke cases, not human relevance labels."
+  },
+  "catalog_api": {
+    "products": 1167,
+    "detail_and_domestic_offer_requests": 2334,
+    "passed": 1167,
+    "errors": [],
+    "elapsed_seconds": 28.12,
+    "isolated": true
+  },
+  "checks": {
+    "backend_unit_service": {
+      "passed": 662,
+      "seconds": 77.09
+    },
+    "frontend_unit": {
+      "passed": 44
+    },
+    "architecture_secrets_lint_types_build": "passed",
+    "doctor_db": {
+      "pass": true,
+      "migration": "011",
+      "pgvector": "0.8.7"
+    },
+    "browser": {
+      "status": "pass",
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0,
+      "projects": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "minutes": 3.9,
+      "paid_calls": 0,
+      "api_checkpoint_note": "Final UI and API routes, with live responses mocked/provider disabled; separate mandatory-brand guard verified in unit/offline tests.",
+      "startup_note": "Prior unchanged run got134 pass/1 proxy500 during API restart; readiness asserted on API and frontend proxy before final135/135."
+    },
+    "main_site_smoke": {
+      "finder": 200,
+      "product": 200,
+      "javascript_errors": 0,
+      "horizontal_overflow": false,
+      "paid_calls": 0
+    }
+  },
+  "release_gate": "UNVERIFIED on final code: last full111 run failed2; repaired cases passed6 repeats. No merged100% claim.",
+  "limitations": [
+    "Human relevance/gold review remains pending; finite synthetic tests do not establish universal language accuracy.",
+    "Cached photos and historical source snapshots do not verify current retailer stock, price or remote photo freshness.",
+    "Actual production Docker/Nginx/TLS/runtime role/load/billing not validated.",
+    "Initial browser attempt reached public schema because connection options overwrote search_path; it was stopped and not counted as isolation evidence. Catalog/offers/vectors were not edited; anonymous session/throttle side effects may remain. Subsequent runs enforce current_schema preflight."
+  ],
+  "live_runs_final_code_caveat": "Focused6 pass checkpoint precedes the final conservative mandatory-brand-clause preservation guard; that guard is separately unit/offline tested. No fresh full live passing claim.",
+  "cleanup": {
+    "own_test_schema_removed": true,
+    "synthetic_credentials_removed": true,
+    "isolated_services_stopped": true,
+    "main_frontend": 5173,
+    "main_api": 8000,
+    "normal_evaluation_worker_restored": true
+  }
+}

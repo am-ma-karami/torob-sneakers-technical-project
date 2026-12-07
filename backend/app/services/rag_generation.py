@@ -73,6 +73,11 @@ def validate_sources(context, session):
         for p in context["products"]
     ):
         raise EvidenceValidationError("STALE_EVIDENCE", "source_changed_during_generation")
+    if context.get("commerce_source_hashes"):
+        from app.services.dataset_quality import store_summaries
+        latest = store_summaries(session, [int(sid) for sid in context["commerce_source_hashes"]])
+        if any(latest[int(sid)]["evidence_hash"] != digest for sid, digest in context["commerce_source_hashes"].items()):
+            raise EvidenceValidationError("STALE_EVIDENCE", "commerce_source_changed")
 
 
 def fallback(context):
@@ -130,6 +135,9 @@ def _answer(
     started = monotonic()
     hard = HardFilters.model_validate(requirements.get("hard_filters", {}))
     data = retrieve(session, identifiers, hard, allow_ineligible=kind == "why_not")
+    if "stores" in (attributes or []):
+        from app.services.dataset_quality import store_summaries
+        data["commerce"] = store_summaries(session, data["allowed"])
     invalidated = []
     if kind == "recommendation":
         rows = {x["product_id"]: x for x in (result or {}).get("items", [])}

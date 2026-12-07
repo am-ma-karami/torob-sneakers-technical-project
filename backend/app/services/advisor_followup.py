@@ -22,7 +22,7 @@ def route(message, conversation, brands):
     if direct:
         return direct
     # Pure factual questions and pending ordinal answers do not need a model.
-    question = re.search(r"چقدر|چنده|کدام|کدوم|مقایسه|تفاوت|فرق|\?|؟|how much|how heavy|which|compare|difference", message, re.I)
+    question = re.search(r"چقدر|چنده|کدام|کدوم|کجا|مقایسه|تفاوت|فرق|\?|؟|how much|how heavy|which|where|compare|difference", message, re.I)
     change = re.search(r"می.?خوا[هم]|میخوام|میخواهم|باید|باشه|باشد|حداکثر|حداقل|زیر|کمتر از|بیشتر از|want|need|must|instead|remove|clear|حذف", message, re.I)
     if (question or conversation.get("pending_followup")) and not change:
         kind = "compare" if re.search(r"مقایسه|compare|فرق|تفاوت|difference", message, re.I) else "answer"

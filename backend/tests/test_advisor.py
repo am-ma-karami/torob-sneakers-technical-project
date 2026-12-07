@@ -25,30 +25,26 @@ def intent(*, category=None, weight=None, brand=None, preferences=None, unsuppor
         unsupported_requirements=unsupported or [])
 
 
-def test_guided_flow_clarifies_reviews_and_searches_only_after_confirm(client, monkeypatch):
-    seen = []
-    monkeypatch.setattr(advisor_graph, "extract_turn", lambda *args: seen.append(args) or intent(category="running-shoes"))
-    state = client.get("/api/advisor/session").json()
-    assert state["phase"] == "collecting" and state["version"] == 0 and not seen
-    state = post(client, state, message="برای دویدن").json()
-    assert state["phase"] == "clarifying" and state["question"]["kind"] == "priority"
-    assert state["result"] is None and len(seen) == 1
-    state = post(client, state, action="choice", choice="light").json()
-    assert state["phase"] == "review" and state["requirements"]["hard_filters"]["category"] == ["running-shoes"]
-    assert state["requirements"]["preferences"]["weight"] == "light" and len(seen) == 1
+def test_guided_flow_searches_immediately_and_redundant_confirm_does_not_rebill(client, monkeypatch):
+    seen,called=[],[]
+    monkeypatch.setattr(advisor_graph,"extract_turn",lambda *args:seen.append(args) or intent(category="running-shoes"))
     from app.services import search
-    monkeypatch.setattr(search, "query_vector", lambda *args: [1.] + [0.] * 511)
-    original = recommendations.search
-    called = []
-    def tracked(*args, **kwargs):
+    monkeypatch.setattr(search,"query_vector",lambda *args:[1.]+[0.]*511)
+    original=recommendations.search
+    def tracked(*args,**kwargs):
         called.append(kwargs)
-        return original(*args, **kwargs)
-    monkeypatch.setattr(recommendations, "search", tracked)
-    state = post(client, state, action="confirm").json()
-    assert state["phase"] == "results" and state["result"]["items"]
-    assert len(called) == 1 and len(seen) == 1
-    assert isinstance(called[0]["validated_intent"], SearchIntent)
-    assert client.get("/api/advisor/session").json() == state
+        return original(*args,**kwargs)
+    monkeypatch.setattr(recommendations,"search",tracked)
+    state=client.get("/api/advisor/session").json()
+    state=post(client,state,message="برای دویدن").json()
+    assert state["phase"]=="results" and state["result"]["items"]
+    assert len(called)==len(seen)==1
+    assert isinstance(called[0]["validated_intent"],SearchIntent)
+    assert len([m for m in state["messages"] if m["role"]=="user"])==1
+    previous=state["result"]
+    state=post(client,state,action="confirm").json()
+    assert state["result"]==previous and len(called)==1
+    assert client.get("/api/advisor/session").json()==state
 
 
 def test_missing_activity_asks_one_question_and_respects_no_preference(client, monkeypatch):
@@ -56,9 +52,8 @@ def test_missing_activity_asks_one_question_and_respects_no_preference(client, m
     state = post(client, client.get("/api/advisor/session").json(), message="کفش میخوام").json()
     assert state["question"]["kind"] == "activity"
     state = post(client, state, action="choice", choice="walking-shoes").json()
-    assert state["question"]["kind"] == "priority"
-    state = post(client, state, action="choice", choice="none").json()
-    assert state["phase"] == "review" and state["requirements"]["preferences"] == {}
+    assert state["phase"] == "results" and state["question"] is None
+    assert state["requirements"]["preferences"] == {}
 
 
 def test_later_answers_preserve_hard_constraints_and_preference_removal_is_explicit(client, monkeypatch):
@@ -67,7 +62,7 @@ def test_later_answers_preserve_hard_constraints_and_preference_removal_is_expli
     state = post(client, client.get("/api/advisor/session").json(), message="حداکثر وزن 250 گرم").json()
     assert state["question"]["kind"] == "activity"
     state = post(client, state, message="برای دویدن با پنجه جادار").json()
-    assert state["phase"] == "review" and state["requirements"]["hard_filters"]["weight_max"] == 250
+    assert state["phase"] == "results" and state["requirements"]["hard_filters"]["weight_max"] == 250
     state = post(client, state, action="choice", choice="remove:pref:width").json()
     assert state["requirements"]["hard_filters"]["weight_max"] == 250
     assert "width" not in state["requirements"]["preferences"]
@@ -83,7 +78,7 @@ def test_conflicting_brands_block_confirm_until_explicit_resolution(client, monk
     assert state["phase"] == "conflict" and state["conflicts"][0]["field"] == "brand"
     assert post(client, state, action="confirm").status_code == 409
     state = post(client, state, action="choice", choice="use_incoming").json()
-    assert state["phase"] == "review"
+    assert state["phase"] == "results"
     assert state["requirements"]["hard_filters"]["brand"] == ["adidas"]
     assert state["requirements"]["hard_filters"]["weight_max"] == 250
 
@@ -108,27 +103,27 @@ def test_unsupported_claim_requires_explicit_omission(client, monkeypatch):
     assert state["question"]["kind"] == "unsupported"
     assert post(client, state, action="confirm").status_code == 409
     state = post(client, state, action="choice", choice="omit_unsupported").json()
-    assert state["phase"] == "review" and not state["requirements"]["unsupported_requirements"]
+    assert state["phase"] == "results" and not state["requirements"]["unsupported_requirements"]
 
 
 def test_price_wish_explains_actual_limit_and_requires_explicit_consent(client, monkeypatch):
     answers = iter([intent(category="hiking-shoes", brand="Nike", weight=250,
-                           preferences={"cushion": "soft"}), intent(unsupported=["A low price"])])
+                           preferences={"cushion": "soft"}), intent(unsupported=["price under 5 million toman"])])
     monkeypatch.setattr(advisor_graph, "extract_turn", lambda *args: next(answers))
     state = post(client, client.get("/api/advisor/session").json(), message="نایکی برای کوه تا250گرم و نرم").json()
     state = post(client, state, message="قیمتشم میخوام زیاد نباشه").json()
     assert state["question"]["kind"] == "price_unverified"
     assert "فیلتر قیمت" in state["question"]["text"]
-    assert state["requirements"]["unsupported_requirements"] == ["A low price"]
-    assert state["result"] is None
+    assert state["requirements"]["unsupported_requirements"] == ["price under 5 million toman"]
+    assert state["result"] is not None  # Earlier valid candidates remain available.
     assert post(client, state, action="confirm").status_code == 409
     assert state["question"]["choices"] == [dict(id="omit_unsupported", label="ادامه بدون فیلتر قیمت")]
     state = post(client, state, action="choice", choice="omit_unsupported").json()
-    assert state["phase"] == "review"
+    assert state["phase"] == "results"
     assert state["requirements"]["hard_filters"] == dict(category=["hiking-shoes"], brand=["Nike"], weight_max=250.0)
     assert state["requirements"]["preferences"] == dict(cushion="soft")
     assert not state["requirements"]["unsupported_requirements"]
-    assert state["result"] is None  # It still needs normal review/confirm before retrieval.
+    assert state["result"] is not None  # Explicit consent immediately resumes retrieval.
 
 
 @pytest.mark.parametrize("clauses", [
@@ -140,7 +135,8 @@ def test_price_guidance_does_not_hide_unrelated_unsupported_requirements(client,
         category="hiking-shoes", preferences={"cushion": "soft"}, unsupported=clauses))
     state = post(client, client.get("/api/advisor/session").json(), message="ارزان باشه و شرایط دیگه هم رعایت بشه").json()
     assert state["question"]["kind"] == "unsupported"
-    assert state["requirements"]["unsupported_requirements"] == clauses
+    expected = [c for c in clauses if c != "A low price"]
+    assert state["requirements"]["unsupported_requirements"] == expected
     assert post(client, state, action="confirm").status_code == 409
 
 
@@ -151,14 +147,14 @@ def test_price_consent_can_be_answered_in_chat_without_another_model_call(client
     def extract(*args):
         calls.append(args)
         return intent(category="hiking-shoes", weight=250, preferences={"cushion": "soft"},
-                      unsupported=["A low price"])
+                      unsupported=["price under 5 million toman"])
 
     monkeypatch.setattr(advisor_graph, "extract_turn", extract)
     state = post(client, client.get("/api/advisor/session").json(), message="نرم و ارزان برای کوه تا250گرم").json()
     assert state["question"]["kind"] == "price_unverified"
     state = post(client, state, message=answer).json()
     assert len(calls) == 1
-    assert state["phase"] == "review" and not state["requirements"]["unsupported_requirements"]
+    assert state["phase"] == "results" and not state["requirements"]["unsupported_requirements"]
     assert state["requirements"]["hard_filters"]["weight_max"] == 250
     assert state["requirements"]["preferences"]["cushion"] == "soft"
 
@@ -169,7 +165,7 @@ def test_price_consent_does_not_swallow_negative_or_qualified_answers(client, mo
 
     def extract(*args):
         calls.append(args)
-        return intent(category="hiking-shoes", preferences={"cushion": "soft"}, unsupported=["A low price"])
+        return intent(category="hiking-shoes", preferences={"cushion": "soft"}, unsupported=["price under 5 million toman"])
 
     monkeypatch.setattr(advisor_graph, "extract_turn", extract)
     state = post(client, client.get("/api/advisor/session").json(), message="کفش ارزان برای کوه").json()
@@ -196,9 +192,9 @@ def test_provider_failure_keeps_state_and_does_not_leak_details(client, monkeypa
         raise IntentUnavailable("private provider detail")
     monkeypatch.setattr(advisor_graph, "extract_turn", fail)
     response = post(client, initial, message="running")
-    assert response.status_code == 503 and "private" not in response.text
+    assert response.status_code == 200 and "private" not in response.text
     assert response.headers["cache-control"] == "no-store"
-    assert client.get("/api/advisor/session").json() == initial
+    assert client.get("/api/advisor/session").json()["version"] == initial["version"]+1
 
 
 def test_cookie_isolation_expiry_and_payload_security(client, store, monkeypatch):
@@ -270,7 +266,7 @@ def test_explicit_no_preference_text_finishes_clarification_without_another_mode
     calls = []
     monkeypatch.setattr(advisor_graph, "extract_turn", lambda *args: calls.append(1) or intent(category="running-shoes"))
     state = post(client, client.get("/api/advisor/session").json(), message="running").json()
-    assert state["question"]["kind"] == "priority"
+    assert state["phase"] == "results"
     state = post(client, state, message="ترجیح خاصی ندارم").json()
-    assert state["phase"] == "review" and len(calls) == 1
+    assert state["phase"] == "results" and len(calls) == 1
     assert state["requirements"]["preferences"] == {}

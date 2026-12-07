@@ -19,6 +19,7 @@ from pydantic import (
 
 from app.core.commerce import public_https, retailer_url
 from app.core.config import get_settings
+from app.schemas.offer_quality import PriceComparison, SellerQuality
 
 Availability = Literal["in_stock", "out_of_stock", "unknown"]
 Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
@@ -76,6 +77,8 @@ class OfferInput(BaseModel):
     sizes_available_raw: Any = None
     available_widths_raw: Any = None
     colorway: str | None = Field(default=None, max_length=240)
+    # Operator-reviewed manufacturer style; never inferred from an arbitrary store SKU.
+    manufacturer_sku: str | None = Field(default=None, min_length=1, max_length=120)
     live_verified: Literal[False] = False
     url_type: Literal["direct_product", "partner_redirect", "model_listing"] | None = None
     verification_status: str | None = Field(default=None, max_length=80)
@@ -161,6 +164,8 @@ class ConversionResponse(BaseModel):
 
 
 class OfferResponse(OfferInput):
+    quality: SellerQuality = Field(default_factory=SellerQuality)
+    price_comparison: PriceComparison | None = None
     model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
     freshness: Literal["fresh", "expired", "unknown"] = "unknown"
     observed_availability: Availability = "unknown"
@@ -184,7 +189,7 @@ class OffersQuery(BaseModel):
     width: str | None = Field(default=None, max_length=40)
     price_min: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
     price_max: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=4)
-    sort: Literal["retailer", "price", "recent", "price_toman"] = "retailer"
+    sort: Literal["retailer", "price", "recent", "price_toman", "buying"] = "retailer"
     page: int = Field(default=1, ge=1, le=10000)
     page_size: int = Field(default=20, ge=1, le=48)
 

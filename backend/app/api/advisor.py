@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.core.admin_auth import validate_origin
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.schemas.advisor import AdvisorTurn
@@ -17,8 +18,7 @@ Database = Annotated[Session, Depends(get_session)]
 
 @router.get("/session")
 def current(request: Request, response: Response, session: Database):
-    if request.headers.get("sec-fetch-site") == "cross-site":
-        raise HTTPException(403, "این درخواست از مبدأ مجاز ارسال نشده است.")
+    validate_origin(request)
     row, token = advisor.get_or_create(session, request.cookies.get(advisor.COOKIE))
     response.headers["Cache-Control"] = "no-store"
     if token:
@@ -30,10 +30,7 @@ def current(request: Request, response: Response, session: Database):
 
 @router.post("/turn")
 def advance(body: AdvisorTurn, request: Request, response: Response, session: Database):
-    origin = request.headers.get("origin")
-    allowed = {*get_settings().cors_origins, str(request.base_url).rstrip("/")}
-    if (origin and origin not in allowed) or request.headers.get("sec-fetch-site") == "cross-site":
-        raise HTTPException(403, "این درخواست از مبدأ مجاز ارسال نشده است.")
+    validate_origin(request)
     response.headers["Cache-Control"] = "no-store"
     try:
         from app.services.ai_runtime import request_scope

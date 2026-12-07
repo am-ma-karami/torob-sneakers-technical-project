@@ -58,6 +58,13 @@ def ai_analytics(request: Request, session: DB):
     return summary(session)
 
 
+@router.get("/admin/dataset")
+def dataset_quality(request: Request, session: DB):
+    from app.services.dataset_quality import report
+    require_admin(session, request)
+    return report(session)
+
+
 @router.post("/analytics/store-impressions", status_code=202)
 def store_impressions(body: ImpressionBatch, request: Request, response: Response, session: DB):
     validate_origin(request)

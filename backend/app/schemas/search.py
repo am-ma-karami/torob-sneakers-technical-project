@@ -93,6 +93,14 @@ class SearchIntent(StrictModel):
     evidence: dict[str, str] = Field(default_factory=dict, max_length=20)
 
 
+class CatalogSearchTool(SearchIntent):
+    """Propose a read-only shoe search using only source-grounded constraints.
+
+    The server validates arguments and applies SQL eligibility. No product IDs,
+    arbitrary SQL, URLs, external actions or mutations are permitted.
+    """
+
+
 class SearchRequest(StrictModel):
     model_config = ConfigDict(extra="forbid")
     q: str = Field(default="", max_length=1800)

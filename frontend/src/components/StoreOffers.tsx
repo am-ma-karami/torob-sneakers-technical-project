@@ -5,6 +5,7 @@ import { useStoreImpressions } from "../lib/storeTracking";
 import { api } from "../lib/api";
 import { formatNumber, latinDigits } from "../lib/format";
 import type { StoreOffersResult } from "../lib/types";
+import { OfferQuality } from "./OfferQuality";
 
 const originalPrice = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
@@ -38,7 +39,7 @@ export function StoreOffers({ slug }: { slug: string }) {
     queryFn: ({ signal }) => {
       const params = new URLSearchParams({
         source: "ShoeStoreLinks",
-        sort: "price_toman",
+        sort: "buying",
         page_size: "6",
         page: String(page),
       });
@@ -106,6 +107,32 @@ export function StoreOffers({ slug }: { slug: string }) {
           );
         })}
       </div>
+      {data && !query.isError && (data.market_counts.iran || 0) === 0 && (
+        <div className="store-domestic-fallback" role="status">
+          <Store size={22} aria-hidden="true" />
+          <div>
+            <h3>گزینهٔ داخلی پیدا نشد</h3>
+            <p>
+              برای این مدل هنوز فروشگاه داخلی پیدا نکرده‌ایم.
+              {(data.market_counts.foreign || 0) > 0
+                ? " لینک‌های خارجی با وضعیت موجودی خودشان در دسترس‌اند؛ ارسال به ایران را با فروشگاه بررسی کن."
+                : " فعلاً لینک فروشگاه خارجی هم در دسترس نیست."}
+            </p>
+          </div>
+          {market !== "foreign" && (data.market_counts.foreign || 0) > 0 && (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => {
+                setMarket("foreign");
+                setPage(1);
+              }}
+            >
+              دیدن فروشگاه‌های خارجی
+            </button>
+          )}
+        </div>
+      )}
       {query.isPending ? (
         <p role="status" className="store-loading">
           در حال دریافت فروشگاه‌ها…
@@ -139,6 +166,11 @@ export function StoreOffers({ slug }: { slug: string }) {
                         ? "فروشگاه داخلی"
                         : "فروشگاه خارجی"}
                     </small>
+                    {offer.store_product_title && (
+                      <small className="store-product-title" dir="auto">
+                        {offer.store_product_title}
+                      </small>
+                    )}
                   </div>
                 </div>
                 <div className="store-offer-price">
@@ -171,6 +203,7 @@ export function StoreOffers({ slug }: { slug: string }) {
                   )}
                 </div>
                 <div className="store-offer-meta">
+                  {offer.freshness === "expired" && <small>قیمت ثبت‌شده قدیمی است؛ پیش از خرید دوباره بررسی کن.</small>}
                   <span>
                     {offer.availability === "in_stock"
                       ? "موجود در آخرین بررسی"
@@ -199,6 +232,11 @@ export function StoreOffers({ slug }: { slug: string }) {
                     : "مشاهده در فروشگاه"}
                   <ArrowUpLeft size={16} aria-hidden="true" />
                 </a>
+                <OfferQuality
+                  key={`${offer.key}:${offer.checked_at || ""}`}
+                  offer={offer}
+                  slug={slug}
+                />
               </li>
             ))}
           </ul>
@@ -255,7 +293,7 @@ export function StoreOffers({ slug }: { slug: string }) {
             </div>
           )}
         </>
-      ) : (
+      ) : data && (data.market_counts.iran || 0) === 0 ? null : (
         <p className="store-empty">
           برای این مدل در این بازار فروشگاهی پیدا نشد.
         </p>

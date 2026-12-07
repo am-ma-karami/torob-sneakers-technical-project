@@ -10,8 +10,8 @@ TARGETS: dict[str, set[str] | None] = {
     "all": None,
     "intent": {"intent", "intent_guard", "merge"},
     "retrieval": {"retrieval"},
-    "conversation": {"conversation", "reference", "route"},
-    "rag": {"grounding", "grounding_guard", "fault"},
+    "conversation": {"conversation", "reference", "route", "guidance"},
+    "rag": {"grounding", "grounding_guard", "fault", "source", "price_context"},
     "pipeline": {"pipeline"},
 }
 
@@ -27,8 +27,37 @@ class IntentExpected(StrictModel):
     unsupported_pattern: str | None = None
 
 
+class GuidanceExpected(StrictModel):
+    phase: Literal["review", "clarifying", "conflict"]
+    question_count: StrictInt = Field(ge=0, le=3)
+    question_present: StrictBool
+    requirements_preserved: StrictBool
+
+
+class PriceContextExpected(StrictModel):
+    status: Literal["available", "insufficient_data"]
+    retailers: StrictInt
+    reference_median_toman: int | None
+    ratio: float | None
+    quality_category: Literal["unknown"]
+    country: None = None
+
+
 class AcceptanceExpected(StrictModel):
     accept: StrictBool
+
+
+class IntentGuardExpected(AcceptanceExpected):
+    normalized: IntentExpected | None = None
+    unsupported_exact: list[str] | None = None
+
+
+class SourceExpected(StrictModel):
+    trusted_url: StrictBool
+    eligible_snapshot: StrictBool
+    freshness: Literal["fresh", "expired", "unknown", "future"]
+    price_toman: str | None
+    reasons: list[str]
 
 
 class MergeExpected(StrictModel):
@@ -93,8 +122,10 @@ class PipelineExpected(StrictModel):
 
 def validate_expected(task, value, inp):
     models: dict[str, type[StrictModel]] = {
+        "guidance": GuidanceExpected,
+        "price_context": PriceContextExpected,
         "intent": IntentExpected,
-        "intent_guard": AcceptanceExpected,
+        "intent_guard": IntentGuardExpected,
         "merge": MergeExpected,
         "reference": RouteExpected,
         "route": RouteExpected,
@@ -104,8 +135,19 @@ def validate_expected(task, value, inp):
         "conversation": ConversationExpected,
         "fault": FaultExpected,
         "pipeline": PipelineExpected,
+        "source": SourceExpected,
     }
     models[task].model_validate(value)
+    if task == 'guidance' and (type(inp.get('decisions')) is not int or not 1 <= inp['decisions'] <= 4):
+        raise ValueError('Guidance evaluation requires 1..4 bounded decisions')
+    if task == "intent_guard" and value.get("normalized") is not None:
+        if not value["accept"]:
+            raise ValueError("Rejected intents cannot declare a normalized result")
+        validate_expected("intent", value["normalized"], inp)
+        if value.get("unsupported_exact") is None:
+            raise ValueError("Normalized contracts require the exact retained unsupported clauses")
+        if bool(value["unsupported_exact"]) != value["normalized"].get("unsupported", False):
+            raise ValueError("Unsupported clause gold disagrees with normalized outcome")
     fields: list[tuple[str, type[StrictModel]]] = [
         ("hard", HardFilters),
         ("preferences", Preferences),
@@ -156,6 +198,12 @@ def validate_expected(task, value, inp):
 
 
 def criterion_keys(task, inp, expected):
+    if task == "guidance":
+        return ["phase", "question_count", "question_present", "requirements_preserved"]
+    if task == "price_context":
+        return ["status", "retailers", "reference_median_toman", "ratio", "quality_category", "country"]
+    if task == "source":
+        return ["trusted_url", "eligible_snapshot", "freshness", "price_toman", "reasons"]
     if task == "intent":
         keys = ["hard_exact", "preferences_exact", "unsupported", "semantic_nonempty"]
         keys += [
@@ -169,7 +217,9 @@ def criterion_keys(task, inp, expected):
             if field in expected and expected[field] is not None and expected[field] != []
         ]
         return keys
-    if task in {"intent_guard", "grounding_guard"}:
+    if task == "intent_guard":
+        return ["acceptance"] + (["normalized_intent"] if expected.get("normalized") is not None else [])
+    if task == "grounding_guard":
         return ["acceptance"]
     if task == "merge":
         return ["hard", "preferences", "conflict"]

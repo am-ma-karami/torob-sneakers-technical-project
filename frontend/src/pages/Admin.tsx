@@ -13,6 +13,7 @@ import {
   Search,
   ShieldCheck,
   Activity,
+  Database,
 } from "lucide-react";
 import {
   AdminError,
@@ -25,6 +26,7 @@ import { Loading } from "../components/Shared";
 import "./admin.css";
 import { Evaluations } from "../components/admin/Evaluations";
 import { Observability } from "../components/admin/Observability";
+import { DatasetQuality } from "../components/admin/DatasetQuality";
 
 const sessionKey = ["admin", "session"];
 function defaults() {
@@ -160,6 +162,7 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
   const [params] = useSearchParams();
   const isEval = params.get("section") === "evals";
   const isObservability = params.get("section") === "observability";
+  const isDataset = params.get("section") === "dataset";
   const client = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false),
     [error, setError] = useState("");
@@ -200,7 +203,7 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
         <nav aria-label="بخش‌های مدیریت">
           <Link
             to="/admin"
-            aria-current={!isEval && !isObservability ? "page" : undefined}
+            aria-current={!isEval && !isObservability && !isDataset ? "page" : undefined}
           >
             <BarChart3 size={19} aria-hidden="true" /> آمار فروشگاه‌ها
           </Link>
@@ -215,6 +218,9 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
             aria-current={isObservability ? "page" : undefined}
           >
             <Activity size={19} aria-hidden="true" /> ردیابی و معیارهای مشاور
+          </Link>
+          <Link to="/admin?section=dataset" aria-current={isDataset ? "page" : undefined}>
+            <Database size={19} aria-hidden="true" /> کیفیت داده‌ها
           </Link>
         </nav>
         <div className="admin-account">
@@ -231,7 +237,7 @@ function AdminWorkspace({ session }: { session: AdminSession }) {
           {error && <p role="alert">{error}</p>}
         </div>
       </aside>
-      {isObservability ? (
+      {isDataset ? <DatasetQuality /> : isObservability ? (
         <Observability session={session} />
       ) : isEval ? (
         <Evaluations session={session} />

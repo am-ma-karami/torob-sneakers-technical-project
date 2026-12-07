@@ -81,11 +81,20 @@ export function ShoeCard({
               ? "هندسه + آناتومی"
               : "اندازه‌ها + آناتومی"}
           </span>
-          {s.reference_price && (
-            <span className="card-price">
-              {formatNumber(s.reference_price.amount_toman)} تومان
-              <small>قیمت مرجع</small>
-            </span>
+          {s.shopping_evidence ? (
+            <Link to={`/shoes/${s.slug}#stores`} className="card-price">
+              {s.shopping_evidence.minimum_toman != null
+                ? `از ${formatNumber(Number(s.shopping_evidence.minimum_toman))} تومان`
+                : "قیمت داخلی نیازمند بررسی"}
+              <small>مشاهدهٔ ثبت‌شدهٔ فروشگاه؛ موجودی را بررسی کن</small>
+            </Link>
+          ) : (
+            s.reference_price && (
+              <span className="card-price">
+                {formatNumber(s.reference_price.amount_toman)} تومان
+                <small>قیمت مرجع</small>
+              </span>
+            )
           )}
         </div>
         <div className="card-colors">

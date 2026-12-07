@@ -12,6 +12,8 @@ Run from the checkout root; no machine-specific absolute paths are required.
 | `make setup` | Create missing venv, install locked Python/frontend dependencies; network required, never overwrites `.env` |
 | `make doctor` | Read-only configuration/dependency/asset diagnostics, zero AI/network requests |
 | `make doctor-db` | Additionally read the configured DB/head/catalog; no migration/import |
+| `make dataset-quality` | Read-only Iranian source populations/refresh priorities/model counts; no source fetch, model call, import or embedding write |
+| `make refresh-store-prices ARGS='...'` | Bounded existing-listing source fetch; dry run by default, explicit `--apply`; new private `.local` output required; `--repeat-hours` optionally runs a local due-only process; see [commerce operations](commerce-data-2026-12-07.md) |
 | `make health` | Read running loopback API liveness/readiness; never invokes the LLM |
 | `make backend`, `make frontend` | Loopback development servers; existing DB/config required |
 | `make migrate` | Explicit Alembic upgrade; inspect target, migration chain and backup first |

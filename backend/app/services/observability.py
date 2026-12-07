@@ -10,6 +10,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
+from app.db.session import connection_options
 from app.evaluations.costs import estimate, pricing_snapshot
 from app.evaluations.dataset import source_provenance
 from app.models.observability import AITrace
@@ -17,10 +18,15 @@ from app.repositories import observability as repository
 from app.services.observability_alerts import POLICY, assess
 from app.services.observability_metrics import DEFINITIONS, summarize
 
+
 # A small independent pool prevents telemetry from occupying business DB slots.
+def telemetry_connection_options(url):
+    return connection_options(url) + " -c statement_timeout=750 -c lock_timeout=200"
+
+
 _engine = create_engine(get_settings().database_url, pool_size=2, max_overflow=0,
     pool_timeout=.25, pool_pre_ping=True,
-    connect_args={"connect_timeout": 2, "options": "-c statement_timeout=750 -c lock_timeout=200"})
+    connect_args={"connect_timeout": 2, "options": telemetry_connection_options(get_settings().database_url)})
 factory = sessionmaker(_engine, expire_on_commit=False)
 _lock = Lock()
 _health = dict(attempted=0, stored=0, failed=0)

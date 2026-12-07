@@ -16,11 +16,14 @@ services:
     restart: unless-stopped
   backend:
     image: rad-backend:local
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     build:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      DATABASE_URL: postgresql+psycopg://rad:${POSTGRES_PASSWORD}@db:5432/rad
+      DATABASE_URL: ${RUNTIME_DATABASE_URL:?Set RUNTIME_DATABASE_URL for the DML-only API role}
+      MIGRATION_DATABASE_URL: postgresql+psycopg://rad:${POSTGRES_PASSWORD}@db:5432/rad
       DATA_DIR: /data
       ENVIRONMENT: ${ENVIRONMENT:-production}
       RATE_LIMIT_BACKEND: proxy
@@ -44,7 +47,7 @@ services:
       FX_AUTO_REFRESH: "true"
       ADMIN_COOKIE_SECURE: ${ADMIN_COOKIE_SECURE:-true}
       ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
-      CORS_ORIGINS: '${CORS_ORIGINS:-["http://127.0.0.1:8080","http://localhost:8080"]}'
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set explicit JSON public HTTPS origins for production}
     depends_on:
       db:
         condition: service_healthy
@@ -55,6 +58,8 @@ services:
       retries: 15
     restart: unless-stopped
   frontend:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
       AI_PROXY_SECRET: ${AI_PROXY_SECRET:?Set a separate private AI_PROXY_SECRET}
     build:

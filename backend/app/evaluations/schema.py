@@ -5,7 +5,7 @@ from pydantic import Field, StrictBool, model_validator
 
 from app.schemas.search import StrictModel
 
-EVALUATOR_VERSION = "rad-evaluator-v4"
+EVALUATOR_VERSION = "rad-evaluator-v6-outcome-contracts"
 SCORE_VERSION = "task-family-exact-v3"
 
 
@@ -37,6 +37,9 @@ class EvalCase(StrictModel):
         "conversation",
         "fault",
         "pipeline",
+        "source",
+        "guidance",
+        "price_context",
     ]
     title: str = Field(min_length=1, max_length=200)
     tags: list[str] = Field(min_length=1, max_length=12)
@@ -91,7 +94,7 @@ class RunInput(StrictModel):
     mode: Literal["contract", "live"] = "contract"
     profile: Literal["smoke", "regression", "holdout", "all"] = "smoke"
     repetitions: int = Field(default=1, ge=1, le=3, strict=True)
-    max_calls: int = Field(default=0, ge=0, le=120, strict=True)
+    max_calls: int = Field(default=0, ge=0, le=160, strict=True)
     target: Literal["all", "intent", "retrieval", "conversation", "rag", "pipeline"] = "all"
     baseline_id: UUID | None = None
     case_ids: list[str] | None = Field(default=None, min_length=1, max_length=150)

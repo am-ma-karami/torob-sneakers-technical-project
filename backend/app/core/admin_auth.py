@@ -46,7 +46,7 @@ def check_password(password: str, stored: str | None) -> bool:
 
 def validate_origin(request: Request):
     origin = request.headers.get("origin")
-    allowed = {str(request.base_url).rstrip("/"), *get_settings().cors_origins}
+    allowed = set(get_settings().cors_origins)
     if (origin and origin not in allowed) or request.headers.get("sec-fetch-site") == "cross-site":
         raise HTTPException(403, "درخواست از مبدأ مجاز ارسال نشده است")
 
@@ -84,18 +84,19 @@ def require_admin(session, request: Request):
 def require_csrf(request: Request):
     validate_origin(request)
     expected = csrf_token(request.cookies.get(ADMIN_COOKIE, ""))
-    if not hmac.compare_digest(request.headers.get("x-csrf-token", ""), expected):
+    if not hmac.compare_digest(request.headers.get("x-csrf-token", "").encode(), expected.encode()):
         raise HTTPException(403, "درخواست معتبر نیست؛ دوباره وارد شوید")
 
 
 def login(session, request: Request, username: str, password: str, response):
     validate_origin(request)
     now = datetime.now(timezone.utc)
-    # Persistent per-account and per-peer limits; forwarded headers are deliberately ignored.
+    from app.core.security import client_address
+    # Forwarded identity is usable only with the edge's constant-time verified key.
     keys = sorted(
         [
             digest("account:" + username),
-            digest("peer:" + (request.client.host if request.client else "unknown")),
+            digest("peer:" + client_address(request)),
         ]
     )
     throttles = []

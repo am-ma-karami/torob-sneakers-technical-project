@@ -37,6 +37,13 @@ Run `make backend` and `make frontend` in separate terminals. Vite proxies `/api
 
 ## Docker execution
 
+Before a production start, follow [HTTP/security setup](http-security.md): provision
+a separate DML-only API role, set `RUNTIME_DATABASE_URL`, exact HTTPS `CORS_ORIGINS`,
+secure cookies and private hash/proxy secrets. Compose uses a separate migration
+identity. Owner/superuser runtime connections now fail production startup. For a
+loopback-only Docker preview, explicitly select `ENVIRONMENT=development`, local8080
+origins and non-secure local cookies; do not expose that preview publicly.
+
 The compose default starts db, backend and frontend. The backend waits for PostgreSQL health, migrates, then starts the API. Its liveness health check enables the frontend and import job; catalog readiness stays empty until data is imported. After `docker compose up --build -d`, run `docker compose --profile tools run --rm importer`. Imports do not run on every API startup. There is no public database port or import API. No raw archive is baked into images.
 
 Backend runs as UID 10001. Frontend uses an unprivileged Nginx image on port 8080. PostgreSQL uses the pgvector PostgreSQL 18 image and a persistent volume. Existing volumes from the former Alpine image require a reviewed logical backup/restore into a separate compatible volume; don't switch their base image blindly. `docker compose down` preserves the database volume; do not add `--volumes` unless intentionally deleting development data. The compose database is distinct from the host project-local PostgreSQL cluster. Optional offline embeddings are run separately; HTTP workers don't download model weights.

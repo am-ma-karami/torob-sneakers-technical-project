@@ -1,6 +1,11 @@
 PYTHON := .venv/bin/python
 export PYTHONPATH := backend
 .PHONY: setup migrate import backend frontend test test-backend test-frontend test-e2e lint build architecture secrets doctor doctor-db health eval-offline eval-live check rates import-stores embeddings embeddings-status
+.PHONY: dataset-quality verify-retrieval
+verify-retrieval:
+	HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $(PYTHON) scripts/verify_retrieval.py --encoders
+dataset-quality:
+	$(PYTHON) -m app.services.dataset_quality
 setup:
 	@test -d .venv || python3 -m venv .venv
 	$(PYTHON) -m pip install -r requirements.lock
@@ -11,7 +16,7 @@ migrate:
 import:
 	$(PYTHON) -m app.importers.catalog
 backend:
-	.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+	.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --no-proxy-headers
 frontend:
 	npm --prefix frontend run dev
 architecture:
@@ -53,3 +58,8 @@ embeddings:
 	$(PYTHON) -m app.embeddings --apply $(ARGS)
 embeddings-status:
 	$(PYTHON) -m app.embeddings --status
+
+.PHONY: refresh-store-prices
+# Dry run by default; --apply is explicit. Raw reports stay in a new .local directory.
+refresh-store-prices:
+	$(PYTHON) -m app.importers.refresh_stores $(ARGS)

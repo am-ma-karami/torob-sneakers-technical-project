@@ -4,7 +4,9 @@ from typing import Any
 
 from sqlalchemy import and_, case, func, not_, or_, select
 
+from app.core.config import get_settings
 from app.models.catalog import Offer
+from app.repositories.offer_quality import latest_evidence
 from app.schemas.offers import OffersQuery
 from app.services.exchange_rates import rates_from_session
 from app.services.offers import present_offer
@@ -53,23 +55,48 @@ def list_offers(session, shoe_id: int, query: OffersQuery):
         ],
         else_=None,
     )
+    from datetime import timedelta
+
+    fresh_currencies = [
+        "IRT",
+        "IRR",
+        *[
+            currency
+            for currency, quote in rates.items()
+            if now - timedelta(hours=get_settings().fx_stale_hours) <= quote.fetched_at <= now
+        ],
+    ]
+    buyable = and_(
+        Offer.checked_at <= now,
+        Offer.checked_at >= now - timedelta(hours=24),
+        Offer.expires_at > now,
+        Offer.availability == "in_stock",
+        Offer.price > 0,
+        Offer.currency.in_(fresh_currencies),
+        Offer.payload["url_type"].astext == "direct_product",
+        Offer.payload["match_status"].astext.in_(["reviewed_exact_model", "product_title"]),
+    )
     orders: dict[str, list[Any]] = {
         "price": [Offer.price],
         "recent": [Offer.checked_at.desc().nullslast()],
         "retailer": [Offer.retailer_id, Offer.source],
         "price_toman": [toman_price.asc().nullslast(), Offer.retailer_id],
+        "buying": [case((buyable, 0), else_=1), toman_price.asc().nullslast(), Offer.retailer_id],
     }
     order = orders[query.sort]
-    rows = session.scalars(
-        select(Offer)
-        .where(*where)
-        .order_by(*order, Offer.key)
-        .offset((query.page - 1) * query.page_size)
-        .limit(query.page_size)
+    rows = list(
+        session.scalars(
+            select(Offer)
+            .where(*where)
+            .order_by(*order, Offer.key)
+            .offset((query.page - 1) * query.page_size)
+            .limit(query.page_size)
+        )
     )
+    quality = latest_evidence(session, [o.key for o in rows])
     return dict(
         shoe_id=shoe_id,
-        items=[present_offer(o, now, rates) for o in rows],
+        items=[present_offer(o, now, rates, quality.get(o.key)) for o in rows],
         total=total,
         page=query.page,
         page_size=query.page_size,

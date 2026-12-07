@@ -1,0 +1,38 @@
+{
+  "checkpoint": "2026-12-07",
+  "timezone": "Asia/Tehran",
+  "scope": ["domestic_snapshot_refresh", "observed_price_comparison"],
+  "domestic": {
+    "selected_models": 30,
+    "planned_pages": 69,
+    "captured_pages": 66,
+    "failed_requests": 3,
+    "updated_existing_offers": 45,
+    "updated_models": 26,
+    "fresh_in_stock_positive_price_models": 21,
+    "same_day_eligible_models_before_refresh": 0,
+    "quality_evidence_captures": 45,
+    "quarantined_existing_offers": 9,
+    "remaining_review_or_unreachable": 15,
+    "new_domestic_links": 0,
+    "linked_models": 379,
+    "models_without_domestic_link": 788
+  },
+  "foreign": {
+    "refreshed_existing_offers": 2,
+    "new_offers": 3,
+    "comparison_model": "adidas-adizero-evo-sl",
+    "usable_observations": 4,
+    "store_domains": 3,
+    "domestic_offers_with_available_comparison": 3,
+    "comparison_scope": "model_level_size_color_unverified",
+    "sample_reference_median_toman": 30985726,
+    "sample_domestic_ratios": [1.3196, 1.452, 1.2583],
+    "quality_category": "unknown",
+    "country": null
+  },
+  "all_research": {"planned": 87, "attempted": 85, "captured": 72, "errors": 13, "skipped": 2},
+  "catalog": {"shoes": 1167, "measurements": 27048, "variants": 3845, "offers": 13130, "preserved_prior_offer_keys": 13127, "store_link_rows": 8306, "iranian_store_link_rows": 928, "foreign_store_link_rows": 7378},
+  "operations": {"local_refresh_workers_alive": 4, "interval_hours": 6, "initial_delay": true, "future_scheduled_cycle_verified": false, "reboot_persistent": false, "runtime_fx_auto_refresh": true, "fx_currencies_refreshed": ["USD", "EUR", "GBP", "AUD"]},
+  "checks": {"backend_tests_passed": 708, "frontend_tests_passed": 48, "scoped_browser_tests_passed": 15, "offline_contracts_passed": 162, "offline_contracts_selected": 162, "offline_run_id": "4b55d74c-c897-4a9c-b2e2-ee7006e68a99", "main_ui_widths_verified": [1440, 390], "paid_calls": 0, "full_live_gate_verified": false, "vector_writes": 0, "new_migrations": 0, "new_dependencies": 0, "committed": false, "pushed": false}
+}

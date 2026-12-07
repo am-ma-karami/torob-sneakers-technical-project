@@ -60,7 +60,7 @@ def get_or_create(session, token):
         return row, None
     repository.purge_expired(session, now)
     new_token = secrets.token_urlsafe(32)
-    row = AdvisorSession(token_hash=token_hash(new_token), version=0, state=advisor_graph.initial_state(),
+    row = AdvisorSession(token_hash=token_hash(new_token), version=0, state=advisor_graph.initial_state(guided=True),
                          expires_at=now + timedelta(seconds=TTL_SECONDS))
     session.add(row)
     session.commit()
@@ -104,9 +104,10 @@ def turn(session, token, request):
         payload={"digest": digest, "version": request.version})
     session.add(operation)
     saved = deepcopy(row.state)
+    saved["guided"] = True
     session.commit()  # release the row lock BEFORE graph/provider work
     try:
-        state = (advisor_graph.initial_state() if request.action == "reset" else
+        state = (advisor_graph.initial_state(guided=True) if request.action == "reset" else
                  advisor_graph.run(saved, request.model_dump(mode="json"), session, known_brands(session), owner=hashed))
         if request.action != "reset":
             state["turns"] += 1

@@ -1,12 +1,23 @@
 # RAD evaluation experiments
 
-Revised v6.1 on 2026-12-02. See [Persian language coverage and release policy](eval-language-coverage.md). The protected admin module is `/admin?section=evals`.
+Current default **v6.6 (2026-12-05)**:274 cases,162 free contracts and112 live
+cases (full predicted maximum121 provider calls). Evaluatorv6-outcome-contracts;
+score formula remains task-family-exact-v3. All consumed v6.1–v6.5 cases/splits are
+preserved. New golds explicitly check normalized retained fields/unsupported clauses,
+shopping language, the3-question budget and price-evidence boundaries. The panel
+includes a dataset card with input/gold examples and pending independent review.
+See [current shopping/verification delivery](shopping-readiness-2026-12-05.md):
+162/162 free; latest full live111/112 gateFAIL before final repair, then12/12
+focused v6.6 trials. There is no full passing v6.6 live run. Prior full/focused
+runs are retained individually, never stitched into a fictional full pass.
+
+The protected admin module is `/admin?section=evals`.
 This is a task-specific evaluation harness around the existing SQL/retrieval,
 LangChain and LangGraph implementation. It does not add another model framework.
 
 Historical v6 measurements (preserved): [language validation2026-12-02](eval-language-validation-2026-12-02.json):108/108 free contracts; full actual-model104/110,6 target errors, macro99.14, gate fail. This is a failing baseline, not a release approval.
 
-Current v6.1 free contracts116/116 pass. [Daily-use repair evidence](advisor-daily-validation-2026-12-02.json) records focused real-model checks only; no complete v6.1 live baseline is claimed.
+Historical v6.1 free contracts116/116 pass. [Daily-use repair evidence](advisor-daily-validation-2026-12-02.json) records focused real-model checks only; no complete v6.1 live baseline is claimed.
 
 ## Observability and metric validation
 
@@ -19,8 +30,8 @@ accuracy. Source/reference freezing and pending independent human review are exp
 
 Automatic evaluations are **contract-only and send no provider requests**. A live
 Metis run must be started by an authenticated admin using the panel's live mode
-and an explicit limit of 1–120 provider admissions. The panel defaults to the live
-regression suite; case/call counts are calculated from the selected version in the panel. The current v6.1 full all-profile run has111 cases and at most120 calls for one repetition. The live smoke
+and an explicit limit of 1–160 provider admissions. The panel defaults to the live
+regression suite; case/call counts are calculated from the selected version in the panel. The current v6.6 full all-profile run has112 cases and at most121 calls for one repetition. The live smoke
 suite has 8 cases and a maximum prediction of 10 calls. Repetitions are 1–3; the
 budget applies to the entire run, not each case. A budget below the predicted
 maximum is allowed and visibly warns that coverage may be incomplete.

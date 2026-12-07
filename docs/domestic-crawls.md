@@ -1,5 +1,10 @@
 # Reviewed domestic retailer crawls
 
+For listing quality/country evidence, the newer schema011 and optional individually
+reviewed replica intake, see [offer-quality.md](offer-quality.md). The default
+original-claim and exact-identity guards below remain unchanged; no pending batch
+has been automatically approved.
+
 Nine supplied 2026-11-26/27 crawl packages supplement, rather than replace, the
 existing `ShoeStoreLinks` feed. The website and admin funnel already consume that
 source, so no schema migration or new frontend production component is needed.

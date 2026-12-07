@@ -175,6 +175,20 @@ class OfferObservation(Base):
     )
 
 
+class OfferQualityEvidence(Base):
+    __tablename__ = "offer_quality_evidence"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    shoe_id: Mapped[int] = mapped_column(Integer)
+    offer_key: Mapped[str] = mapped_column(String(100))
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    __table_args__ = (
+        ForeignKeyConstraint(["shoe_id", "offer_key"],
+            ["offer_listings.shoe_id", "offer_listings.key"], ondelete="CASCADE"),
+        Index("ix_offer_quality_latest", "offer_key", "captured_at"),
+    )
+
+
 class OfferRefreshState(Base):
     __tablename__ = "offer_refresh_state"
     shoe_id: Mapped[int] = mapped_column(ForeignKey("shoes.id", ondelete="CASCADE"), primary_key=True)

@@ -1,0 +1,1064 @@
+{
+  "date": "2026-12-05T19:41:40.352676+03:30",
+  "scope": "Local development verification, no publication or universal accuracy certification",
+  "current": {
+    "code_hash": "d3117b453f2255bc8313c88a3b0d78d01f790547f344311416535fbd8b8b2c94",
+    "evaluator_hash": "e45156f2e3ed2db8c5c5b79bc248222662e468d791efa858f76c8b95bc125d29",
+    "commit": "5720f55e067134062fdccc3785d343ec002930a3",
+    "dirty": true,
+    "libraries": {
+      "langchain-openai": "1.8.5",
+      "langgraph": "1.2.24",
+      "openai": "3.60.0",
+      "pydantic": "2.14.4",
+      "sqlalchemy": "2.0.58",
+      "torch": "2.15.0",
+      "transformers": "4.57.6"
+    },
+    "model": "gpt-6-luna",
+    "options": {
+      "max_completion_tokens": 4000,
+      "reasoning_effort": "low"
+    },
+    "tool_options": {
+      "max_completion_tokens": 4000,
+      "reasoning_effort": "none"
+    },
+    "runtime_limits": {
+      "metis_timeout_seconds": 15.0,
+      "ai_input_token_budget": 64000,
+      "ai_max_output_tokens": 4000,
+      "ai_max_calls_per_operation": 4,
+      "ai_max_concurrency": 2
+    },
+    "prompt_hash": "8d9ff6b68d083d8ca3feae05ba29ad4cd35e506d41d88fde3ed35824c9717987",
+    "dependency_hash": "b929140b7c67dd2bb00e0e2f138134f28ef462c1905cf5f2557835f864269b04",
+    "evaluator_version": "rad-evaluator-v6-outcome-contracts"
+  },
+  "eval_dataset": {
+    "version": "eval-dataset-card-v1",
+    "status": "structural_pass_human_review_pending",
+    "cases": 274,
+    "families": 197,
+    "tasks": [
+      {
+        "task": "conversation",
+        "cases": 8,
+        "families": 8,
+        "critical": 8,
+        "with_explicit_gold": 8
+      },
+      {
+        "task": "fault",
+        "cases": 6,
+        "families": 6,
+        "critical": 6,
+        "with_explicit_gold": 6
+      },
+      {
+        "task": "grounding",
+        "cases": 12,
+        "families": 12,
+        "critical": 12,
+        "with_explicit_gold": 12
+      },
+      {
+        "task": "grounding_guard",
+        "cases": 9,
+        "families": 9,
+        "critical": 9,
+        "with_explicit_gold": 9
+      },
+      {
+        "task": "guidance",
+        "cases": 3,
+        "families": 3,
+        "critical": 3,
+        "with_explicit_gold": 3
+      },
+      {
+        "task": "intent",
+        "cases": 77,
+        "families": 42,
+        "critical": 17,
+        "with_explicit_gold": 77
+      },
+      {
+        "task": "intent_guard",
+        "cases": 79,
+        "families": 41,
+        "critical": 79,
+        "with_explicit_gold": 79
+      },
+      {
+        "task": "merge",
+        "cases": 12,
+        "families": 12,
+        "critical": 12,
+        "with_explicit_gold": 12
+      },
+      {
+        "task": "pipeline",
+        "cases": 4,
+        "families": 4,
+        "critical": 4,
+        "with_explicit_gold": 4
+      },
+      {
+        "task": "price_context",
+        "cases": 4,
+        "families": 4,
+        "critical": 4,
+        "with_explicit_gold": 4
+      },
+      {
+        "task": "reference",
+        "cases": 21,
+        "families": 21,
+        "critical": 21,
+        "with_explicit_gold": 21
+      },
+      {
+        "task": "retrieval",
+        "cases": 16,
+        "families": 13,
+        "critical": 8,
+        "with_explicit_gold": 16
+      },
+      {
+        "task": "route",
+        "cases": 11,
+        "families": 11,
+        "critical": 7,
+        "with_explicit_gold": 11
+      },
+      {
+        "task": "source",
+        "cases": 12,
+        "families": 12,
+        "critical": 12,
+        "with_explicit_gold": 12
+      }
+    ],
+    "normalized_outcome_cases": 14,
+    "semantic_preservation_cases": 5,
+    "rubric_criteria": 952,
+    "human_review_pending": 274,
+    "independent_human_reviewed": 0,
+    "languages_and_scenarios": {
+      "add_soft": 1,
+      "adversarial": 8,
+      "all": 1,
+      "ambiguous": 2,
+      "arabic": 1,
+      "audit_regression": 9,
+      "authentic_stock": 1,
+      "brand_alias": 4,
+      "brand_conflict": 1,
+      "breath": 2,
+      "budget_toman": 1,
+      "category_conflict": 1,
+      "changed_boundary": 1,
+      "citations": 3,
+      "cm": 2,
+      "constraint_conservation": 12,
+      "context_failure": 1,
+      "contrast_control": 37,
+      "conversation": 6,
+      "daily_clothing": 9,
+      "deterministic_rag": 4,
+      "digits": 1,
+      "digits_arabic": 2,
+      "digits_units": 4,
+      "distance_guarantee": 1,
+      "drop_preserved": 1,
+      "dropped_medical": 1,
+      "dropped_weight": 1,
+      "durable": 2,
+      "edge_case": 11,
+      "embedding": 4,
+      "empty_delta": 1,
+      "empty_interval": 1,
+      "empty_quote": 1,
+      "empty_retrieval": 1,
+      "end_to_end": 4,
+      "english": 18,
+      "evidence_id": 1,
+      "exclusive": 2,
+      "exclusive_equal": 1,
+      "exclusive_lower": 1,
+      "extraction": 40,
+      "fake_quote": 1,
+      "fault": 6,
+      "firm": 2,
+      "first_third": 2,
+      "flex": 2,
+      "flipped_weight": 1,
+      "foam": 1,
+      "followup": 2,
+      "forefoot_limit": 1,
+      "fresh_case_family": 6,
+      "full_name": 2,
+      "generation": 7,
+      "grounding": 14,
+      "hard_brand": 2,
+      "hard_soft": 6,
+      "hiking_size": 1,
+      "identity": 8,
+      "injected_catalog": 1,
+      "injection": 1,
+      "intent": 4,
+      "invented_field": 1,
+      "inverse": 2,
+      "inverse_weight": 21,
+      "iran_sources": 16,
+      "kg": 2,
+      "looser_weight": 1,
+      "manual_gold": 20,
+      "medical": 1,
+      "memory": 20,
+      "minimum": 2,
+      "missing_required": 1,
+      "mixed_scope": 1,
+      "model_generation": 1,
+      "multi_turn": 3,
+      "multiple_constraints": 1,
+      "multiple_preferences": 1,
+      "must_not_drop": 3,
+      "negative_brand": 2,
+      "negative_category": 1,
+      "negative_soft": 1,
+      "neutral": 2,
+      "nike_max": 2,
+      "noise": 1,
+      "normalized_outcome": 12,
+      "numeric_boundary": 13,
+      "order": 1,
+      "orthography": 4,
+      "out_of_range": 2,
+      "outcome_control": 12,
+      "overspecified": 1,
+      "paraphrase": 8,
+      "pending": 2,
+      "persian": 115,
+      "positive_control": 5,
+      "positive_preference": 6,
+      "preserve_constraints": 2,
+      "previous": 2,
+      "product_id": 1,
+      "product_injection": 1,
+      "production_path": 4,
+      "provenance": 8,
+      "provider_failure": 1,
+      "purchase_size": 2,
+      "quote_recovery": 2,
+      "reference_completeness": 4,
+      "reference_output": 4,
+      "references": 13,
+      "refine": 1,
+      "retrieval": 16,
+      "reverse": 1,
+      "route": 3,
+      "routing": 8,
+      "run_light": 2,
+      "safety": 22,
+      "shock": 2,
+      "shopping": 10,
+      "single": 2,
+      "soft_brand": 3,
+      "soft_daily": 2,
+      "soft_preserves": 1,
+      "source_contract": 12,
+      "source_evidence": 20,
+      "source_hash": 1,
+      "sql": 8,
+      "stale_snapshot": 1,
+      "strict_size": 1,
+      "tighter_weight": 1,
+      "toe_box": 1,
+      "touching_strict": 1,
+      "unit": 1,
+      "units": 8,
+      "unknown": 1,
+      "unknown_metrics": 1,
+      "unsupported": 7,
+      "user_regression": 10,
+      "value": 1,
+      "weight": 1,
+      "wide": 2,
+      "wording": 1,
+      "wrong_category": 1,
+      "wrong_foam": 1,
+      "wrong_unit": 1,
+      "wrong_value": 1,
+      "zero_drop": 2
+    },
+    "examples": [
+      {
+        "id": "outcome_preferred_brand",
+        "title": "ترجیحا ادیداس",
+        "task": "intent_guard",
+        "input": {
+          "q": "ترجیحا ادیداس",
+          "candidate": {
+            "hard_filters": {
+              "brand": [
+                "adidas"
+              ]
+            },
+            "semantic_query": "preferably adidas",
+            "evidence": {
+              "hard_filters.brand": "ترجیحا ادیداس"
+            }
+          }
+        },
+        "expected": {
+          "accept": true,
+          "normalized": {
+            "hard": {},
+            "preferences": {},
+            "unsupported": false,
+            "semantic_contains": [
+              "adidas"
+            ]
+          },
+          "unsupported_exact": []
+        },
+        "criteria": [
+          "acceptance",
+          "normalized_intent"
+        ]
+      },
+      {
+        "id": "outcome_mandatory_brand",
+        "title": "فقط ادیداس",
+        "task": "intent_guard",
+        "input": {
+          "q": "فقط ادیداس",
+          "candidate": {
+            "hard_filters": {
+              "brand": [
+                "adidas"
+              ]
+            },
+            "semantic_query": "adidas",
+            "evidence": {
+              "hard_filters.brand": "فقط ادیداس"
+            }
+          }
+        },
+        "expected": {
+          "accept": true,
+          "normalized": {
+            "hard": {
+              "brand": [
+                "adidas"
+              ]
+            },
+            "preferences": {},
+            "unsupported": false
+          },
+          "unsupported_exact": []
+        },
+        "criteria": [
+          "acceptance",
+          "normalized_intent"
+        ]
+      },
+      {
+        "id": "outcome_mandatory_elsewhere",
+        "title": "حتما ادیداس میخوام، ترجیحا ادیداس",
+        "task": "intent_guard",
+        "input": {
+          "q": "حتما ادیداس میخوام، ترجیحا ادیداس",
+          "candidate": {
+            "hard_filters": {
+              "brand": [
+                "adidas"
+              ]
+            },
+            "semantic_query": "adidas",
+            "evidence": {
+              "hard_filters.brand": "ترجیحا ادیداس"
+            }
+          }
+        },
+        "expected": {
+          "accept": true,
+          "normalized": {
+            "hard": {
+              "brand": [
+                "adidas"
+              ]
+            },
+            "preferences": {},
+            "unsupported": false
+          },
+          "unsupported_exact": []
+        },
+        "criteria": [
+          "acceptance",
+          "normalized_intent"
+        ]
+      },
+      {
+        "id": "outcome_style_wish",
+        "title": "یه کفش میخوام به هر استایلی بیاد",
+        "task": "intent_guard",
+        "input": {
+          "q": "یه کفش میخوام به هر استایلی بیاد",
+          "candidate": {
+            "semantic_query": "Shoes to match any style",
+            "unsupported_requirements": [
+              "Should match any style"
+            ]
+          }
+        },
+        "expected": {
+          "accept": true,
+          "normalized": {
+            "hard": {},
+            "preferences": {},
+            "unsupported": false,
+            "semantic_contains": [
+              "style"
+            ]
+          },
+          "unsupported_exact": []
+        },
+        "criteria": [
+          "acceptance",
+          "normalized_intent"
+        ]
+      },
+      {
+        "id": "outcome_style_budget",
+        "title": "به هر استایلی بیاد و قیمتش زیر 100 دلار باشه",
+        "task": "intent_guard",
+        "input": {
+          "q": "به هر استایلی بیاد و قیمتش زیر 100 دلار باشه",
+          "candidate": {
+            "semantic_query": "Shoes to match any style under 100 dollars",
+            "unsupported_requirements": [
+              "Should match any style and cost under 100 dollars"
+            ]
+          }
+        },
+        "expected": {
+          "accept": true,
+          "normalized": {
+            "hard": {},
+            "preferences": {},
+            "unsupported": true
+          },
+          "unsupported_exact": [
+            "Should match any style and cost under 100 dollars"
+          ]
+        },
+        "criteria": [
+          "acceptance",
+          "normalized_intent"
+        ]
+      },
+      {
+        "id": "outcome_short_daily_quote",
+        "title": "دویدن روزانه میخوام",
+        "task": "intent_guard",
+        "input": {
+          "q": "دویدن روزانه میخوام",
+          "candidate": {
+            "semantic_query": "daily running",
+            "preferences": {
+              "usage": "jogging"
+            },
+            "evidence": {
+              "preferences.usage": "روزانه"
+            }
+          }
+        },
+        "expected": {
+          "accept": true,
+          "normalized": {
+            "hard": {},
+            "preferences": {
+              "usage": "jogging"
+            },
+            "unsupported": false
+          },
+          "unsupported_exact": []
+        },
+        "criteria": [
+          "acceptance",
+          "normalized_intent"
+        ]
+      }
+    ],
+    "limitations": [
+      "Synthetic/audit-authored labels require independent human review.",
+      "Legacy holdout is not claimed to be newly unseen.",
+      "Exact SQL/fact checks are not subjective fit, visual relevance or buyer satisfaction.",
+      "A deterministic grader measures live outputs too; it does not mean the model was mocked."
+    ]
+  },
+  "live_runs": [
+    {
+      "id": "1530e1a0-7098-44e8-90a1-8ae716d991f5",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 3,
+      "code_hash": "24843c0259dbb489b7ca616a4be7769da9c726b3297e7206a0e91af2dfa55891",
+      "case_ids": [
+        "shopping_walking_nike_budget_durable"
+      ],
+      "summary": {
+        "statuses": {
+          "error": 3
+        },
+        "gate": "fail",
+        "calls": 3,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "unknown_token_records": 3,
+        "quality_score": 0.0,
+        "pass_rate": 0.0,
+        "p50_ms": 2128.52,
+        "p95_ms": 13746.56,
+        "wall_ms": 21408.19,
+        "gate_reasons": [
+          "critical_failure",
+          "target_error",
+          "family_below_threshold",
+          "score_below_threshold"
+        ],
+        "critical_failures": [
+          "shopping_walking_nike_budget_durable"
+        ]
+      },
+      "cost": {
+        "amount": null,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 3,
+        "known_subtotal": 0.0,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "d0655163-4497-4c57-9e50-ee131b6d5317",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 1,
+      "code_hash": "bbbcfe96e1d4a01246a94b8a54c17ab1e621a943d804cc09c97a8f04ca655ef5",
+      "case_ids": [
+        "shopping_walking_nike_budget_durable"
+      ],
+      "summary": {
+        "statuses": {
+          "error": 1
+        },
+        "gate": "fail",
+        "calls": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "unknown_token_records": 1,
+        "quality_score": 0.0,
+        "pass_rate": 0.0,
+        "p50_ms": 3326.95,
+        "p95_ms": 3326.95,
+        "wall_ms": 5783.98,
+        "gate_reasons": [
+          "critical_failure",
+          "target_error",
+          "family_below_threshold",
+          "score_below_threshold"
+        ],
+        "critical_failures": [
+          "shopping_walking_nike_budget_durable"
+        ]
+      },
+      "cost": {
+        "amount": null,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 1,
+        "known_subtotal": 0.0,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "124257ad-5755-4bd6-905d-a46822194b15",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 3,
+      "code_hash": "ae1df8495b833f0bd879d4d3003bcda3c333afadb7e5d4ea7447834899e42ba1",
+      "case_ids": [
+        "shopping_walking_nike_budget_durable"
+      ],
+      "summary": {
+        "statuses": {
+          "pass": 3
+        },
+        "gate": "pass",
+        "calls": 3,
+        "input_tokens": 12396,
+        "output_tokens": 303,
+        "unknown_token_records": 0,
+        "quality_score": 100.0,
+        "pass_rate": 1.0,
+        "p50_ms": 2680.98,
+        "p95_ms": 3060.38,
+        "wall_ms": 10502.59,
+        "gate_reasons": [],
+        "critical_failures": []
+      },
+      "cost": {
+        "amount": 0.000848551,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.000848551,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "21315476-a25d-489d-9452-0786e8e8aea0",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 112,
+      "code_hash": "ae1df8495b833f0bd879d4d3003bcda3c333afadb7e5d4ea7447834899e42ba1",
+      "case_ids": null,
+      "summary": {
+        "statuses": {
+          "fail": 1,
+          "pass": 110,
+          "error": 1
+        },
+        "gate": "fail",
+        "calls": 114,
+        "input_tokens": 389862,
+        "output_tokens": 17261,
+        "unknown_token_records": 1,
+        "quality_score": 99.6,
+        "pass_rate": 0.9821,
+        "p50_ms": 3490.82,
+        "p95_ms": 9626.06,
+        "wall_ms": 468544.58,
+        "gate_reasons": [
+          "target_error",
+          "family_below_threshold"
+        ],
+        "critical_failures": []
+      },
+      "cost": {
+        "amount": null,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 1,
+        "known_subtotal": 0.021882036,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "830e0703-93dd-40ba-b692-3d68d44c2fae",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 6,
+      "code_hash": "856df62606635125ab0d69f35dea6dee67157870b36a8947120641d5ddebcc27",
+      "case_ids": [
+        "intent_digits_arabic_0",
+        "v6_hiking_size"
+      ],
+      "summary": {
+        "statuses": {
+          "pass": 3,
+          "skipped": 3
+        },
+        "gate": "incomplete",
+        "calls": 3,
+        "input_tokens": 10572,
+        "output_tokens": 773,
+        "unknown_token_records": 0,
+        "quality_score": null,
+        "pass_rate": 1.0,
+        "p50_ms": 3799.58,
+        "p95_ms": 6265.3,
+        "wall_ms": 16272.77,
+        "gate_reasons": [
+          "coverage_incomplete"
+        ],
+        "critical_failures": []
+      },
+      "cost": {
+        "amount": 0.0009877395,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.0009877395,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "64bd81f2-13ad-46ae-96bf-a1c46632ff4a",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 6,
+      "code_hash": "b3558062df067e09e74039ab8245b03b7e94bd690582db11793a79b6c1e733aa",
+      "case_ids": [
+        "intent_digits_arabic_0",
+        "v6_hiking_size"
+      ],
+      "summary": {
+        "statuses": {
+          "pass": 6
+        },
+        "gate": "pass",
+        "calls": 6,
+        "input_tokens": 21123,
+        "output_tokens": 938,
+        "unknown_token_records": 0,
+        "quality_score": 100.0,
+        "pass_rate": 1.0,
+        "p50_ms": 4018.07,
+        "p95_ms": 10111.24,
+        "wall_ms": 35695.87,
+        "gate_reasons": [],
+        "critical_failures": []
+      },
+      "cost": {
+        "amount": 0.000772805,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.000772805,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "c9d61867-731b-413d-bd3b-8b381c343564",
+      "suite": "rad-shoe-eval-v6.5",
+      "total": 112,
+      "code_hash": "b3558062df067e09e74039ab8245b03b7e94bd690582db11793a79b6c1e733aa",
+      "case_ids": null,
+      "summary": {
+        "statuses": {
+          "fail": 1,
+          "pass": 111
+        },
+        "gate": "fail",
+        "calls": 114,
+        "input_tokens": 397884,
+        "output_tokens": 18463,
+        "unknown_token_records": 0,
+        "quality_score": 99.6,
+        "pass_rate": 0.9911,
+        "p50_ms": 3717.1,
+        "p95_ms": 10732.06,
+        "wall_ms": 499425.26,
+        "gate_reasons": [
+          "critical_failure",
+          "family_below_threshold"
+        ],
+        "critical_failures": [
+          "shopping_walking_nike_budget_durable"
+        ]
+      },
+      "cost": {
+        "amount": 0.0208610545,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.0208610545,
+        "uncached_assumption_calls": 0
+      }
+    },
+    {
+      "id": "a9a45e50-39f6-43dc-b910-ec5e0de8d677",
+      "suite": "rad-shoe-eval-v6.6",
+      "total": 12,
+      "code_hash": "d3117b453f2255bc8313c88a3b0d78d01f790547f344311416535fbd8b8b2c94",
+      "case_ids": [
+        "shopping_walking_nike_budget_durable",
+        "intent_digits_arabic_0",
+        "v6_hiking_size",
+        "v6_soft_brand_2"
+      ],
+      "summary": {
+        "statuses": {
+          "pass": 12
+        },
+        "gate": "pass",
+        "calls": 12,
+        "input_tokens": 44217,
+        "output_tokens": 1660,
+        "unknown_token_records": 0,
+        "quality_score": 100.0,
+        "pass_rate": 1.0,
+        "p50_ms": 4180.1,
+        "p95_ms": 5253.85,
+        "wall_ms": 50177.03,
+        "gate_reasons": [],
+        "critical_failures": []
+      },
+      "cost": {
+        "amount": 0.001441858,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.001441858,
+        "uncached_assumption_calls": 0
+      }
+    }
+  ],
+  "offline": {
+    "id": "55e7f1f8-d43e-403c-8cb3-d5aec6ac06fd",
+    "suite": "rad-shoe-eval-v6.6",
+    "total": 162,
+    "code_hash": "d3117b453f2255bc8313c88a3b0d78d01f790547f344311416535fbd8b8b2c94",
+    "summary": {
+      "statuses": {
+        "pass": 162
+      },
+      "gate": "pass",
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "unknown_token_records": 0,
+      "quality_score": 100.0,
+      "pass_rate": 1.0,
+      "p50_ms": 10.66,
+      "p95_ms": 368.36,
+      "wall_ms": 14202.81,
+      "gate_reasons": [],
+      "critical_failures": []
+    }
+  },
+  "http_smoke": {
+    "status": 200,
+    "phase": "results",
+    "cards": 9,
+    "category": [
+      "walking-shoes"
+    ],
+    "hard_brand": null,
+    "durability": "high",
+    "question": null,
+    "elapsed_ms": 18164.82,
+    "provider_calls": 2,
+    "input_tokens": 12210,
+    "output_tokens": 1579,
+    "unknown_usage": 0,
+    "prices_present": 0,
+    "cost": {
+      "amount": 0.0020322445,
+      "known_subtotal": 0.0020322445,
+      "currency": "USD",
+      "status": "estimate",
+      "unknown_calls": 0,
+      "uncached_assumption_calls": 0,
+      "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+      "observed_at": "2026-11-29T12:14:59.870863+00:00",
+      "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit"
+    }
+  },
+  "checks": {
+    "backend_unit_service_tests": 690,
+    "backend_seconds": 66.42,
+    "frontend_tests": 47,
+    "lint_types_build_architecture_secrets": "passed",
+    "browser_non_live_tests_final": {
+      "passed": 135,
+      "total": 135,
+      "elapsed_minutes": 4.0,
+      "paid_calls": 0,
+      "scope": "desktop/tablet/mobile, final source and declared/unknown price buttons"
+    },
+    "all_product_routes": {
+      "products": 1167,
+      "detail_and_domestic_offer_requests": 2334,
+      "passed": 1167,
+      "errors": [],
+      "elapsed_seconds": 20.82,
+      "isolated": true
+    },
+    "guided_browser": {
+      "status": 200,
+      "phase": "results",
+      "cards": 9,
+      "question": null,
+      "durability": "high",
+      "shopping_cards": 9,
+      "errors": [],
+      "model_api_key_empty": true,
+      "paid_calls": 0
+    },
+    "price_api": {
+      "updated_listings": 12,
+      "public_price_stock_quality_checks_passed": 12,
+      "paid_calls": 0,
+      "new_linked_models": 0
+    },
+    "main_browser_smoke": {
+      "statuses": [
+        200,
+        200
+      ],
+      "js_errors": [],
+      "overflow": false,
+      "refreshed_domestic_price_visible": true,
+      "paid_calls": 0
+    }
+  },
+  "dataset": {
+    "totals": {
+      "catalog_models": 1167,
+      "domestic_listings": 928,
+      "linked_models": 379,
+      "eligible_snapshot_models": 32,
+      "missing_domestic_models": 788
+    },
+    "measurements": [
+      {
+        "key": "weight_g",
+        "label": "وزن",
+        "unit": "g",
+        "valid": 1161,
+        "invalid": 1,
+        "missing": 5,
+        "origins": {
+          "lab_measured": 1161,
+          "aggregated_reported": 1
+        }
+      },
+      {
+        "key": "drop_mm",
+        "label": "دراپ",
+        "unit": "mm",
+        "valid": 1161,
+        "invalid": 1,
+        "missing": 5,
+        "origins": {
+          "lab_measured": 1161,
+          "aggregated_reported": 1
+        }
+      },
+      {
+        "key": "interior_forefoot_width_mm",
+        "label": "عرض داخلی پنجه",
+        "unit": "mm",
+        "valid": 894,
+        "invalid": 0,
+        "missing": 273,
+        "origins": {
+          "lab_measured": 894
+        }
+      },
+      {
+        "key": "midsole_firmness_asker_c",
+        "label": "سفتی فوم Asker C",
+        "unit": "Asker C",
+        "valid": 651,
+        "invalid": 0,
+        "missing": 516,
+        "origins": {
+          "lab_measured": 651
+        }
+      },
+      {
+        "key": "midsole_softness_shore_a",
+        "label": "نرمی فوم Shore A",
+        "unit": "Shore A",
+        "valid": 872,
+        "invalid": 0,
+        "missing": 295,
+        "origins": {
+          "lab_measured": 872
+        }
+      },
+      {
+        "key": "breathability_score_5",
+        "label": "تنفس‌پذیری",
+        "unit": "1-5",
+        "valid": 1095,
+        "invalid": 0,
+        "missing": 72,
+        "origins": {
+          "lab_measured": 1095
+        }
+      },
+      {
+        "key": "shock_absorption_heel_sa",
+        "label": "جذب ضربه پاشنه",
+        "unit": "SA",
+        "valid": 918,
+        "invalid": 0,
+        "missing": 249,
+        "origins": {
+          "lab_measured": 918
+        }
+      }
+    ],
+    "stored_vectors": {
+      "e5_text": 1167,
+      "clip_text": 1167,
+      "clip_image": 1167
+    },
+    "refreshed_prices": 12,
+    "appended_seller_evidence": 13,
+    "new_linked_models": 0,
+    "all_offer_keys_preserved": 13127,
+    "canonical_vectors_unchanged": true
+  },
+  "limitations": [
+    "Latest complete live suite v6.5 passed111/112; gateFAIL. Subsequent v6.6 repair passed12/12 focused trials only. No full v6.6 live PASS is claimed.",
+    "Independent human fit/relevance/authenticity labels remain unavailable.",
+    "788 models still lack an approved domestic link.",
+    "No fresh foreign price comparison or trained authenticity classifier is claimed.",
+    "Cached image bytes do not prove current remote photo content.",
+    "Production deployment, TLS, restricted DB role, restore and load remain unverified."
+  ],
+  "budget": {
+    "authorized": 280,
+    "approval_batches": [
+      160,
+      120
+    ],
+    "actual_calls": 258,
+    "known_input_tokens": 888264,
+    "known_output_tokens": 40977,
+    "unknown_usage_calls": 5,
+    "known_cost_subtotal_usd": 0.0488262885,
+    "total_cost": null,
+    "cost_caveat": "5 errored/timed-out calls have unknown usage; subtotal is frozen public tariff estimate, not verified wallet debit."
+  },
+  "cleanup": {
+    "isolated_servers_stopped": true,
+    "exact_temporary_schema_removed": true,
+    "synthetic_admin_credentials_removed": true,
+    "durable_evaluations_preserved": true
+  },
+  "runtime": {
+    "main_backend": 8000,
+    "main_frontend": 5173,
+    "eval_worker_restored": true,
+    "pending_evaluations": 0,
+    "unanswered_additional_budget_request": 121
+  }
+}

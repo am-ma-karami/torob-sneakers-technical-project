@@ -12,6 +12,7 @@ from app.models.catalog import Shoe
 from app.repositories.catalog import CatalogRepository
 from app.repositories.offers import list_offers
 from app.schemas.catalog import CatalogQuery, CatalogResponse, DetailResponse, FinderRequest
+from app.schemas.offer_quality import PriceEstimate
 from app.schemas.offers import OffersQuery, OffersResponse
 from app.schemas.search import SearchRequest
 from app.services.analytics import visitor_cookie
@@ -94,7 +95,29 @@ def offers(
         raise NotFound("Shoe not found")
     visitor_cookie(request, response)
     response.headers["Cache-Control"] = "no-store"
-    return list_offers(repo.session, shoe_id, query)
+    from app.services.price_comparison import attach_comparisons
+    return attach_comparisons(repo.session, list_offers(repo.session, shoe_id, query))
+
+
+@router.post("/shoes/{slug}/offers/{offer_key}/quality-estimate", response_model=PriceEstimate)
+def offer_quality_estimate(
+    slug: Annotated[str, Path(max_length=240, pattern=r"^[a-z0-9-]+$")],
+    offer_key: Annotated[str, Path(pattern=r"^[a-f0-9]{64}$")],
+    repo: Repo, request: Request, response: Response,
+):
+    from app.core.admin_auth import validate_origin
+    from app.models.catalog import Offer
+    from app.services.ai_runtime import request_scope
+    from app.services.offer_quality import estimate_price_quality
+
+    validate_origin(request)
+    response.headers["Cache-Control"] = "no-store"
+    shoe = repo.session.scalar(select(Shoe).where(Shoe.slug == slug))
+    offer = repo.session.get(Offer, (shoe.id, offer_key)) if shoe else None
+    if not shoe or not offer:
+        raise NotFound("Shoe offer not found")
+    with request_scope(repo.session, request):
+        return estimate_price_quality(repo.session, offer, shoe)
 
 
 @router.get("/compare")

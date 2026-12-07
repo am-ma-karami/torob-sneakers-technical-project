@@ -68,6 +68,8 @@ class AdvisorState(StrictModel):
     similarity_anchor: int | None = Field(default=None, gt=0)
     current_user_message: str = Field(default="", max_length=400)
     preference_answered: bool = False
+    guided: bool = False
+    clarification_count: int = Field(default=0, ge=0, le=3)
     turns: int = Field(default=0, ge=0, le=24)
     messages: list[dict[str, str]] = Field(max_length=32)
 

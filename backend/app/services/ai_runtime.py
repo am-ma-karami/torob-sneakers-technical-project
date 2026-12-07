@@ -2,7 +2,6 @@
 import asyncio
 import hashlib
 import hmac
-import ipaddress
 import json
 import logging
 import secrets
@@ -18,6 +17,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
 from app.core.observability import event
+from app.core.security import client_address
 from app.models.ai import AIBudget, AIMetric
 
 _request: ContextVar[dict | None] = ContextVar("ai_request", default=None)
@@ -72,13 +72,7 @@ def request_scope(session, request, *, quota_class="public"):
     if settings.environment == "production" and len(secret) < 32:
         raise RuntimeError("production_ai_hash_secret_required")
     secret = secret or _development_secret
-    peer = request.client.host if request.client else "unknown"
-    proxy_secret = settings.ai_proxy_secret.get_secret_value()
-    if proxy_secret and hmac.compare_digest(request.headers.get('x-rad-proxy-key', ''), proxy_secret):
-        try:
-            peer = str(ipaddress.ip_address(request.headers.get('x-real-ip', '')))
-        except ValueError:
-            pass
+    peer = client_address(request)
     subject = hmac.new(secret, peer.encode(), hashlib.sha256).hexdigest()
     context = dict(session=session, subject=subject, calls=0,
         factory=sessionmaker(session.get_bind(), expire_on_commit=False))

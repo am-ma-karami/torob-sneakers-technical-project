@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 
 const credentialsPath = path.resolve(
   process.cwd(),
-  "../.local/admin-access.json",
+  process.env.RAD_E2E_ADMIN_ACCESS_FILE || "../.local/admin-access.json",
 );
 test.skip(
   !fs.existsSync(credentialsPath),
@@ -51,7 +51,7 @@ test("admin login, real visible impressions and unique outbound clicks", async (
   const visitorHash = crypto.createHash("sha256").update(token).digest("hex");
   const cleanupPath = path.resolve(
     process.cwd(),
-    "../.local/admin-e2e-visitors.json",
+    process.env.RAD_E2E_VISITORS_FILE || "../.local/admin-e2e-visitors.json",
   );
   const cleanup = fs.existsSync(cleanupPath)
     ? JSON.parse(fs.readFileSync(cleanupPath, "utf8"))
@@ -60,6 +60,7 @@ test("admin login, real visible impressions and unique outbound clicks", async (
     mode: 0o600,
   });
   const customer = await browser.newContext({
+    baseURL: info.project.use.baseURL,
     viewport: { width: 1440, height: 1000 },
     extraHTTPHeaders: { DNT: "0" },
   });
@@ -73,8 +74,19 @@ test("admin login, real visible impressions and unique outbound clicks", async (
       sameSite: "Lax",
     },
   ]);
-  await customer.route("**/*", (route) => {
-    const host = new URL(route.request().url()).hostname;
+  await customer.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    const host = url.hostname;
+    if (["127.0.0.1", "localhost"].includes(host) && url.pathname.startsWith("/api/out/")) {
+      // Exercise the real gateway/analytics, then inspect rather than follow its
+      // external redirect. Redirect hops can bypass Playwright's route handler.
+      const response = await route.fetch({ maxRedirects: 0 });
+      expect(response.status()).toBe(302);
+      const destination = new URL(response.headers().location);
+      expect(destination.protocol).toBe("https:");
+      expect(["127.0.0.1", "localhost"].includes(destination.hostname)).toBe(false);
+      return route.fulfill({ contentType: "text/html", body: "<p>Verified outbound redirect</p>" });
+    }
     return ["127.0.0.1", "localhost"].includes(host)
       ? route.continue()
       : route.fulfill({
@@ -84,7 +96,7 @@ test("admin login, real visible impressions and unique outbound clicks", async (
   });
   try {
     const shopper = await customer.newPage();
-    await shopper.goto("http://127.0.0.1:5173/shoes/adidas-adizero-evo-sl");
+    await shopper.goto("/shoes/adidas-adizero-evo-sl");
     const first = shopper.locator(`[data-offer-key="${target.key}"]`);
     await first.scrollIntoViewIfNeeded();
     await expect

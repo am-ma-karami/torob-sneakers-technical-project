@@ -50,7 +50,7 @@ test("capture redesigned destinations and measured modes", async ({
   );
   await save("catalog");
   await page.goto("/shoes/adidas-adizero-evo-sl?colorway=1986833");
-  await expect(page.locator(".product-summary h1")).toHaveText(
+  await expect(page.locator(".product-heading h1")).toHaveText(
     "adidas Adizero EVO SL",
   );
   await expect

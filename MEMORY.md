@@ -43,6 +43,20 @@ single services/llm.py adapter. All provider clients belong there.
   Homepage comparison follows the first2 featured items (now EVO SL/Novablast6).
   All original model/color assets and product-page anatomy remain intact.
   Recovery/implementation details: docs/home-studio-refresh-2026-12-07.md.
+- December8 UI polish: ProductGallery now uses selected color/SKU + compact preview
+  and a full native color dialog/bottom sheet with selected checks, focus wrapping/
+  restoration and exact URL/photo updates. Detail mobile heading precedes gallery;
+  metrics/store/compare actions follow. Compare has a mobile two-column fit and a
+  synchronized page-sticky name strip below the observed header, plus wide-table
+  hint/RTL edges. ComparisonPhoto reuses only exact mapped featured cutouts; other
+  selected colors keep their photos. Hero has distinct rotation/model controls,
+  short visible names/44px targets, gentle halo and reserved loading geometry.
+  Finder modes compact after selection; advisor heading focuses/scrolls after its
+  initial layout without opening the mobile keyboard. Existing chat/state/API logic
+  stays intact. Shared Manrope model names and plain filter help live in ui-polish.css,
+  ProductGallery/ComparisonPhoto/FeaturedShowcase, Detail/Compare/Finder and finder
+  components. No new dependency, asset, data/schema or AI-engine change.
+  Recovery and scoped validation: docs/ui-polish-2026-12-08.md.
 - No secrets/raw datasets/.env/.local/backups/visitor identifiers in Git or docs.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
@@ -50,43 +64,30 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
-- December8 backend-security implementation initially authorized audit/fix and
-  commit only. Task-start fetch verified0/0 at56a648c with clean
-  worktree/staging. Include task-owned security/source/encoder dependency fixes,
-  regressions and docs/memory; retain author/co-author from Git. Previous palette/
-  featured delivery56a648c was normally pushed and independently verified0/0.
-  Security implementation is now committed locally as eccb401. The user's follow-up
-  requested broader testing of that same delivery; fresh fetch verified1/0 at eccb401
-  and clean worktree/staging. No further runtime fix was needed; record validation
-  in the security batch's docs/memory closure622d1c9.
-  The user subsequently explicitly authorized pushing all completed commits through
-  this validation. Publication-start fresh fetch verified2/0 at622d1c9, clean worktree/
-  staging. Fresh architecture/worktree credential/whitespace checks passed; retain the
-  full755/48/141/162 and real-vector evidence below without rerunning it for publication.
-  Publish eccb401/622d1c9 and this authorization closure normally on the canonical
-  branch; verify the remote SHA afterwards. Design/backup refs remain unchanged.
-  No paid call, runtime/data change, deployment or remote CI verification in this
-  publication-only task. Authorization covers this completed batch, not future work.
-- December8 publication scope: the user explicitly authorized all pending work through
-  palette completion and removal of Pegasus from the homepage selection. Fresh fetch
-  confirmed0/0 at990b2b4; all12 modified files were reviewed and staging was empty.
-  This delivery includes the related E2E selectors/order and shared docs/memory.
-  Architecture, credential and whitespace checks passed freshly; implementation tests
-  below are December7 evidence, not rerun for publication. Preserve established primary
-  author/co-author from Git; use normal push on the canonical branch and verify remote
-  SHA afterwards. Design/backup snapshots remain unchanged. No paid calls, runtime/data
-  changes, new deployment or remote CI verification in this publication-only task.
-  This authorization covers this batch only, not future automatic commits/pushes.
-- Active canonical/default branch: feat/volumetric-shoe-intro with matching origin
-  upstream. User accepted the charcoal/mint homepage as the main version on December7
+- Current UI task explicitly authorizes backup/design branches and a local commit,
+  with no push/deployment. Task-start fresh fetch verified clean58376af, zero ahead/
+  behind on feat/volumetric-shoe-intro. Before edits, all616 Git-visible files/100
+  public UI assets were independently archived and hash-verified; no nonignored new
+  files existed. Backup: backup/ui-before-polish-20261208-040055 at58376af; active
+  implementation branch: design/ui-polish-20261208-040055. Private checkpoint/archive
+  receipts: .local/ui-polish-20261208-040055/. Exact SHA/digest and safe non-destructive
+  switch instructions are in the UI report. Preserve historical backup/design refs.
+- Prior December8 security/verification/publication commits eccb401/622d1c9/58376af
+  were normally pushed and independently verified on the canonical branch before
+  this task. Previous palette/featured removal56a648c and accepted homepage0659be1
+  remain in history. Those publication permissions cover their completed batches;
+  they do not authorize this or future automatic pushes. Recover exact established
+  primary/co-author attribution from public Git for each authorized commit.
+- Canonical/default remote branch: feat/volumetric-shoe-intro with matching origin
+  upstream; this UI task uses the separate local design branch above. User accepted
+  the charcoal/mint homepage as the main version on December7
   and explicitly authorized this publication, superseding the earlier local-only limit.
   Fast-forward92b1e6a→0659be1 preserved implementation history/attribution. Normal atomic
   push published the default branch and design/home-refresh-20261207-115503 at0659be1,
   plus backup/home-before-redesign-20261207-115503 at92b1e6a. Fresh fetch verified identical
   full local/remote SHAs for all3 refs,0/0 and clean worktree/staging. GitHub HEAD was
   independently verified to target feat/volumetric-shoe-intro; no default-setting change.
-  Design snapshot remains available; continue future authorized edits on the canonical
-  branch. Backup commit:92b1e6a5c530b8b4fec5506cbe0be4f091f63d4d, including the latest
+  The December7 design snapshot remains historical; the current UI checkout is above. Backup commit:92b1e6a5c530b8b4fec5506cbe0be4f091f63d4d, including the latest
   anatomy-card removal;610 source/config/asset files matched its independent archive.
   Recovery commands/digest are in the design report. No force/reset/clean/history rewrite.
   Publication-only checks: architecture, worktree/staged secrets and whitespace passed;
@@ -317,6 +318,24 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
 
 ## Evaluations and fresh evidence
 
+December8 UI polish — fresh frontend-only verification: lint/TypeScript/production
+build and48/48 unit tests/17files passed. Full isolated non-live Playwright suite
+153/153 passed/5.0min across desktop/tablet/mobile;12 new cases cover360/390/768/1280px.
+Final four-width repetition including44×44px navigation targets passed4/4/16.5s.
+Separate real3D/native-touch audit passed all4 widths/3models each, drag/reset,
+44px hero controls, mobile filter open/close and no page overflow. First full run
+145passed/8failed:6 stale global color selectors updated to scope the new dialog;
+2 loading-shift regressions fixed by stronger reserved-height CSS. Modal focus
+cycling was reproduced/fixed before final runs; assertions were preserved.
+Architecture/worktree secrets/whitespace passed. Prior626.41kB orbit chunk warning
+remains; no physical Safari/Firefox verification, live AI eval or backend-suite
+rerun for this UI-only change. No paid calls, new assets/dependencies or data writes
+outside isolated test fixtures. Owned test servers/schema/synthetic credentials
+cleaned; original frontend still HTTP200. Receipts/checkpoint/screens:
+.local/ui-polish-20261208-040055/. Detailed scope/recovery in the UI report above.
+
+The following backend/security evidence predates this UI polish; it was not rerun
+as part of the frontend task.
 December8 backend security delivery: initial32 attack variants reproduced failures;
 final47 new regressions pass/1.13s, including all17 protected admin operations. Final
 Latest follow-up make check on eccb401 passed755 backend/90.36s,48 frontend,

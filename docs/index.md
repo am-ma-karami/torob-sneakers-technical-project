@@ -5,6 +5,7 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
+| Current UI polish / exact checkpoint | [ui-polish-2026-12-08.md](ui-polish-2026-12-08.md) | local design branch; mobile colors/detail, sticky RTL comparison, shared cutouts/typography, compact advisor entry and distinct hero controls; backup58376af, no push |
 | Accepted homepage / exact rollback | [home-studio-refresh-2026-12-07.md](home-studio-refresh-2026-12-07.md) | charcoal/mint home;3 selected GLBs with native scroll/drag, Pegasus omitted; real quick links and comparison; canonical default includes0659be1; design and backup92b1e6a published; exact recovery documented |
 | Current buying-data refresh / observed price comparison | [commerce-data-2026-12-07.md](commerce-data-2026-12-07.md), [receipt](commerce-data-2026-12-07.json) | bounded refresh_stores/snapshot_parser;45 domestic refreshes/21 eligible models;3 new foreign offers;3-domain median evidence; local6h workers |
 | Current guided shopping / price / eval delivery | [shopping-readiness-2026-12-05.md](shopping-readiness-2026-12-05.md), [machine receipt](shopping-readiness-2026-12-05.json) | guided native tool planning;274 cases;162 free pass; latest full live111/112 FAIL before final focused12/12;12 offer refreshes/13 seller claims |

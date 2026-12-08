@@ -25,7 +25,9 @@ test("mapped galleries, fullscreen keyboard, focus, swipe and Persian reviews", 
   page,
 }, info) => {
   await page.goto("/shoes/adidas-adizero-evo-sl");
+  await page.getByRole("button", { name: /همه رنگ‌ها/ }).click();
   await page
+    .getByRole("dialog", { name: "همه رنگ‌ها" })
     .getByRole("button", { name: "رنگ مشکی · JP7149", exact: true })
     .click();
   await expect(page.locator(".main-product-image img")).toHaveAttribute(

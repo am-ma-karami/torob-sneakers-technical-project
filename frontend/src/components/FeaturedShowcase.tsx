@@ -5,6 +5,8 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  RotateCw,
+  Undo2,
   MoveHorizontal,
 } from "lucide-react";
 import { OrbitStage } from "./shoe-studio/OrbitStage";
@@ -12,7 +14,7 @@ import { allowStudio } from "./shoe-studio/eligibility";
 import albumsData from "./shoe-studio/photos.json";
 import mediaData from "../lib/featuredMedia.json";
 import type { FeaturedShoe } from "../lib/types";
-import { formatNumber, value } from "../lib/format";
+import { value } from "../lib/format";
 
 const albums: Record<number, { model: string; shots: { src: string }[] }> =
   albumsData;
@@ -221,14 +223,16 @@ export function FeaturedShowcase({
               <button
                 type="button"
                 aria-label="چرخش کفش به راست"
+                title="چرخش کفش به راست"
                 disabled={!live}
                 onClick={() => setTurn(turn - 0.125)}
               >
-                <ChevronRight size={17} />
+                <RotateCw size={17} />
               </button>
               <button
                 type="button"
                 aria-label="بازنشانی زاویهٔ کفش"
+                title="بازنشانی زاویهٔ کفش"
                 disabled={!live}
                 onClick={() => {
                   setTurn(0);
@@ -236,15 +240,17 @@ export function FeaturedShowcase({
                   setTilt({ x: 0, y: 0 });
                 }}
               >
-                <RotateCcw size={15} />
+                <Undo2 size={15} />
+                <span>زاویهٔ اول</span>
               </button>
               <button
                 type="button"
                 aria-label="چرخش کفش به چپ"
+                title="چرخش کفش به چپ"
                 disabled={!live}
                 onClick={() => setTurn(turn + 0.125)}
               >
-                <ChevronLeft size={17} />
+                <RotateCcw size={17} />
               </button>
             </div>
           </div>
@@ -257,6 +263,7 @@ export function FeaturedShowcase({
               type="button"
               className="home-model-arrow"
               aria-label="کفش منتخب قبلی"
+              title="کفش منتخب قبلی"
               onClick={() => choose(selected - 1)}
             >
               <ChevronRight size={18} />
@@ -266,6 +273,7 @@ export function FeaturedShowcase({
                 type="button"
                 key={item.shoe_id}
                 aria-label={`نمایش ${item.name}`}
+                title={item.name}
                 aria-pressed={selected === index}
                 onClick={() => choose(index)}
               >
@@ -279,13 +287,22 @@ export function FeaturedShowcase({
                   alt=""
                   loading="lazy"
                 />
-                <span className="sr-only">{formatNumber(index + 1)}</span>
+                <span dir="ltr">
+                  {(
+                    {
+                      40586: "EVO SL",
+                      41349: "Novablast 6",
+                      40830: "Speed 5",
+                    } as Record<number, string>
+                  )[item.shoe_id] || item.name}
+                </span>
               </button>
             ))}
             <button
               type="button"
               className="home-model-arrow"
               aria-label="کفش منتخب بعدی"
+              title="کفش منتخب بعدی"
               onClick={() => choose(selected + 1)}
             >
               <ChevronLeft size={18} />

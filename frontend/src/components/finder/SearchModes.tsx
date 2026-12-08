@@ -33,7 +33,11 @@ export function SearchModes({
   onChange: (mode: SearchMode) => void;
 }) {
   return (
-    <div className="finder-modes" role="group" aria-label="روش جست‌وجو">
+    <div
+      className={`finder-modes ${mode ? "is-compact" : ""}`}
+      role="group"
+      aria-label="روش جست‌وجو"
+    >
       {modes.map(({ key, description, detail, Icon }) => (
         <button
           type="button"
@@ -41,7 +45,7 @@ export function SearchModes({
           className={`finder-mode ${key === "advisor" ? "is-advisor" : ""}`}
           aria-pressed={mode === key}
           onClick={() => onChange(key)}
-          aria-controls="finder-filters"
+          aria-controls={key === "advisor" ? "advisor-panel" : "finder-filters"}
         >
           <span className="finder-mode-top">
             <span className="finder-mode-icon">

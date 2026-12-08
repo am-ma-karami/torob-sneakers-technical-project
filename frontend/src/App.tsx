@@ -41,6 +41,19 @@ export function App() {
   const adminRoute =
     location.pathname === "/admin" || location.pathname.startsWith("/admin/");
   useEffect(() => {
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!header) return;
+    const update = () =>
+      document.documentElement.style.setProperty(
+        "--site-header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    update();
+    return () => observer.disconnect();
+  }, [location.pathname]);
+  useEffect(() => {
     const titles: Record<string, string> = {
       "/": "راد | از فرم تا احساس حرکت",
       "/shoes": "راد | کشف و مقایسه کفش",
@@ -110,7 +123,10 @@ export function App() {
               <Route path="/admin/*" element={<Admin />} />
               <Route path="/" element={<Home />} />
               <Route path="/shoes" element={<Catalog />} />
-              <Route path="/semantic-search" element={<Navigate to="/finder" replace />} />
+              <Route
+                path="/semantic-search"
+                element={<Navigate to="/finder" replace />}
+              />
               <Route path="/shoes/:slug" element={<Detail />} />
               <Route path="/shoe/:slug" element={<LegacyDetail />} />
               <Route path="/compare" element={<Compare />} />
@@ -161,6 +177,7 @@ export function App() {
 function LegacyDetail() {
   const { slug } = useParams();
   const location = useLocation();
+
   return (
     <Navigate to={`/shoes/${slug}${location.search}${location.hash}`} replace />
   );

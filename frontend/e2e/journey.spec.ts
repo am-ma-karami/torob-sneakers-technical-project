@@ -14,7 +14,9 @@ test("search, filter, inspect layers, select a verified color and compare two mo
   await page
     .getByRole("link", { name: "بررسی adidas Adizero EVO SL", exact: true })
     .click();
+  await page.getByRole("button", { name: /همه رنگ‌ها/ }).click();
   await page
+    .getByRole("dialog", { name: "همه رنگ‌ها" })
     .getByRole("button", { name: "رنگ مشکی · JP7149", exact: true })
     .click();
   await expect(page).toHaveURL(/colorway=1986833/);

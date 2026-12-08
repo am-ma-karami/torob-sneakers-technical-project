@@ -424,6 +424,19 @@ export function Finder() {
     setApplied(null);
     setEmptyError(false);
     setInvalid(null);
+    requestAnimationFrame(() => {
+      const target = document.querySelector<HTMLElement>(
+        next === "advisor" ? "#advisor-title" : ".finder-workspace-heading h2",
+      );
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    });
   }
 
   return (
@@ -444,7 +457,7 @@ export function Finder() {
           className={`finder-workspace mode-${mode}`}
         >
           <div className="finder-workspace-heading">
-            <h2>{modeLabels[mode]}</h2>
+            <h2 tabIndex={-1}>{modeLabels[mode]}</h2>
             <span className="fine-print">
               {mode === "advanced"
                 ? "انتخاب دقیق، بر پایهٔ مشخصات واقعی"

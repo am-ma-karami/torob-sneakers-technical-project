@@ -72,7 +72,7 @@ export const facetTitles: Record<string, string> = {
   plate: "صفحه تقویتی",
   foam: "نوع فوم",
   upper: "جنس رویه",
-  geometry: "پوشش هندسه",
+  geometry: "اطلاعات ساختار کفش",
   year: "سال عرضه",
   q: "جستجو",
   weight_min: "حداقل وزن",

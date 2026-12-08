@@ -4,7 +4,7 @@ import { ArrowUpLeft, Columns3 } from "lucide-react";
 import { api } from "../lib/api";
 import type { FeaturedShoe, Shoe } from "../lib/types";
 import { value } from "../lib/format";
-import { ProductImage } from "./Shared";
+import { ComparisonPhoto } from "./ComparisonPhoto";
 import { comparisonUrl } from "./ComparisonTray";
 import photos from "./shoe-studio/photos.json";
 const albums: Record<number, { shots: { src: string }[] }> = photos;
@@ -41,7 +41,8 @@ export function HomeComparison({ shoes }: { shoes: FeaturedShoe[] }) {
       <div className="home-compare-products">
         {shoes.map((shoe) => (
           <Link key={shoe.shoe_id} to={`/shoes/${shoe.slug}`}>
-            <ProductImage
+            <ComparisonPhoto
+              shoeId={shoe.shoe_id}
               src={
                 albums[shoe.shoe_id]?.shots[0]?.src ??
                 shoe.catalog_image_url ??
@@ -127,7 +128,7 @@ export function HomeComparison({ shoes }: { shoes: FeaturedShoe[] }) {
       )}
       <p className="home-comparison-note">
         تفاوت عددی به معنی برتری نیست. روش، منبع و سایز آزمون هر مدل را در
-        مقایسهٔ کامل ببین.
+        مقایسهٔ کامل ببین. اندازهٔ تصاویر، مقیاس واقعی کفش‌ها نیست.
       </p>
     </section>
   );

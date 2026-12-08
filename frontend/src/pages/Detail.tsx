@@ -71,6 +71,16 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
     <>
       <Breadcrumb name={s.name} category={s.categories[0]} />
       <div className="product-overview">
+        <header className="product-heading">
+          <span className="eyebrow">
+            <Link to={`/shoes?brand=${encodeURIComponent(s.brand)}`}>
+              <bdi>{s.brand}</bdi>
+            </Link>{" "}
+            · {label(s.categories[0])}
+            {s.release_year ? ` / ${s.release_year}` : ""}
+          </span>
+          <h1 dir="ltr">{s.name}</h1>
+        </header>
         <ProductGallery
           shoe={shoe}
           colorway={selected?.key || null}
@@ -82,11 +92,32 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
           }}
         />
         <div className="product-summary">
-          <span className="eyebrow">
-            {label(s.categories[0])}
-            {s.release_year ? ` / ${s.release_year}` : ""}
-          </span>
-          <h1 dir="ltr">{s.name}</h1>
+          <div className="key-facts">
+            {[
+              ["وزن", s.weight_g, "g"],
+              ["ارتفاع پاشنه", s.heel_stack_mm, "mm"],
+              ["دراپ", s.drop_mm, "mm"],
+            ]
+              .filter(([, n]) => n != null)
+              .map(([title, n, unit]) => (
+                <div key={String(title)}>
+                  <span>{title}</span>
+                  <strong dir="ltr">{value(n, String(unit))}</strong>
+                </div>
+              ))}
+          </div>
+          <div className="product-primary-actions">
+            <a href="#stores" className="button full">
+              قیمت و فروشگاه‌ها
+            </a>
+            <Link
+              className="button full secondary"
+              to={comparisonUrl(full ? items : picks, "/compare/select")}
+            >
+              <Columns3 size={18} />{" "}
+              {full ? "ویرایش انتخاب‌های مقایسه" : "مقایسه با کفش دیگر"}
+            </Link>
+          </div>
           <Link
             to={`/shoes?brand=${encodeURIComponent(s.brand)}&family=${encodeURIComponent(s.family)}`}
             className="text-link"
@@ -105,20 +136,6 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
               </div>
             </div>
           )}
-          <div className="key-facts">
-            {[
-              ["وزن", s.weight_g, "g"],
-              ["ارتفاع پاشنه", s.heel_stack_mm, "mm"],
-              ["دراپ", s.drop_mm, "mm"],
-            ]
-              .filter(([, n]) => n != null)
-              .map(([title, n, unit]) => (
-                <div key={String(title)}>
-                  <span>{title}</span>
-                  <strong dir="ltr">{value(n, String(unit))}</strong>
-                </div>
-              ))}
-          </div>
           <div className="tag-list">
             {[s.terrain, s.uses, s.arch_support].filter(Boolean).map((v) => (
               <span key={String(v)} className="tag" dir="auto">
@@ -132,16 +149,6 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
               <small>قیمت مرجع تبدیل‌شده</small>
             </p>
           )}
-          <a href="#stores" className="button full">
-            قیمت و فروشگاه‌ها
-          </a>
-          <Link
-            className="button full secondary"
-            to={comparisonUrl(full ? items : picks, "/compare/select")}
-          >
-            <Columns3 size={18} />{" "}
-            {full ? "ویرایش انتخاب‌های مقایسه" : "مقایسه با کفش دیگر"}
-          </Link>
           {full && (
             <small>برای افزودن این مدل، یکی از 4 انتخاب فعلی را حذف کن.</small>
           )}

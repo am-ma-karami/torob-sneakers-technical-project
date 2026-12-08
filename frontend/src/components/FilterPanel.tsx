@@ -51,6 +51,11 @@ function FacetGroup({
         )}
         <ChevronDown size={15} />
       </summary>
+      {name === "geometry" && (
+        <p className="fine-print">
+          این بخش نشان می‌دهد چه اندازه‌ها و نمایی از ساختار کفش ثبت شده است.
+        </p>
+      )}
       {merged.length > 8 && (
         <div className="facet-search">
           <Search size={13} />
@@ -198,8 +203,17 @@ export function FilterPanel({
         <button onClick={clear}>پاک کردن</button>
       </div>
       <p className="filter-help">
-        انتخاب‌ها در هر گروه «یا» و بین گروه‌ها «و» هستند.
+        می‌توانی چند گزینه انتخاب کنی؛ نتیجه باید با یکی از گزینه‌های هر بخش
+        هماهنگ باشد.
       </p>
+      <details className="filter-logic-help">
+        <summary>فیلترها چطور با هم کار می‌کنند؟</summary>
+        <p>
+          مثلاً با انتخاب نایکی و آدیداس، مدل‌های هر دو برند نمایش داده می‌شوند.
+          اگر «دویدن» را هم انتخاب کنی، فقط کفش‌های دویدن از همین برندها
+          می‌مانند.
+        </p>
+      </details>
       {facetKeys.slice(0, 3).map((key) => (
         <FacetGroup
           key={key}

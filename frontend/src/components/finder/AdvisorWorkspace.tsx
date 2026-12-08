@@ -106,6 +106,21 @@ export function AdvisorWorkspace({
     refetchOnMount: "always",
     retry: false,
   });
+  // Wait for the initial session layout; focusing a heading never opens a mobile keyboard.
+  useEffect(() => {
+    if (session.isPending) return;
+    const frame = requestAnimationFrame(() => {
+      const heading = document.getElementById("advisor-title");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [session.isPending]);
   const mutation = useMutation({
     mutationFn: (body: AdvisorTurn) => advisorApi(body),
     retry: false,
@@ -196,14 +211,21 @@ export function AdvisorWorkspace({
   };
   return (
     <div className="advisor-workspace">
-      <section className="advisor-panel panel" aria-labelledby="advisor-title">
+      <section
+        id="advisor-panel"
+        data-start={!state?.messages.some((message) => message.role === "user")}
+        className="advisor-panel panel"
+        aria-labelledby="advisor-title"
+      >
         <header className="advisor-header">
           <div className="advisor-identity">
             <span className="advisor-brand-icon" aria-hidden="true">
               <Sparkles size={23} />
             </span>
             <div>
-              <h2 id="advisor-title">مشاور کفش راد</h2>
+              <h2 id="advisor-title" tabIndex={-1}>
+                مشاور کفش راد
+              </h2>
               <p>با هم از نیازت به انتخاب کفش می‌رسیم.</p>
             </div>
           </div>
@@ -231,38 +253,39 @@ export function AdvisorWorkspace({
         )}
         {state && (
           <>
-            {!state.messages.some((message) => message.role === "user") && !mutation.isPending && (
-              <div className="advisor-welcome">
-                <span className="advisor-welcome-kicker">
-                  از اینجا شروع کنیم
-                </span>
-                <h3>کفش بعدی‌ات رو برای چی می‌خوای؟</h3>
-                <p>
-                  راحت بنویس؛ کجا می‌پوشیش و چی برات مهمه؟ قبل از پیدا کردن
-                  کفش‌ها، نیازت رو با هم مرور می‌کنیم.
-                </p>
-                <div
-                  className="advisor-examples"
-                  aria-label="نمونه برای شروع گفتگو"
-                >
-                  {examples.map((example) => (
-                    <button
-                      type="button"
-                      key={example.label}
-                      disabled={busy}
-                      onClick={() => {
-                        onDraftChange(example.text);
-                        input.current?.focus();
-                      }}
-                    >
-                      {example.label}
-                      <ArrowUpLeft size={16} aria-hidden="true" />
-                    </button>
-                  ))}
+            {!state.messages.some((message) => message.role === "user") &&
+              !mutation.isPending && (
+                <div className="advisor-welcome">
+                  <span className="advisor-welcome-kicker">
+                    از اینجا شروع کنیم
+                  </span>
+                  <h3>کفش بعدی‌ات رو برای چی می‌خوای؟</h3>
+                  <p>
+                    راحت بنویس؛ کجا می‌پوشیش و چی برات مهمه؟ قبل از پیدا کردن
+                    کفش‌ها، نیازت رو با هم مرور می‌کنیم.
+                  </p>
+                  <div
+                    className="advisor-examples"
+                    aria-label="نمونه برای شروع گفتگو"
+                  >
+                    {examples.map((example) => (
+                      <button
+                        type="button"
+                        key={example.label}
+                        disabled={busy}
+                        onClick={() => {
+                          onDraftChange(example.text);
+                          input.current?.focus();
+                        }}
+                      >
+                        {example.label}
+                        <ArrowUpLeft size={16} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                  <small>یک نمونه رو انتخاب کن یا با کلمات خودت بنویس.</small>
                 </div>
-                <small>یک نمونه رو انتخاب کن یا با کلمات خودت بنویس.</small>
-              </div>
-            )}
+              )}
             <ol
               className="advisor-messages"
               role="log"

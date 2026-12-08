@@ -10,6 +10,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import "./theme.css";
 import "./glass.css";
+import "./ui-polish.css";
 import { App } from "./App";
 import { ComparisonProvider } from "./lib/comparison";
 const client = new QueryClient({

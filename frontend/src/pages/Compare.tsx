@@ -1,7 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown, Columns3, Copy, Plus, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Columns3,
+  Copy,
+  Plus,
+  X,
+  MoveHorizontal,
+} from "lucide-react";
 import { comparableMetric } from "../lib/compareValues";
 import { api } from "../lib/api";
 import type { Shoe } from "../lib/types";
@@ -13,15 +21,11 @@ import {
   formatNumber,
 } from "../lib/format";
 import { useComparison } from "../lib/comparison";
+import { ComparisonPhoto } from "../components/ComparisonPhoto";
 import { comparisonUrl } from "../components/ComparisonTray";
 import { ComparisonPicker } from "../components/ComparisonPicker";
 import { AnatomyViewer } from "../components/AnatomyViewer";
-import {
-  Breadcrumb,
-  ErrorState,
-  Loading,
-  ProductImage,
-} from "../components/Shared";
+import { Breadcrumb, ErrorState, Loading } from "../components/Shared";
 type Row = { title: string; key: string; metric?: boolean };
 const basics: Row[] = [
   { title: "برند", key: "brand" },
@@ -90,6 +94,35 @@ export function Compare() {
     setParams(next, { replace: true });
   };
   const shoes = query.data?.items || [];
+  const scroller = useRef<HTMLDivElement>(null);
+  const follow = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({
+    overflow: false,
+    before: false,
+    after: false,
+  });
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const update = () => {
+      const limit = node.scrollWidth - node.clientWidth;
+      const offset = Math.min(limit, Math.abs(node.scrollLeft));
+      setEdges({
+        overflow: limit > 2,
+        before: offset > 2,
+        after: offset < limit - 2,
+      });
+      if (follow.current) follow.current.scrollLeft = node.scrollLeft;
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    node.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", update);
+    };
+  }, [query.data, picking]);
   const selected = (shoe: Shoe) =>
     shoe.variants.find(
       (v) =>
@@ -244,158 +277,200 @@ export function Compare() {
               />
             </label>
           )}
-          <div
-            className="comparison-scroll"
-            role="region"
-            aria-label="جدول مقایسه؛ برای دیدن همه مدل‌ها به صورت افقی پیمایش کن"
-            tabIndex={0}
+          <section
+            className={`comparison-section ${shoes.length === 2 ? "compare-two" : "compare-many"}`}
+            data-overflow={edges.overflow}
+            data-before={edges.before}
+            data-after={edges.after}
           >
-            <table
-              className="comparison-table"
-              style={{
-                minWidth: `calc(var(--compare-label-width) + ${Array(shoes.length).fill("var(--compare-column-width)").join(" + ")})`,
-              }}
+            <div className="comparison-follow" ref={follow} aria-hidden="true">
+              <div
+                className="comparison-follow-grid"
+                style={{
+                  minWidth: `calc(var(--compare-label-width) + ${Array(shoes.length).fill("var(--compare-column-width)").join(" + ")})`,
+                  gridTemplateColumns: `var(--compare-label-width) repeat(${shoes.length}, minmax(0, 1fr))`,
+                }}
+              >
+                <span>مقایسه مدل‌ها</span>
+                {shoes.map((s) => (
+                  <b key={s.shoe_id} dir="ltr">
+                    {s.summary.name}
+                  </b>
+                ))}
+              </div>
+            </div>
+            {edges.overflow && (
+              <p className="comparison-scroll-hint" id="compare-scroll-hint">
+                <MoveHorizontal size={18} aria-hidden="true" /> برای دیدن
+                مدل‌های دیگر، افقی بکش
+              </p>
+            )}
+            <div
+              className="comparison-scroll"
+              ref={scroller}
+              aria-describedby={
+                edges.overflow ? "compare-scroll-hint" : undefined
+              }
+              role="region"
+              aria-label="جدول مقایسه؛ برای دیدن همه مدل‌ها به صورت افقی پیمایش کن"
+              tabIndex={0}
             >
-              <thead>
-                <tr>
-                  <th className="row-label">
-                    {formatNumber(shoes.length)} کفش
-                    <br />
-                    <small>مقایسه بر اساس داده موجود</small>
-                  </th>
-                  {shoes.map((s) => (
-                    <th key={s.shoe_id} className="comparison-product">
-                      <button
-                        className="comparison-remove"
-                        aria-label={`حذف ${s.summary.name} از مقایسه`}
-                        onClick={() => deleteShoe(s.shoe_id)}
-                      >
-                        <X size={15} />
-                      </button>
-                      <Link to={`/shoes/${s.slug}`} aria-label={s.summary.name}>
-                        <ProductImage
-                          key={selected(s)?.key || "primary"}
-                          src={
-                            selected(s)?.image_url ||
-                            s.summary.catalog_image_url ||
-                            s.summary.image_url
-                          }
-                          name={s.summary.name}
-                        />
-                        <b dir="ltr">{s.summary.name}</b>
-                      </Link>
-                      <label className="compare-color">
-                        رنگ‌بندی
-                        <select
-                          aria-label={`رنگ ${s.summary.name}`}
-                          value={selected(s)?.key || ""}
-                          onChange={(e) => {
-                            const next = new URLSearchParams(params);
-                            next.set("ids", ids.join(","));
-                            if (e.target.value)
-                              next.set("variant_" + s.shoe_id, e.target.value);
-                            else next.set("variant_" + s.shoe_id, "");
-                            setParams(next, { replace: true });
-                          }}
+              <table
+                className="comparison-table"
+                style={{
+                  minWidth: `calc(var(--compare-label-width) + ${Array(shoes.length).fill("var(--compare-column-width)").join(" + ")})`,
+                }}
+              >
+                <thead>
+                  <tr>
+                    <th className="row-label">
+                      {formatNumber(shoes.length)} کفش
+                      <br />
+                      <small>مقایسه بر اساس داده موجود</small>
+                    </th>
+                    {shoes.map((s) => (
+                      <th key={s.shoe_id} className="comparison-product">
+                        <button
+                          className="comparison-remove"
+                          aria-label={`حذف ${s.summary.name} از مقایسه`}
+                          onClick={() => deleteShoe(s.shoe_id)}
                         >
-                          <option value="">رنگ مشخص نشده</option>
-                          {s.variants.map((v) => (
-                            <option key={v.key} value={v.key}>
-                              {v.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th className="row-label">
-                    هندسه و ساختار<small>اندازه‌ها و فرم</small>
-                  </th>
-                  {shoes.map((s) => (
-                    <td key={s.shoe_id} className="comparison-geometry">
-                      <AnatomyViewer shoe={s} compact initialMode="profile" />
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-              {groups.map((g) => (
-                <tbody key={g.title}>
-                  <tr className="comparison-group-row">
-                    <th colSpan={shoes.length + 1}>
-                      <button
-                        aria-expanded={expanded.includes(g.title)}
-                        onClick={() =>
-                          setExpanded(
-                            expanded.includes(g.title)
-                              ? expanded.filter((v) => v !== g.title)
-                              : [...expanded, g.title],
-                          )
-                        }
-                      >
-                        {g.title}
-                        <ChevronDown size={16} />
-                      </button>
-                    </th>
-                  </tr>
-                  {expanded.includes(g.title) &&
-                    g.rows.filter(visible).map((row) => (
-                      <tr key={row.key}>
-                        <th className="row-label">{row.title}</th>
-                        {shoes.map((s) => {
-                          const m = row.metric ? s.metrics[row.key] : undefined;
-                          const raw = row.metric
-                            ? m?.value
-                            : row.key.endsWith("_fa")
-                              ? s.reviews_fa?.[
-                                  row.key === "pros_fa" ? "pros" : "cons"
-                                ]
-                              : s.summary[row.key];
-                          return (
-                            <td key={s.shoe_id}>
-                              {raw == null ? (
-                                <span className="missing">—</span>
-                              ) : (
-                                <>
-                                  <span
-                                    className="comparison-value"
-                                    dir={row.metric ? "ltr" : "auto"}
-                                  >
-                                    {Array.isArray(raw)
-                                      ? raw.map(label).join(" · ")
-                                      : typeof raw === "boolean"
-                                        ? raw
-                                          ? "بله"
-                                          : "خیر"
-                                        : value(
-                                            typeof raw === "string"
-                                              ? label(raw)
-                                              : raw,
-                                            m?.unit,
-                                          )}
-                                  </span>
-                                  {m && (
-                                    <small>
-                                      {origins[m.origin]}
-                                      {m.test_size_raw
-                                        ? ` · سایز ${m.test_size_raw}`
-                                        : ""}
-                                    </small>
-                                  )}
-                                </>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
+                          <X size={15} />
+                        </button>
+                        <Link
+                          to={`/shoes/${s.slug}`}
+                          aria-label={s.summary.name}
+                        >
+                          <ComparisonPhoto
+                            shoeId={s.shoe_id}
+                            variantKey={selected(s)?.key}
+                            src={
+                              selected(s)?.image_url ||
+                              s.summary.catalog_image_url ||
+                              s.summary.image_url
+                            }
+                            name={s.summary.name}
+                          />
+                          <b dir="ltr">{s.summary.name}</b>
+                        </Link>
+                        <label className="compare-color">
+                          رنگ‌بندی
+                          <select
+                            aria-label={`رنگ ${s.summary.name}`}
+                            value={selected(s)?.key || ""}
+                            onChange={(e) => {
+                              const next = new URLSearchParams(params);
+                              next.set("ids", ids.join(","));
+                              if (e.target.value)
+                                next.set(
+                                  "variant_" + s.shoe_id,
+                                  e.target.value,
+                                );
+                              else next.set("variant_" + s.shoe_id, "");
+                              setParams(next, { replace: true });
+                            }}
+                          >
+                            <option value="">رنگ مشخص نشده</option>
+                            {s.variants.map((v) => (
+                              <option key={v.key} value={v.key}>
+                                {v.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </th>
                     ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th className="row-label">
+                      هندسه و ساختار<small>اندازه‌ها و فرم</small>
+                    </th>
+                    {shoes.map((s) => (
+                      <td key={s.shoe_id} className="comparison-geometry">
+                        <AnatomyViewer shoe={s} compact initialMode="profile" />
+                      </td>
+                    ))}
+                  </tr>
                 </tbody>
-              ))}
-            </table>
-          </div>
+                {groups.map((g) => (
+                  <tbody key={g.title}>
+                    <tr className="comparison-group-row">
+                      <th colSpan={shoes.length + 1}>
+                        <button
+                          aria-expanded={expanded.includes(g.title)}
+                          onClick={() =>
+                            setExpanded(
+                              expanded.includes(g.title)
+                                ? expanded.filter((v) => v !== g.title)
+                                : [...expanded, g.title],
+                            )
+                          }
+                        >
+                          {g.title}
+                          <ChevronDown size={16} />
+                        </button>
+                      </th>
+                    </tr>
+                    {expanded.includes(g.title) &&
+                      g.rows.filter(visible).map((row) => (
+                        <tr key={row.key}>
+                          <th className="row-label">{row.title}</th>
+                          {shoes.map((s) => {
+                            const m = row.metric
+                              ? s.metrics[row.key]
+                              : undefined;
+                            const raw = row.metric
+                              ? m?.value
+                              : row.key.endsWith("_fa")
+                                ? s.reviews_fa?.[
+                                    row.key === "pros_fa" ? "pros" : "cons"
+                                  ]
+                                : s.summary[row.key];
+                            return (
+                              <td key={s.shoe_id}>
+                                {raw == null ? (
+                                  <span className="missing">—</span>
+                                ) : (
+                                  <>
+                                    <span
+                                      className="comparison-value"
+                                      dir={row.metric ? "ltr" : "auto"}
+                                    >
+                                      {Array.isArray(raw)
+                                        ? raw.map(label).join(" · ")
+                                        : typeof raw === "boolean"
+                                          ? raw
+                                            ? "بله"
+                                            : "خیر"
+                                          : value(
+                                              typeof raw === "string"
+                                                ? label(raw)
+                                                : raw,
+                                              m?.unit,
+                                            )}
+                                    </span>
+                                    {m && (
+                                      <small>
+                                        {origins[m.origin]}
+                                        {m.test_size_raw
+                                          ? ` · سایز ${m.test_size_raw}`
+                                          : ""}
+                                      </small>
+                                    )}
+                                  </>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                  </tbody>
+                ))}
+              </table>
+            </div>
+          </section>
           <p className="comparison-note">
             واحدها و روش‌های اندازه‌گیری مستقل‌اند؛ عدد بزرگ‌تر لزوماً بهتر نیست.
             هندسهٔ تخمینی با طول مرجع 300 میلی‌متر نمایش داده می‌شود.

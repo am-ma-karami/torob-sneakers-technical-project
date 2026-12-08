@@ -1,4 +1,8 @@
 /* Focused refinements to the existing charcoal / mint studio, no alternate theme. */
+/* Flip reviewed shoe pixels only; labels, charts, logos and layout retain their direction. */
+:is(img, canvas)[data-shoe-mirrored="true"] {
+  scale: -1 1;
+}
 :root {
   --model-font: "Manrope Variable", "Vazirmatn Variable", sans-serif;
   --site-header-height: 88px;

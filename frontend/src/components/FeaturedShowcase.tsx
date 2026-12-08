@@ -13,6 +13,7 @@ import { OrbitStage } from "./shoe-studio/OrbitStage";
 import { allowStudio } from "./shoe-studio/eligibility";
 import albumsData from "./shoe-studio/photos.json";
 import mediaData from "../lib/featuredMedia.json";
+import { mirrorShoeImage } from "../lib/imageOrientation";
 import type { FeaturedShoe } from "../lib/types";
 import { value } from "../lib/format";
 
@@ -149,6 +150,7 @@ export function FeaturedShowcase({
               <img
                 className="home-shoe-poster"
                 src={poster}
+                data-shoe-mirrored={mirrorShoeImage(poster)}
                 alt={shoe.name}
                 fetchPriority="high"
               />
@@ -278,6 +280,11 @@ export function FeaturedShowcase({
                 onClick={() => choose(index)}
               >
                 <img
+                  data-shoe-mirrored={mirrorShoeImage(
+                    albums[item.shoe_id]?.shots[0]?.src ??
+                      item.catalog_image_url ??
+                      item.image_url,
+                  )}
                   src={
                     albums[item.shoe_id]?.shots[0]?.src ??
                     item.catalog_image_url ??

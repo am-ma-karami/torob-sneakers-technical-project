@@ -57,6 +57,17 @@ single services/llm.py adapter. All provider clients belong there.
   ProductGallery/ComparisonPhoto/FeaturedShowcase, Detail/Compare/Finder and finder
   components. No new dependency, asset, data/schema or AI-engine change.
   Recovery and scoped validation: docs/ui-polish-2026-12-08.md.
+- Shoe-photo orientation now targets left-facing toes, based on724left/443right
+  among1167 main catalog photos. All3845 colorway URLs and29 existing studio/cutouts
+  were reviewed too:4258 distinct sources total,2248 need mirroring. URL-specific
+  FNV64 fingerprints in lib/imageOrientation.json/ts annotate ProductImage, featured
+  posters/thumbs and OrbitStage canvas; CSS scale reverses pixels only. 3D yaw/tilt
+  compensate for the mirrored display. Source files/URLs, DB and embeddings remain
+  unchanged; charts/labels/SVG anatomy and unknown sources are not guessed/flipped.
+  Different colorways/views can face differently; never flip by whole brand/model.
+  A separate Vite data chunk keeps main JS below500kB; no new dependencies. Update
+  exact-source metadata after reviewing future photo changes. Scope/provenance/tests:
+  docs/image-orientation-2026-12-08.md; private audit .local/image-direction-20261208/.
 - No secrets/raw datasets/.env/.local/backups/visitor identifiers in Git or docs.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
@@ -64,21 +75,23 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
-- UI polish implementation447dd76 was initially local-only. The user's follow-up
-  explicitly authorizes pushing this completed batch to GitHub. Publication-start
-  fresh fetch confirmed clean worktree/index, canonical remote58376af and design
-  checkout447dd76 (one ahead, zero behind the canonical branch). Publish only the
-  design/ui-polish-20261208-040055 branch and its recoverable backup
-  backup/ui-before-polish-20261208-040055 at58376af, using normal atomic push;
-  verify both remote SHAs afterward. Canonical/default ref is outside this push.
-  The initial fetch approval review timed out; its one permitted retry succeeded.
-  All616 Git-visible files/100 public assets were independently archived/hash-verified
-  before implementation. Private receipts: .local/ui-polish-20261208-040055/.
-  Exact baseline SHA/archive digest and safe branch-switch instructions are in
-  docs/ui-polish-2026-12-08.md. This publication closure changes no runtime, data,
-  dependencies or tests. Retain the actual153-browser/48-unit evidence below;
-  publication-only checks are architecture, worktree/staged secrets and whitespace.
-  No paid call, deployment, remote CI claim or automatic future push permission.
+- UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed
+  to design/ui-polish-20261208-040055; backup/ui-before-polish-20261208-040055 was
+  pushed at58376af. Independent remote SHA checks confirmed both and canonical58376af;
+  tracking0/0 and clean worktree/index. Current image-orientation task started with
+  fresh fetch0/0 at9054ee1 and no unrelated edits/staging. The user's subsequent
+  request explicitly authorizes committing and normally pushing the completed
+  image-orientation source/tests/docs on this design branch. Publication preflight
+  freshly confirmed0/0 at9054ee1 and empty staging; reviewed only task-owned files.
+  Include memory/docs in the implementation commit with established attribution;
+  verify the resulting remote SHA after push. Canonical and backup refs remain
+  outside this update. Fresh publication checks cover architecture, worktree/staged
+  secrets and whitespace; prior51-unit/66-browser/build evidence was retained,
+  not rerun for publication. This authorization covers this completed batch only.
+  Preserve both refs and
+  the independent initial616-file/100-public-asset archive/checkpoint under
+  .local/ui-polish-20261208-040055/. Exact baseline/digest and safe switch instructions
+  remain in docs/ui-polish-2026-12-08.md. No deployment or automatic future push.
 - Prior December8 security/verification/publication commits eccb401/622d1c9/58376af
   were normally pushed and independently verified on the canonical branch before
   this task. Previous palette/featured removal56a648c and accepted homepage0659be1
@@ -324,6 +337,16 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+December8 image orientation — fresh frontend-only checks: lint/types/build and51/51
+unit/service tests/18files passed. Relevant isolated browser subset66/66 passed/2.5min,
+including new orientation tests, gallery/3D/journeys and360/390/768/1280 layouts. A
+separate actual-browser lookup audit matched all4258 reviewed sources (0mismatches);
+representative390/1280 screenshots visually inspected. New data chunk42.77kB gzip21.74;
+main479.89kB, pre-existing orbit626.41kB warning retained. Architecture/secrets/whitespace
+passed; no public asset/data/vector changes. Owned temporary servers/schema/synthetic
+credentials removed, main frontend200.0paid calls. Unknown/new photos need review;
+no physical Safari/Firefox, full backend or paid-model verification in this UI task.
 
 December8 UI polish — fresh frontend-only verification: lint/TypeScript/production
 build and48/48 unit tests/17files passed. Full isolated non-live Playwright suite

@@ -4,6 +4,17 @@ export default defineConfig({
   envDir: "..",
   plugins: [react()],
   optimizeDeps: { include: ["three", "three/addons/loaders/GLTFLoader.js"] },
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep reviewed photo fingerprints out of the main application chunk.
+        manualChunks(id) {
+          if (id.endsWith("/src/lib/imageOrientation.json"))
+            return "shoe-photo-directions";
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
@@ -11,7 +22,8 @@ export default defineConfig({
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "Permissions-Policy":
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     },
     proxy: {
       "/api": {

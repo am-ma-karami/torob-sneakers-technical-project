@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import type { createOrbit } from "./orbit";
+import { mirrorShoeImage } from "../../lib/imageOrientation";
 type Props = {
   model: string;
   next?: string;
@@ -22,6 +23,7 @@ export function OrbitStage({
   tilt,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const mirrored = mirrorShoeImage(poster);
   const [engine, setEngine] = useState<ReturnType<typeof createOrbit> | null>(
     null,
   );
@@ -69,13 +71,28 @@ export function OrbitStage({
   }, [engine, model, next, onFailure]);
 
   useLayoutEffect(() => {
-    engine?.pose(angle, handoff, tilt?.x ?? 0, tilt?.y ?? 0);
-  }, [engine, angle, handoff, tilt?.x, tilt?.y]);
+    engine?.pose(
+      mirrored ? -angle : angle,
+      handoff,
+      tilt?.x ?? 0,
+      (mirrored ? -1 : 1) * (tilt?.y ?? 0),
+    );
+  }, [engine, angle, handoff, tilt?.x, tilt?.y, mirrored]);
 
   return (
     <div className="intro-orbit" data-ready={ready === model}>
-      <img src={poster} alt="" aria-hidden="true" />
-      <canvas ref={canvas} role="img" aria-label={`نمای سه‌بعدی ${name}`} />
+      <img
+        src={poster}
+        alt=""
+        aria-hidden="true"
+        data-shoe-mirrored={mirrored}
+      />
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={`نمای سه‌بعدی ${name}`}
+        data-shoe-mirrored={mirrored}
+      />
     </div>
   );
 }

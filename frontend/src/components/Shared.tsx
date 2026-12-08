@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CircleAlert, RefreshCw, ScanLine } from "lucide-react";
+import { mirrorShoeImage } from "../lib/imageOrientation";
 export function ProductImage({
   src,
   name,
@@ -17,6 +18,7 @@ export function ProductImage({
     <img
       src={src}
       alt={name}
+      data-shoe-mirrored={mirrorShoeImage(src)}
       className={className}
       loading={eager ? "eager" : "lazy"}
       decoding="async"

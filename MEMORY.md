@@ -64,14 +64,21 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
-- Current UI task explicitly authorizes backup/design branches and a local commit,
-  with no push/deployment. Task-start fresh fetch verified clean58376af, zero ahead/
-  behind on feat/volumetric-shoe-intro. Before edits, all616 Git-visible files/100
-  public UI assets were independently archived and hash-verified; no nonignored new
-  files existed. Backup: backup/ui-before-polish-20261208-040055 at58376af; active
-  implementation branch: design/ui-polish-20261208-040055. Private checkpoint/archive
-  receipts: .local/ui-polish-20261208-040055/. Exact SHA/digest and safe non-destructive
-  switch instructions are in the UI report. Preserve historical backup/design refs.
+- UI polish implementation447dd76 was initially local-only. The user's follow-up
+  explicitly authorizes pushing this completed batch to GitHub. Publication-start
+  fresh fetch confirmed clean worktree/index, canonical remote58376af and design
+  checkout447dd76 (one ahead, zero behind the canonical branch). Publish only the
+  design/ui-polish-20261208-040055 branch and its recoverable backup
+  backup/ui-before-polish-20261208-040055 at58376af, using normal atomic push;
+  verify both remote SHAs afterward. Canonical/default ref is outside this push.
+  The initial fetch approval review timed out; its one permitted retry succeeded.
+  All616 Git-visible files/100 public assets were independently archived/hash-verified
+  before implementation. Private receipts: .local/ui-polish-20261208-040055/.
+  Exact baseline SHA/archive digest and safe branch-switch instructions are in
+  docs/ui-polish-2026-12-08.md. This publication closure changes no runtime, data,
+  dependencies or tests. Retain the actual153-browser/48-unit evidence below;
+  publication-only checks are architecture, worktree/staged secrets and whitespace.
+  No paid call, deployment, remote CI claim or automatic future push permission.
 - Prior December8 security/verification/publication commits eccb401/622d1c9/58376af
   were normally pushed and independently verified on the canonical branch before
   this task. Previous palette/featured removal56a648c and accepted homepage0659be1

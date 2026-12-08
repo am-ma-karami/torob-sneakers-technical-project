@@ -105,8 +105,9 @@ real backup restore, public abuse/load tests and secret provisioning are not cer
 by this review. A sufficiently large distributed attack still needs edge capacity
 controls; the in-memory development limiter is not a global distributed limiter.
 
-The user authorized committing this audit/fix batch, not pushing or deploying it.
-Historical published design/backup branches must remain unchanged.
+The implementation was initially commit-only. The user subsequently authorized GitHub
+publication of the completed audit/fix and validation commits. Deployment remains
+outside this authorization; historical design/backup branches stay unchanged.
 
 ## Sources checked
 

@@ -50,15 +50,23 @@ single services/llm.py adapter. All provider clients belong there.
 
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
-- Current December8 backend-security task: explicit authorization to audit/fix and
-  commit, **not push/deploy**. Task-start fetch verified0/0 at56a648c with clean
+- December8 backend-security implementation initially authorized audit/fix and
+  commit only. Task-start fetch verified0/0 at56a648c with clean
   worktree/staging. Include task-owned security/source/encoder dependency fixes,
   regressions and docs/memory; retain author/co-author from Git. Previous palette/
   featured delivery56a648c was normally pushed and independently verified0/0.
   Security implementation is now committed locally as eccb401. The user's follow-up
   requested broader testing of that same delivery; fresh fetch verified1/0 at eccb401
   and clean worktree/staging. No further runtime fix was needed; record validation
-  in the security batch's docs/memory closure. No push/deployment authorized.
+  in the security batch's docs/memory closure622d1c9.
+  The user subsequently explicitly authorized pushing all completed commits through
+  this validation. Publication-start fresh fetch verified2/0 at622d1c9, clean worktree/
+  staging. Fresh architecture/worktree credential/whitespace checks passed; retain the
+  full755/48/141/162 and real-vector evidence below without rerunning it for publication.
+  Publish eccb401/622d1c9 and this authorization closure normally on the canonical
+  branch; verify the remote SHA afterwards. Design/backup refs remain unchanged.
+  No paid call, runtime/data change, deployment or remote CI verification in this
+  publication-only task. Authorization covers this completed batch, not future work.
 - December8 publication scope: the user explicitly authorized all pending work through
   palette completion and removal of Pegasus from the homepage selection. Fresh fetch
   confirmed0/0 at990b2b4; all12 modified files were reviewed and staging was empty.
@@ -332,7 +340,8 @@ passed freshly. Its exact test schema, two test servers and synthetic credential
 were removed after all141 browser cases and162 free contracts; main eval history/data
 retained. No source fix or additional dependency/runtime change was required.
 No live-model eval/public-server pentest/full production verification was performed.
-Commit authorized; push not authorized for this new batch. See current Git for IDs.
+The original commit-only limit was superseded by the user's later publication
+authorization above; no deployment or automatic future push permission. See Git for IDs.
 
 Current **v6.6**:274 cases =162 free contracts +112 live cases (full maximum121 calls).
 Evaluator rad-evaluator-v6-outcome-contracts; task-family-exact-v3 score unchanged.

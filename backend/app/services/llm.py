@@ -73,7 +73,8 @@ def structured(schema, instructions, payload):
             model=settings.metis_model,
             api_key=settings.metis_api_key,
             base_url="https://api.metisai.ir/openai/v1",
-            timeout=settings.metis_timeout_seconds,
+            timeout=(settings.metis_generation_timeout_seconds if schema.__name__ == 'GroundedDraft'
+                     else settings.metis_timeout_seconds),
             max_retries=0,
             use_responses_api=False,
             stream_usage=False,

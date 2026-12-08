@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     data_dir: Path = Path(".")
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     environment: Literal["development", "production"] = "development"
+    semantic_required: bool = False
+    embedding_cache_dir: Path = ROOT / ".local/embeddings"
+    public_site_url: str = ""
+    frontend_shell_path: Path = ROOT / "frontend/dist/index.html"
     rate_limit: int = Field(default=240, ge=1, le=1_000_000)
     rate_limit_backend: str = Field(default="memory", pattern=r"^(memory|proxy)$")
     offer_ttl_hours: int = Field(default=24, ge=1, le=168)
@@ -25,6 +29,7 @@ class Settings(BaseSettings):
     metis_api_key: SecretStr = SecretStr("")
     metis_model: str = "gpt-6-luna"
     metis_timeout_seconds: float = Field(default=15, ge=1, le=60)
+    metis_generation_timeout_seconds: float = Field(default=30, ge=1, le=60)
     ai_input_token_budget: int = Field(default=64000, ge=1000, le=200000)
     ai_max_output_tokens: int = Field(default=4000, ge=32, le=8000)
     ai_max_calls_per_operation: int = Field(default=4, ge=1, le=8)
@@ -68,6 +73,8 @@ def get_settings() -> Settings:
 
 
 def validate_runtime(settings):
+    if settings.public_site_url and settings.public_site_url.rstrip('/') not in settings.cors_origins:
+        raise RuntimeError("public_site_url_must_match_configured_origin")
     if settings.environment == "production":
         if len(settings.ai_hash_secret.get_secret_value()) < 32:
             raise RuntimeError("production_ai_hash_secret_required")

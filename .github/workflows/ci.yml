@@ -67,8 +67,24 @@ jobs:
           path: .local/test-results/backend.xml
   frontend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: rad
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: rad_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U rad -d rad_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.local/playwright
+      RAD_E2E_SMALL_CATALOG: '1'
+      DATABASE_URL: postgresql+psycopg://rad:ci-only-password@127.0.0.1:5432/rad_test
+      METIS_API_KEY: ''
+      EVALUATION_WORKER_ENABLED: 'false'
+      FX_AUTO_REFRESH: 'false'
     defaults:
       run:
         working-directory: frontend
@@ -85,9 +101,30 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm exec playwright -- install --with-deps chromium
-      - name: Start local frontend for mocked admin evaluation journey
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare disposable API and catalog for browser journeys
+        working-directory: .
+        run: |
+          pip install -r requirements.lock
+          pip install --no-deps -e .
+          alembic upgrade head
+          DATA_DIR=backend/tests/fixtures python -m app.importers.catalog
+          mkdir -p .local
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers > .local/api-ci.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/api/ready > /dev/null
+      - name: Start local frontend for real and mocked browser journeys
         run: |
           mkdir -p ../.local
           npm run dev > ../.local/vite-ci.log 2>&1 &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ > /dev/null
-      - run: npm exec playwright -- test e2e/evaluations.spec.ts --project=desktop --project=mobile --trace=off
+      - run: npm exec playwright -- test e2e/evaluations.spec.ts e2e/journey.spec.ts e2e/advisor-errors.spec.ts e2e/ai-delivery.spec.ts e2e/release-smoke.spec.ts --project=desktop --project=mobile --trace=off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-journey-failures
+          path: |
+            frontend/test-results
+            .local/api-ci.log
+            .local/vite-ci.log

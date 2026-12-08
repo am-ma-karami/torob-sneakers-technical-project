@@ -17,6 +17,7 @@ from app.api.advisor import router as advisor_router
 from app.api.evaluations import router as evaluations_router
 from app.api.explanations import router as explanations_router
 from app.api.observability import router as observability_router
+from app.api.pages import router as pages_router
 from app.api.routes import router
 from app.core.ai_security import SensitiveAIContext
 from app.core.config import get_settings, validate_runtime
@@ -34,6 +35,9 @@ async def lifespan(app):
     from app.services.ai_maintenance import maintenance_loop
 
     validate_runtime(settings)
+    if settings.semantic_required:
+        from app.embeddings.runtime import initialize
+        initialize()  # Local pinned encoders only; fail startup before serving degraded AI.
     if settings.environment == "production":
         from app.db.session import SessionLocal
         from app.repositories.runtime_security import validate_runtime_role
@@ -169,6 +173,7 @@ async def unexpected(request, exc):
 
 
 app.include_router(router)
+app.include_router(pages_router)
 app.include_router(admin_router)
 
 app.include_router(advisor_router)

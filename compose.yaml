@@ -26,6 +26,8 @@ services:
       MIGRATION_DATABASE_URL: postgresql+psycopg://rad:${POSTGRES_PASSWORD}@db:5432/rad
       DATA_DIR: /data
       ENVIRONMENT: ${ENVIRONMENT:-production}
+      SEMANTIC_REQUIRED: "true"
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
       RATE_LIMIT_BACKEND: proxy
       METIS_API_KEY: ${METIS_API_KEY:-}
       METIS_MODEL: ${METIS_MODEL:-gpt-6-luna}
@@ -35,6 +37,7 @@ services:
       AI_MAX_OUTPUT_TOKENS: ${AI_MAX_OUTPUT_TOKENS:-4000}
       AI_INPUT_TOKEN_BUDGET: ${AI_INPUT_TOKEN_BUDGET:-64000}
       METIS_TIMEOUT_SECONDS: ${METIS_TIMEOUT_SECONDS:-15}
+      METIS_GENERATION_TIMEOUT_SECONDS: ${METIS_GENERATION_TIMEOUT_SECONDS:-30}
       AI_HASH_SECRET: ${AI_HASH_SECRET:?Set a private AI_HASH_SECRET of at least 32 characters}
       AI_PROXY_SECRET: ${AI_PROXY_SECRET:?Set a separate private AI_PROXY_SECRET}
       EVALUATION_WORKER_ENABLED: ${EVALUATION_WORKER_ENABLED:-true}
@@ -48,6 +51,13 @@ services:
       ADMIN_COOKIE_SECURE: ${ADMIN_COOKIE_SECURE:-true}
       ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
       CORS_ORIGINS: ${CORS_ORIGINS:?Set explicit JSON public HTTPS origins for production}
+    volumes:
+      - type: bind
+        source: ${SEMANTIC_MODEL_DIR:-./.local/semantic-runtime}
+        target: /app/.local/embeddings
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       db:
         condition: service_healthy
@@ -76,6 +86,23 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+  store-refresh:
+    image: rad-backend:local
+    profiles: [maintenance]
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      DATABASE_URL: ${RUNTIME_DATABASE_URL:?Set RUNTIME_DATABASE_URL for the DML-only API role}
+      METIS_API_KEY: ''
+      FX_AUTO_REFRESH: 'false'
+    command: [python, -m, app.importers.refresh_stores, --market, iran, --due-only, --limit, '100', --apply, --repeat-hours, '1', --output, /app/.local/store-refresh]
+    volumes:
+      - store_refresh_state:/app/.local/store-refresh
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
   importer:
     image: rad-backend:local
     profiles: [tools]
@@ -102,4 +129,5 @@ services:
       backend:
         condition: service_healthy
 volumes:
+  store_refresh_state:
   postgres_data:

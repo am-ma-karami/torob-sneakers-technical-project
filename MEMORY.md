@@ -73,6 +73,18 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
+- Current publication: the user explicitly authorized committing/pushing the completed
+  December8 audit/remediation batch on design/ui-polish-20261208-040055. Fresh fetch
+  confirmed0/0 at published c334376 with empty staging; all48 pending source/config/
+  test/report/memory paths belong to this completed batch. Include memory with the
+  implementation and recover both collaborators' attribution from recent Git.
+  Publish normally, then verify remote SHA and synchronization. Canonical/backup refs,
+  private model artifacts, actual DB contents and historical eval records stay intact.
+  Prior776-backend/51-frontend/174-browser/162-free/112-live verification below is
+  retained; publication checks cover architecture, worktree/staged secrets and
+  whitespace, with no new paid calls, deployment or remote CI-success claim.
+  Dated JSON receipts preserve the original pre-publication observations. This
+  authorization covers this completed batch only, not future automatic publication.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed
@@ -163,6 +175,9 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 Current recorded corpus: **1167 shoes,27048 measurements,3845 variants,13130 offers**.
 ShoeStoreLinks contributes8306 links:928 Iranian/7378 foreign.379 models have an
 approved domestic URL;788 have none. All1167 have a historical foreign link.
+December8 approved refresh adds85 actual observations/60models:65 models currently
+have eligible fresh domestic buying evidence,18090 observations/671 quality rows;
+15 ambiguous captures untouched. Historical December7 counts below are not current.
 December7 refresh selected30 existing models/69 Iranian listings:66 captures/3 errors,
 45 existing offers refreshed across26 models;21 models have fresh reviewed in-stock
 positive domestic prices. The same-day baseline was0; December5's32 is historical,
@@ -338,6 +353,67 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
 
 ## Evaluations and fresh evidence
 
+December8 audit remediation completed locally: docs/release-fixes-2026-12-08.md/json.
+User authorized implementation, exactly85 source snapshots on main, and live budgets
+121→242→265. Final full v6.6 live112/112 PASS/score100/114calls/336s on frozen APP;
+current code_hash matches receipt; gold/splits unchanged. Total258calls,897708 known
+input/37351 known outputtokens,1unknown usage record; known tariff subtotalUSD.0396623425,
+actual wallet debit unknown. Earlier109/112 FAIL/114calls, focused3/3/4calls and a
+cancelled26-call run remain historical. Never stitch them into final accuracy.
+Final make check:776 backend/77.34s +51 front, lint/types/build/architecture/secrets pass;
+174 full nonlive browser/293.37s,28 exact CI4-fixture journeys/35.78s and162/162 free
+contracts pass. Real artifact queries +3501 vectors/1167 cached images/6SQLclaims pass.
+Docker installs existing ML lock; embeddings/runtime exports pinned model-only assets
+atomically with checksums, free-space precheck and read-only serving preflight. Make
+prepares rootless-readable export without changing private hardlinked source modes.
+Local ready now requires actual E5/CLIP; model artifact .local/semantic-runtime retained.
+HTML gateway pages service/repository/API supplies actual metadata/404/noindex/robots/
+sitemap; Nginx configured but not executable here. SPA body remains client rendered.
+Main min-viewport height fixes footer CLS:9 cold mobile samples max.000355 vs.237.
+Minimatch transitive dev override11.0.10; fresh npm audit0. CI adds real API/4fixtures;
+1 >4-product case explicitly tagged full-catalog, still in full174; @live guard kept.
+85 actual observations/60models applied after explicit approval and clone proof:
+13130 listings retained,18090 observations/671quality rows,65 eligible IR models vs8;
+15 ambiguous captures untouched;788 domestic-link gaps remain. Opt-in Compose hourly
+bounded fair refresh state/worker prepared, not started. No new schema/dependency/gold
+or embedding writes. Nonempty translated same-brand quote is grounded to literal span;
+empty/negative/invented quotes stay rejected. Vague mountain category does not duplicate
+soft usage. GroundedDraft timeout30s, others15s, retries0; all options fingerprinted.
+Main API restored on8000 with normal worker/minute30 and FX enabled; /ready200 reports
+required semantic ready/1167; frontend5173=200. Owned8001/8003/5174/5175/5176 + PG55439
+stopped; synthetic credentials removed. .env/staging unchanged; no commit/push requested.
+Disk-pressure runs are not passes; only owned incomplete export and prior stopped
+public test-cluster data removed, backup/receipts retained. Native test WAL bounded,
+runner storage watchdog retained. User confirmed local-only: real Docker/Nginx/TLS,
+public-role/restore/capacity and independent human relevance/fit review remain pending.
+Unused7 calls do not authorize a future task. No pending budget or live run.
+
+December8 final technical audit (source c334376, audit-only): docs/final-system-audit.md
+and sanitized final-system-audit-2026-12-08.json are the current cross-system receipt.
+No application/config/dependency/gold/main-data/vector edit; no commit/push/deploy or
+paid calls. Fresh Git fetch0/0 and625 tracked baseline files initially unchanged.
+Separate PG cluster + public-catalog snapshot, no private sessions/history copied:
+753 backend pass/2 permission-creating cases intentionally deselected,51 front pass,
+159 non-live browser pass/332.3s,162/162 free contracts/score100 (not LLM accuracy),
+lint/types/build/architecture/secrets/pip-check pass. Initial8 pytest environment
+failures resolved by standard test-only subprocess settings; no product fixes.
+Actual local E5/CLIP +3501 stored vectors/1167 cached images pass,9 recomputedcosines>.999,
+4 query smokes/6 SQL RAG claims.2334 product/IR-offer HTTP checks0errors/10.92s;
+ORM/migration011 diff empty, checked orphan/duplicate/nonfinite0. Logical restore of
+synthetic catalog: counts/content hashes equal for6 catalog/vector tables.
+CI check-runs for c334376 freshly both success; branch protection not checked.
+Findings: default Docker omits optional encoder deps/weights (local module-denial
+simulation returns9 cards with0 semantic channels, hard filters retained);379 linked
+models but only8 currently eligible fresh IR-buying models/36listings;788 gaps;
+mobile cold-deep-link CLS~.237 from loading/footer shift; CI only gates eval browser
+subset; dev-only minimatch11.0.9 Low advisory; SPA SEO files/status incomplete.
+Final live model quality, Docker/TLS/limited-role/real backup recovery unverified;
+OSV Python check403. No fresh Metis call or holistic accuracy claim. Main8000/5173
+retained200; owned8001/5174/5175/55439 stopped and synthetic credential files removed.
+Next: await separate implementation authorization; prioritize semantic deployment,
+buying evidence, full budgeted live gate and actual deployment checks. Historical
+focused/live scores below are not replaced by this audit's free-contract result.
+
 December8 image orientation — fresh frontend-only checks: lint/types/build and51/51
 unit/service tests/18files passed. Relevant isolated browser subset66/66 passed/2.5min,
 including new orientation tests, gallery/3D/journeys and360/390/768/1280 layouts. A
@@ -484,7 +560,7 @@ The following December5 results are retained evidence, not fresh December7 tests
 - Actual HTTP Metis smoke:200,9cards,walking category/durability retained,Nike preferred,
   no question;18.16s/2provider calls. Before the later source refresh those9 had no
   fresh domestic prices; do not claim all recommendations now have usable prices.
-- Current task budget160+120=280;258 actual calls,888264 known input/40977 outputtokens.
+- That historical December5 task budget160+120=280;258 actual calls,888264 known input/40977 outputtokens.
   Five error/timeout calls have unknown usage. Public-tariff known subtotalUSD0.0488262885;
   total cost/Metis wallet debit unknown. Controlled evaluator subprocesses temporarily
   used500/day; .env/main defaults unchanged. Remaining22 do not authorize a new task.
@@ -536,14 +612,10 @@ Health/ready distinguish liveness/readiness. Environment stays private in .env.
 - make test-e2e is SEPARATE from make test and needs isolated loopback services.
   Tests create/drop only random rad_test_* schemas, reject unsafe DB targets and
   block real provider construction. Browser DNT1 prevents synthetic visitor analytics.
-- Pending optional user input: a further121-call budget was requested for one full
-  v6.6live verification after final focused repairs; it is NOT yet authorized. Current
-  authorized total remains280/used258. Do not silently run it or call v6.6fullypassed.
-  If approved, re-fetch/check state, retain all gold, create exactly one all-profile
-  live run with cap121 through admin, freeze source, reconcile actual usage and update
-  this checkpoint. The private live_api.py driver can recreate a synthetic admin;
-  final source is running normally, so pause only its eval worker before a controlled
-  coordinator run. Do not reuse expired/out-of-scope budgets or delete historical runs.
+- Latest full live v6.6 is now112/112 PASS on December8 remediation APP fingerprint;
+  details/known cost/failed historical runs are in the remediation receipt above.
+  This task used258/265 approved calls and is closed. No remaining authorization
+  carries into future work. Never renew a budget or delete prior eval history.
 - Dataset enrichment next: expand beyond the30-model refreshed cohort; independently
   review exact generation/edition/IR stock/currency/quality before approving new links.
   Resolve24 initially rejected listings (9 quarantined,15 still source/review gaps). Do not

@@ -63,3 +63,13 @@ embeddings-status:
 # Dry run by default; --apply is explicit. Raw reports stay in a new .local directory.
 refresh-store-prices:
 	$(PYTHON) -m app.importers.refresh_stores $(ARGS)
+
+.PHONY: semantic-check semantic-export release-smoke
+semantic-check:
+	HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $(PYTHON) scripts/doctor.py --semantic
+semantic-export:
+	HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $(PYTHON) -m app.embeddings.runtime --export .local/semantic-runtime $(ARGS)
+	$(PYTHON) scripts/prepare_model_export.py
+# Read-only verified HTTPS checks, never login or model inference.
+release-smoke:
+	$(PYTHON) scripts/release_smoke.py $(ARGS)

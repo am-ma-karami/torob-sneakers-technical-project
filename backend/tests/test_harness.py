@@ -139,7 +139,7 @@ def test_readiness_failure_is_safe_and_does_not_call_ai():
         def rollback(self):
             pass
     response = Response()
-    assert ready(SimpleNamespace(session=FailedSession()), response) == {"status": "unavailable"}
+    assert ready(SimpleNamespace(session=FailedSession()), response)["status"] == "unavailable"
     assert response.status_code == 503
 
 

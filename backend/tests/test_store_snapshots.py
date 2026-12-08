@@ -160,3 +160,15 @@ def test_capture_hash_checks_exact_crlf_bytes_and_detects_tampering(tmp_path):
 def test_structured_brand_prefix_can_differ_from_the_visible_heading():
     body=page([product(name='Nike Motiva DV1237-001',brand={'@type':'Brand','name':'Nike'})]).replace('<h1>Nike Motiva','<h1>Motiva')
     assert parse_snapshot(body,URL)['price']=='150000000'
+
+
+def test_refresh_queue_rotates_failures_behind_unattempted_listings(tmp_path):
+    from app.importers.refresh_stores import load_attempts, prioritize
+    a, b = 'a' * 64, 'b' * 64
+    path = tmp_path / 'attempts.json'
+    path.write_text(json.dumps({a: '2026-01-01T00:00:00+00:00'}))
+    offers = [dict(key=a), dict(key=b)]
+    assert prioritize(offers, load_attempts(path), 1) == [dict(key=b)]
+    path.write_text(json.dumps({a: '9999-01-01T00:00:00+00:00'}))
+    with pytest.raises(ValueError, match='time'):
+        load_attempts(path)

@@ -35,16 +35,19 @@ def health():
 
 @router.get("/ready")
 def ready(repo: Repo, response: Response):
+    from app.embeddings.runtime import readiness
+    semantic = readiness()
     try:
         repo.session.execute(text("SELECT 1"))
         count = repo.count()
     except SQLAlchemyError:
         repo.session.rollback()
         response.status_code = 503
-        return {"status": "unavailable"}
-    if not count:
+        return {"status": "unavailable", "semantic": semantic}
+    if not count or (semantic["required"] and semantic["status"] != "ready"):
         response.status_code = 503
-    return {"status": "ready" if count else "empty", "shoes": count}
+    return {"status": "ready" if response.status_code != 503 else "unavailable" if count else "empty",
+            "shoes": count, "semantic": semantic}
 
 
 @router.get("/catalog", response_model=CatalogResponse)

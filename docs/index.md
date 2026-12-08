@@ -5,6 +5,8 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
+| December8 audit remediation / verified local release | [release-fixes-2026-12-08.md](release-fixes-2026-12-08.md), [receipt](release-fixes-2026-12-08.json) | model serving/preflight, real HTML status/SEO, CLS/CI/security patch,65 fresh IR-buying models;776 backend/174 browser; final live112/112 PASS,258/265 calls; local-only/no publication |
+| Final audit before release, audit-only | [final-system-audit.md](final-system-audit.md), [receipt](final-system-audit-2026-12-08.json) | source c334376;753 backend/51 frontend/159 browser/162 free contracts;3501 vectors verified; default Docker encoders, stale buying coverage, CLS and release gates documented; no fixes/publication |
 | Shoe photo facing / reviewed sources | [image-orientation-2026-12-08.md](image-orientation-2026-12-08.md) | imageOrientation.json/ts, ProductImage, FeaturedShowcase/OrbitStage; left-facing presentation, exact-source exceptions and preserved originals; explicit publication authorized |
 | Current UI polish / exact checkpoint | [ui-polish-2026-12-08.md](ui-polish-2026-12-08.md) | local design branch; mobile colors/detail, sticky RTL comparison, shared cutouts/typography, compact advisor entry and distinct hero controls; backup58376af, no push |
 | Accepted homepage / exact rollback | [home-studio-refresh-2026-12-07.md](home-studio-refresh-2026-12-07.md) | charcoal/mint home;3 selected GLBs with native scroll/drag, Pegasus omitted; real quick links and comparison; canonical default includes0659be1; design and backup92b1e6a published; exact recovery documented |

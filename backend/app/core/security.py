@@ -20,6 +20,9 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     "Cache-Control": "no-store",
 }
+PAGE_CSP = ("default-src 'self'; img-src 'self' https: data:; font-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
 def trusted_proxy(request):
@@ -61,6 +64,8 @@ class HTTPBoundaryMiddleware:
                     policy["Referrer-Policy"] = "no-referrer"  # Purchase redirects deliberately omit attribution.
                 if scope.get("path", "").startswith("/api/"):
                     policy["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+                    if scope.get("path", "").startswith("/api/pages/"):
+                        policy["Content-Security-Policy"] = PAGE_CSP
                     if scope.get("path") == "/api/docs":
                         policy.pop("Content-Security-Policy")  # Development Swagger needs its own assets.
                 names = {key.lower().encode() for key in policy}

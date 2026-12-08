@@ -51,3 +51,73 @@ Backend runs as UID 10001. Frontend uses an unprivileged Nginx image on port 808
 ## Design tools and credentials
 
 Install UI UX Pro Max within this root using `npx --yes ui-ux-pro-max-cli@latest init --ai codex`. [Tooling status](tooling.md) explains actual usage and how to launch a new Codex process with the private 21st environment variable. Neither tool is required to run the shoe catalog.
+
+## Release fixes: semantic serving, page gateway and refresh maintenance
+
+The default backend image now installs both existing lockfiles, including the
+local query encoders. It does **not** download weights during HTTP requests.
+Prepare a model-only artifact from a working pinned local cache before Compose:
+
+```sh
+make semantic-check
+make semantic-export
+# On a disk-constrained local machine, same-filesystem read-only serving only:
+make semantic-export ARGS='--link'
+```
+
+Export requires a **new** `.local/semantic-runtime` directory; it never replaces an
+existing artifact. Only pinned model snapshots and E5 assets are exported, with a
+SHA-256 manifest; photos, database contents, credentials and raw datasets stay out.
+The default copy checks free space first and publishes atomically. Make also prepares
+readable directories/files for the rootless serving UID; a private hardlinked source
+asset is copied to a new export inode before adjusting its export permission. `--link` shares
+inodes with the source cache: never edit either set of weights; inference only
+reads them. Copy the completed artifact to the deployment host when needed and set
+`SEMANTIC_MODEL_DIR` to its path. Compose mounts it read-only and refuses to create
+an empty source directory. Retain the previous artifact for rollback.
+
+Compose sets `SEMANTIC_REQUIRED=true`: startup verifies checksums, pinned descriptors
+and real E5/CLIP query encoding before accepting traffic. `/api/health` is liveness;
+`/api/ready` adds semantic readiness and rejects an uninitialized required encoder.
+This verifies local query capability, not live Metis quality or current store stock.
+Local API users can set `EMBEDDING_CACHE_DIR` to another prepared model directory;
+ordinary offline ingestion keeps its original cache and never needs re-embedding.
+
+The API image builds the SPA shell from the same frontend lock/source as the web
+image. Nginx serves static assets and forwards HTML entry points to the page gateway;
+product titles/descriptions and 404/noindex come from catalog identity. Publish API
+and frontend from the **same checkout** to keep hashed script names compatible.
+Set `PUBLIC_SITE_URL` to one of the configured HTTPS CORS origins, or the first CORS
+origin is used. `/robots.txt` and `/sitemap.xml` are explicit text/XML endpoints;
+admin/finder/comparison are excluded from indexing. The body remains a client-rendered
+SPA; this change adds metadata/status serving, not full product SSR.
+
+A read-only smoke gate for a separately authorized HTTPS staging deployment is:
+
+```sh
+make release-smoke ARGS='--base-url https://YOUR-DOMAIN --product adidas-adizero-evo-sl'
+```
+
+It verifies trusted TLS, readiness, security headers, actual product metadata,
+404/noindex and sitemap/robots. It does not log in, send messages, mutate data or
+call a model. It does not certify DB permissions, backups, load capacity or model
+quality; keep the deployment checks in `http-security.md` too. No Docker/TLS staging
+execution is claimed by this local implementation task.
+
+After reviewing refresh captures/identity and authorizing ongoing source writes,
+operators may explicitly enable persistent bounded maintenance:
+
+```sh
+docker compose --profile maintenance up -d store-refresh
+```
+
+This opt-in service uses the DML-only URL, a persistent private state volume, no model
+key and at most100 reviewed due listings/hour. Failed sources rotate behind untouched
+listings instead of starving the catalog. Changed identities/ambiguous prices still
+require review and never become invented stock. Restart preserves the attempt queue.
+The profile is not enabled by ordinary `compose up`; no new standing local worker was
+started by the fixes. A refresh attempt is not evidence that a seller has no product.
+
+The generation timeout is now30s for GroundedDraft only; intent/routing retain15s
+and all provider retries remain0. Nginx's API read timeout is90s. Timeouts still return
+bounded fallback and retain usable search cards, never automatic re-billing.

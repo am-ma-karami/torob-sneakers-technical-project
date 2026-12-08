@@ -177,6 +177,19 @@ def recover_affordability(intent, query):
             intent.semantic_query = intent.semantic_query[:1740] + '; affordable options preferred'
 
 
+def canonical_interpretation(intent, query):
+    # A vague mountain category is not an additional soft-ranking preference.
+    # Keep explicit hiking/طبیعت‌گردی and independently prioritized usage intact.
+    text = literal(query)
+    if (intent.hard_filters.category == ['hiking-shoes'] and intent.preferences.usage == 'hiking'
+            and 'usage' not in intent.preferences.priorities
+            and re.search(r'برای\s+کوه\b', text)
+            and not re.search(r'hiking|طبیعت|کوهنورد', text, re.I)):
+        intent.preferences.usage = None
+        intent.evidence.pop('preferences.usage', None)
+    return intent
+
+
 @timed("intent_validation")
 def validate_intent(raw, query, brands):
     intent = SearchIntent.model_validate(raw)
@@ -225,6 +238,22 @@ def validate_intent(raw, query, brands):
         if key.endswith("_exclusive"):
             continue
         quote = intent.evidence.get("hard_filters." + key, "")
+        if (key == 'brand' and len(intent.hard_filters.brand) == 1 and quote.strip()
+                and normalize(quote) == normalize(intent.hard_filters.brand[0])
+                and not source_quote(quote, query)):
+            # Repair a translated brand name using an actual span of the SAME
+            # catalog brand in the user text. All negation/meaning guards still run.
+            tokens = list(re.finditer(r'\S+', query))
+            canonical = normalize(intent.hard_filters.brand[0])
+            for start in range(len(tokens)):
+                for end in range(start, min(start + 4, len(tokens))):
+                    span = query[tokens[start].start():tokens[end].end()]
+                    if normalize(span) == canonical:
+                        quote = span
+                        intent.evidence['hard_filters.brand'] = span
+                        break
+                if source_quote(quote, query):
+                    break
         if not source_quote(quote, query):
             raise ValueError("Hard requirement lacks a source quote")
         if key == "category":
@@ -344,7 +373,7 @@ def extract_intent(query, brands):
 
     try:
         parsed = structured(SearchIntent, intent_instructions(brands), {"CURRENT_MESSAGE": query})
-        return validate_intent(parsed.model_dump(), query, brands).model_dump()
+        return canonical_interpretation(validate_intent(parsed.model_dump(), query, brands), query).model_dump()
     except AIQuotaExceeded:
         raise
     except Exception as error:

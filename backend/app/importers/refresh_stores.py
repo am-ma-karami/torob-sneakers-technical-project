@@ -7,6 +7,7 @@ changed identities, delivery ambiguity and unstructured prices stay in the revie
 import argparse
 import hashlib
 import json
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,29 @@ from app.importers.snapshot_parser import parse_snapshot, title_key
 from app.models.catalog import Offer, Shoe
 from app.schemas.offers import OfferInput
 from app.services.offers import refresh_offers
+
+
+def load_attempts(path):
+    if path is None or not path.exists():
+        return {}
+    if path.stat().st_size > 2_000_000:
+        raise ValueError('refresh_queue_too_large')
+    value = json.loads(path.read_text())
+    if not isinstance(value, dict) or len(value) > 10_000:
+        raise ValueError('invalid_refresh_queue')
+    for key, stamp in value.items():
+        if not re.fullmatch(r'[a-f0-9]{64}', key):
+            raise ValueError('invalid_refresh_queue_key')
+        parsed = datetime.fromisoformat(stamp)
+        if parsed.tzinfo is None or parsed > datetime.now(timezone.utc):
+            raise ValueError('invalid_refresh_queue_time')
+    return value
+
+
+def prioritize(offers, attempts, limit):
+    # Stable original checked_at/key order for unattempted rows. Failures rotate
+    # behind untouched listings instead of starving the rest of the catalog.
+    return sorted(offers, key=lambda offer: attempts.get(offer['key'], ''))[:limit]
 
 # Operator policy: an Iranian storefront is not evidence of Iranian inventory.
 # Long-fulfilment/import sources require separate inventory verification.
@@ -141,6 +165,7 @@ def main():
         run_cycle(args)
         return
     base = args.output
+    args.queue_state = base / 'attempts.json'
     args.due_only = True
     if args.initial_delay:
         time.sleep(args.repeat_hours * 3600)
@@ -156,6 +181,8 @@ def run_cycle(args):
         raise ValueError("output must be a NEW ignored .local directory")
     reviews = json.loads(args.reviews.read_text()) if args.reviews else {}
     folder.mkdir(parents=True)
+    state_path = getattr(args, 'queue_state', None)
+    attempts = load_attempts(state_path)
     if args.audit_dir:
         directory = args.audit_dir
     else:
@@ -173,7 +200,7 @@ def run_cycle(args):
                     (Offer.expires_at <= datetime.now(timezone.utc)) | Offer.expires_at.is_(None)
                 )
             rows = session.scalars(
-                statement.order_by(Offer.checked_at.asc().nullsfirst(), Offer.key).limit(args.limit)
+                statement.order_by(Offer.checked_at.asc().nullsfirst(), Offer.key).limit(10_001 if state_path else args.limit)
             )
             offers = [
                 dict(
@@ -185,6 +212,9 @@ def run_cycle(args):
                 )
                 for o in rows
             ]
+            if len(offers) > 10_000:
+                raise ValueError('refresh_queue_requires_partitioning')
+            offers = prioritize(offers, attempts, args.limit)
         (folder / "plan.json").write_text(json.dumps(offers, ensure_ascii=False, indent=2))
         directory = folder / "pages"
         audit_pages(offers, directory)
@@ -227,6 +257,15 @@ def run_cycle(args):
             session.commit()
         else:
             session.rollback()
+    if state_path is not None:
+        now = datetime.now(timezone.utc).isoformat()
+        active = {o['key'] for o in offers}
+        attempts.update({row['key']: now for row in outcomes})
+        if len(attempts) > 10_000:
+            attempts = {key: value for key, value in attempts.items() if key in active}
+        temporary = state_path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(attempts, indent=2))
+        temporary.replace(state_path)
     print(
         json.dumps(
             dict(

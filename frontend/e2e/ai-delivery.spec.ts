@@ -3,10 +3,12 @@ import { test, expect } from "@playwright/test";
 test("cards and comparison are usable while the optional explanation is pending", async ({
   page,
 }) => {
+  const actual = await page.request.get("/api/catalog?page_size=9");
+  const catalog = await actual.json();
+  const expectedCards = Math.min(9, catalog.total);
+  expect(catalog.items).toHaveLength(expectedCards);
   await page.route("**/api/search", async (route) => {
     expect(route.request().postDataJSON().defer_explanation).toBe(true);
-    const actual = await page.request.get("/api/catalog?page_size=9");
-    const catalog = await actual.json();
     await route.fulfill({
       json: {
         items: catalog.items.slice(0, 9),
@@ -35,7 +37,7 @@ test("cards and comparison are usable while the optional explanation is pending"
     .getByRole("button", { name: "پیدا کردن بهترین گزینه‌ها", exact: true })
     .click();
   try {
-    await expect(page.locator(".finder-grid .shoe-card")).toHaveCount(9);
+    await expect(page.locator(".finder-grid .shoe-card")).toHaveCount(expectedCards);
     await expect(
       page.getByText("کفش‌ها آماده‌اند؛ توضیح مستند در حال آماده شدن است…"),
     ).toBeVisible();
@@ -54,5 +56,5 @@ test("cards and comparison are usable while the optional explanation is pending"
   await expect(
     page.getByText("توضیح تکمیلی در دسترس نیست؛", { exact: false }),
   ).toBeVisible();
-  await expect(page.locator(".finder-grid .shoe-card")).toHaveCount(9);
+  await expect(page.locator(".finder-grid .shoe-card")).toHaveCount(expectedCards);
 });

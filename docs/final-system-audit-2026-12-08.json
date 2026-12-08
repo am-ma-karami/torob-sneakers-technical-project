@@ -1,0 +1,634 @@
+{
+  "audit_version": 1,
+  "generated_at": "2026-12-08T12:25:24.341355+03:30",
+  "source_commit": "c334376924e456e9c30492bbeaf6805a5df18328",
+  "branch": "design/ui-polish-20261208-040055",
+  "scope": "audit_only_no_application_changes",
+  "source_files_verified_before_documentation": 625,
+  "baseline": [
+    {
+      "name": "architecture",
+      "command": [
+        "make",
+        "architecture"
+      ],
+      "exit_code": 0,
+      "seconds": 0.19
+    },
+    {
+      "name": "secrets",
+      "command": [
+        "make",
+        "secrets"
+      ],
+      "exit_code": 0,
+      "seconds": 0.67
+    },
+    {
+      "name": "lint-types",
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exit_code": 0,
+      "seconds": 9.33
+    },
+    {
+      "name": "backend-tests",
+      "command": [
+        ".venv/bin/pytest",
+        "-q",
+        "-k",
+        "not test_runtime_role_rejects_replication_and_membership",
+        "--junitxml=$REPO/.local/final-system-audit-20261208-01/backend-tests.xml"
+      ],
+      "exit_code": 1,
+      "seconds": 78.99
+    },
+    {
+      "name": "frontend-tests",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "exit_code": 0,
+      "seconds": 3.31
+    },
+    {
+      "name": "build",
+      "command": [
+        "make",
+        "build"
+      ],
+      "exit_code": 0,
+      "seconds": 6.3
+    },
+    {
+      "name": "pip-check",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.72
+    }
+  ],
+  "backend_final": {
+    "name": "backend-clean",
+    "exit_code": 0,
+    "seconds": 111.13,
+    "passed": 753,
+    "deselected": 2
+  },
+  "frontend_unit": {
+    "passed": 51,
+    "files": 18
+  },
+  "browser": {
+    "name": "browser",
+    "exit_code": 0,
+    "seconds": 332.3,
+    "passed": 159
+  },
+  "offline_evaluation": {
+    "quality_score": 100.0,
+    "pass_rate": 1.0,
+    "coverage": 1.0,
+    "selected_cases": 162,
+    "passed_cases": 162,
+    "gate": "pass",
+    "calls": 0,
+    "p50_ms": 13.28,
+    "p95_ms": 561.73,
+    "cost": {
+      "amount": 0,
+      "status": "no_provider_calls",
+      "currency": "USD",
+      "unknown_calls": 0
+    }
+  },
+  "retrieval": {
+    "status": "pass",
+    "products": 1167,
+    "clip_vectors": 2334,
+    "e5_vectors": 1167,
+    "cached_images_verified": 1167,
+    "dimensions": {
+      "clip": 512,
+      "e5": 384
+    },
+    "rag": {
+      "sql_numeric_claims_verified": 6,
+      "product_ids": [
+        40586,
+        40390,
+        41349
+      ],
+      "source": "deterministic"
+    },
+    "recomputed": [
+      {
+        "product_id": 40586,
+        "cosines": {
+          "clip_text": 1.0000000120845451,
+          "clip_image": 0.9999999709993607,
+          "e5_text": 0.9999999999379934
+        }
+      },
+      {
+        "product_id": 40390,
+        "cosines": {
+          "clip_text": 1.0000000187513407,
+          "clip_image": 0.9999999568408964,
+          "e5_text": 1.0000000350504086
+        }
+      },
+      {
+        "product_id": 41349,
+        "cosines": {
+          "clip_text": 1.000000004552303,
+          "clip_image": 1.0000000083012852,
+          "e5_text": 0.9999998526417897
+        }
+      }
+    ],
+    "queries": [
+      {
+        "query": "برای دویدن کفش سبک",
+        "ids": [
+          40919,
+          41086,
+          40584,
+          41472,
+          40282,
+          40902,
+          40605,
+          34761,
+          40754
+        ],
+        "elapsed_ms": 1862.12,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "technical",
+          "eligible_products": 670,
+          "e5_text_products": 670,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 0,
+          "image_influences_ranking": false,
+          "vector_spaces_mixed": false
+        }
+      },
+      {
+        "query": "نایک زیر 250 گرم",
+        "ids": [
+          40613,
+          41395,
+          40527,
+          39572,
+          40695,
+          41531,
+          37005,
+          40232,
+          40248
+        ],
+        "elapsed_ms": 102.88,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "technical",
+          "eligible_products": 33,
+          "e5_text_products": 33,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 0,
+          "image_influences_ranking": false,
+          "vector_spaces_mixed": false
+        }
+      },
+      {
+        "query": "adidas Adizero EVO SL",
+        "ids": [
+          40586,
+          39493,
+          41082,
+          40384,
+          40625,
+          40621,
+          39959,
+          40797,
+          39958
+        ],
+        "elapsed_ms": 3020.78,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "general",
+          "eligible_products": 1167,
+          "e5_text_products": 1167,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 1167,
+          "image_influences_ranking": true,
+          "vector_spaces_mixed": false
+        }
+      },
+      {
+        "query": "کفش با ظاهر حجیم",
+        "ids": [
+          40860,
+          40518,
+          29696,
+          17499,
+          40365,
+          41445,
+          40324,
+          41233,
+          38918
+        ],
+        "elapsed_ms": 2914.51,
+        "policy": {
+          "version": "rad-model-roles-v1",
+          "focus": "visual",
+          "eligible_products": 1167,
+          "e5_text_products": 1167,
+          "clip_text_fallback_products": 0,
+          "clip_image_products": 1167,
+          "image_influences_ranking": true,
+          "vector_spaces_mixed": false
+        }
+      }
+    ],
+    "errors": [],
+    "elapsed_ms": 21807.37,
+    "limitations": "Cached-image byte agreement is not a fresh remote image check; semantic descriptions are smoke cases, not human relevance labels.",
+    "writes": 0,
+    "paid_calls": 0
+  },
+  "database": {
+    "migration": [
+      {
+        "version_num": "011"
+      }
+    ],
+    "schema_diffs": "[]",
+    "orphans": [
+      {
+        "measurements": 0,
+        "offers": 0
+      }
+    ],
+    "duplicate_slugs": 0,
+    "nonfinite_measurements": 0,
+    "dataset_totals": {
+      "catalog_models": 1167,
+      "domestic_listings": 928,
+      "linked_models": 379,
+      "eligible_snapshot_models": 8,
+      "missing_domestic_models": 788
+    },
+    "source_totals": {
+      "listings": 928,
+      "fresh_snapshots": 68,
+      "eligible_snapshots": 36,
+      "unknown_quality": 517,
+      "conflicting_quality": 0,
+      "stale_quality": 0
+    },
+    "sample_explain_execution_ms": 0.101
+  },
+  "container_dependency_simulation": {
+    "status": "ok",
+    "returned": 9,
+    "eligible_count": 33,
+    "degraded_reason": "no_fresh_semantic_evidence",
+    "model_policy": {
+      "version": "rad-model-roles-v1",
+      "focus": "technical",
+      "eligible_products": 33,
+      "e5_text_products": 0,
+      "clip_text_fallback_products": 0,
+      "clip_image_products": 0,
+      "image_influences_ranking": false,
+      "vector_spaces_mixed": false
+    },
+    "ids": [
+      40420,
+      41531,
+      40255,
+      40754,
+      37049,
+      40484,
+      40505,
+      37027,
+      39647
+    ],
+    "hard_valid": true
+  },
+  "http": {
+    "schema_diffs": "[]",
+    "all_catalog_http": {
+      "requests": 2334,
+      "errors": [],
+      "error_count": 0,
+      "seconds": 10.92,
+      "p50_ms": 18.07,
+      "p95_ms": 24.48,
+      "concurrency": 4
+    },
+    "http_boundaries": [
+      {
+        "path": "/api/admin/session",
+        "status": 401,
+        "expected": 401,
+        "output_status": null,
+        "no_store": true
+      },
+      {
+        "path": "/api/compare?ids=-1",
+        "status": 422,
+        "expected": 422,
+        "output_status": null,
+        "no_store": true
+      },
+      {
+        "path": "/api/catalog?page_size=100000",
+        "status": 422,
+        "expected": 422,
+        "output_status": null,
+        "no_store": true
+      },
+      {
+        "path": "/api/search",
+        "status": 422,
+        "expected": 422,
+        "output_status": null,
+        "no_store": true
+      },
+      {
+        "path": "/api/search",
+        "status": 422,
+        "expected": 422,
+        "output_status": null,
+        "no_store": true
+      },
+      {
+        "path": "/api/search",
+        "status": 200,
+        "expected": 200,
+        "output_status": "intent_unavailable",
+        "no_store": true
+      },
+      {
+        "path": "/api/advisor/turn",
+        "status": 410,
+        "expected": 410,
+        "output_status": null,
+        "no_store": true
+      },
+      {
+        "path": "cross-origin-search",
+        "status": 403,
+        "expected": 403
+      },
+      {
+        "path": "oversize-body",
+        "status": 413,
+        "expected": 413
+      }
+    ],
+    "manual_hard_filter": {
+      "returned": 9,
+      "status": "ok",
+      "independent_sql_pass": true
+    }
+  },
+  "query_counts": [
+    {
+      "route": "/api/catalog?page_size=1",
+      "status": 200,
+      "statements": 2,
+      "selects": 2
+    },
+    {
+      "route": "/api/catalog?page_size=48",
+      "status": 200,
+      "statements": 2,
+      "selects": 2
+    },
+    {
+      "route": "/api/shoes/adidas-adizero-evo-sl",
+      "status": 200,
+      "statements": 8,
+      "selects": 8
+    },
+    {
+      "route": "/api/compare?ids=40586&ids=41349",
+      "status": 200,
+      "statements": 3,
+      "selects": 3
+    },
+    {
+      "route": "/api/shoes/adidas-adizero-evo-sl/offers?market=iran&page_size=5",
+      "status": 200,
+      "statements": 9,
+      "selects": 9
+    }
+  ],
+  "restore": {
+    "seconds": 12.48,
+    "tables_equal": {
+      "shoes": true,
+      "measurements": true,
+      "variants": true,
+      "offer_listings": true,
+      "product_embeddings": true,
+      "product_text_embeddings": true
+    }
+  },
+  "production_preview": {
+    "visited_pages": 24,
+    "overflows": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "route_http": {
+      "/api/ready": {
+        "status": 200,
+        "type": "application/json",
+        "bytes": 31
+      },
+      "/api/health": {
+        "status": 200,
+        "type": "application/json",
+        "bytes": 15
+      },
+      "/robots.txt": {
+        "status": 200,
+        "type": "text/html",
+        "bytes": 842
+      },
+      "/sitemap.xml": {
+        "status": 200,
+        "type": "text/html",
+        "bytes": 842
+      },
+      "/not-a-real-route": {
+        "status": 200,
+        "type": "text/html",
+        "bytes": 842
+      },
+      "/shoes/does-not-exist": {
+        "status": 200,
+        "type": "text/html",
+        "bytes": 842
+      }
+    },
+    "home_transfer_bytes": 1934781
+  },
+  "layout_trials": [
+    {
+      "route": "/about",
+      "trial": 1,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/about",
+      "trial": 2,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/about",
+      "trial": 3,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/shoes/adidas-adizero-evo-sl",
+      "trial": 1,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/shoes/adidas-adizero-evo-sl",
+      "trial": 2,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/shoes/adidas-adizero-evo-sl",
+      "trial": 3,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/brands",
+      "trial": 1,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/brands",
+      "trial": 2,
+      "cls": 0.23673596049539644
+    },
+    {
+      "route": "/brands",
+      "trial": 3,
+      "cls": 0.07421263056401574
+    }
+  ],
+  "catalog_unnamed_AX_controls": 0,
+  "token_contrast": {
+    "text_surface": 14.86,
+    "muted_raised": 6.45,
+    "mint_selected": 8.34,
+    "control_surface": 3.53
+  },
+  "npm_advisory": {
+    "severity": "low",
+    "package": "minimatch",
+    "installed": "11.0.9",
+    "scope": "transitive_dev_only",
+    "id": "GHSA-3924-r96c-gp9w",
+    "patched": "11.0.10",
+    "runtime_exploit_demonstrated": false
+  },
+  "python_advisories": {
+    "verified": false,
+    "reason": "OSV HTTP 403"
+  },
+  "github_check_runs": [
+    {
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/am-ma-karami/torob-sneakers-technical-project/actions/runs/48018604831/job/147313757591"
+    },
+    {
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/am-ma-karami/torob-sneakers-technical-project/actions/runs/48018604831/job/147313757223"
+    }
+  ],
+  "git_sync_fresh": {
+    "ahead": 0,
+    "behind": 0
+  },
+  "cleanup": {
+    "owned_processes": [
+      {
+        "label": "backend",
+        "stop_requested": true
+      },
+      {
+        "label": "frontend",
+        "stop_requested": true
+      },
+      {
+        "label": "preview",
+        "stop_requested": true
+      }
+    ],
+    "disposable_cluster_stopped": true,
+    "synthetic_credentials_removed": [
+      "control.json",
+      "pg-password",
+      "admin-access.json",
+      "test-visitors.json"
+    ],
+    "audit_ports_closed": {
+      "8001": true,
+      "5174": true,
+      "5175": true,
+      "55439": true
+    },
+    "main_services_retained": {
+      "api": 200,
+      "frontend": 200
+    }
+  },
+  "model_usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "provider_cost_usd": 0
+  },
+  "not_performed": [
+    "live_provider_evaluation",
+    "Docker_build_or_runtime",
+    "production_TLS_proxy_cookie_role_verification",
+    "production_load_test",
+    "full_WCAG_audit",
+    "Lighthouse",
+    "deployed_restore",
+    "permission_changes",
+    "application_fixes",
+    "commit",
+    "push",
+    "deploy"
+  ],
+  "source_integrity_final": {
+    "tracked_baseline_files": 625,
+    "changed_tracked_files": [
+      "MEMORY.md",
+      "docs/index.md"
+    ],
+    "application_config_asset_changes": [],
+    "staging_untouched": true
+  }
+}

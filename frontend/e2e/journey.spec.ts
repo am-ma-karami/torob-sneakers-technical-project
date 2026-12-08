@@ -220,7 +220,7 @@ test("numeric bounds apply together and restore from the URL", async ({
     .toBeGreaterThan(0);
 });
 
-test("comparison selection is searchable from navigation, keeps four picks and edits a shared result", async ({
+test("comparison selection is searchable from navigation, keeps four picks and edits a shared result", { tag: "@full-catalog" }, async ({
   page,
 }) => {
   await page.goto("/compare");

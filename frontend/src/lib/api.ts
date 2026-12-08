@@ -1,3 +1,10 @@
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export async function api<T>(
   path: string,
   signal?: AbortSignal,
@@ -11,7 +18,7 @@ export async function api<T>(
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
-    throw new Error(data?.error?.message || "ارتباط با کاتالوگ برقرار نشد");
+    throw new ApiError(data?.error?.message || "ارتباط با کاتالوگ برقرار نشد", response.status);
   }
   return response.json() as Promise<T>;
 }

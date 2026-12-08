@@ -103,7 +103,7 @@ def source_provenance():
         options=effective_options(get_settings()),
         tool_options=effective_options(get_settings(), tool_calling=True),
         runtime_limits={key: getattr(get_settings(), key) for key in [
-            "metis_timeout_seconds", "ai_input_token_budget", "ai_max_output_tokens",
+            "metis_timeout_seconds", "metis_generation_timeout_seconds", "ai_input_token_budget", "ai_max_output_tokens",
             "ai_max_calls_per_operation", "ai_max_concurrency",
         ]},
         prompt_hash=digest(

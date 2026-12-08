@@ -7,6 +7,13 @@
   --model-font: "Manrope Variable", "Vazirmatn Variable", sans-serif;
   --site-header-height: 88px;
 }
+/* A short async route must not expose a footer that jumps away when it resolves. */
+#main {
+  min-block-size: calc(100svh - var(--site-header-height));
+}
+.loading-block > div {
+  background: var(--surface-raised);
+}
 .site-header nav a {
   min-width: 44px;
   min-height: 44px;

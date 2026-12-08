@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-08T13:37:05.204142+03:30",
+  "baseline_commit": "c334376924e456e9c30492bbeaf6805a5df18328",
+  "branch": "design/ui-polish-20261208-040055",
+  "publication": "local_uncommitted_no_push_or_deploy",
+  "code_hash": "f9183e2f0fa9a1ac1113ba105f9e525f56df37fb04ac67fb17f3421db04376a8",
+  "prompt_hash": "e201f1f1fd1df1c02354779ce96e7dfe5c2f25c4c22ac0b6fb369f1f1b460499",
+  "same_APP_source_as_final_live": true,
+  "gold_files_unchanged": 13,
+  "schema_changes": false,
+  "dependency_changes": {
+    "frontend_transitive_dev_minimatch": "11.0.9 -> 11.0.10",
+    "new_runtime_dependencies": false,
+    "docker_installs_existing_embeddings_lock": true
+  },
+  "checks": {
+    "make_check": {
+      "exit_code": 0,
+      "seconds": 100.84
+    },
+    "backend_passed": 776,
+    "frontend_passed": 51,
+    "browser": {
+      "name": "browser",
+      "exit_code": 0,
+      "seconds": 293.37,
+      "passed": 174
+    },
+    "ci_equivalent": {
+      "exit_code": 0,
+      "seconds": 35.78,
+      "passed": 28,
+      "corpus": "4 existing public fixtures",
+      "one_full_catalog_case_excluded_in_small_corpus_only": true
+    },
+    "offline": {
+      "quality_score": 100.0,
+      "gate": "pass",
+      "selected_cases": 162,
+      "passed_cases": 162,
+      "calls": 0,
+      "p50_ms": 11.39,
+      "p95_ms": 349.59
+    },
+    "retrieval": {
+      "status": "pass",
+      "products": 1167,
+      "clip_vectors": 2334,
+      "e5_vectors": 1167,
+      "cached_images_verified": 1167,
+      "rag": {
+        "sql_numeric_claims_verified": 6,
+        "product_ids": [
+          40586,
+          40390,
+          41349
+        ],
+        "source": "deterministic"
+      },
+      "errors": [],
+      "elapsed_ms": 16487.52,
+      "writes": 0,
+      "paid_calls": 0
+    },
+    "npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "post_docs_architecture_secrets_whitespace": "passed"
+  },
+  "live": {
+    "status": "completed",
+    "selected": 112,
+    "completed": 112,
+    "summary": {
+      "gate": "pass",
+      "quality_score": 100.0,
+      "calls": 114,
+      "p50_ms": 2521.93,
+      "p95_ms": 6212.82,
+      "coverage": 1.0,
+      "input_tokens": 397893,
+      "output_tokens": 16826,
+      "cost": {
+        "amount": 0.01504008,
+        "caveat": "public_tariff_estimate_not_confirmed_metis_wallet_debit",
+        "source": "https://api.metisai.ir/api/v1/meta/providers/pricing",
+        "status": "estimate",
+        "currency": "USD",
+        "observed_at": "2026-11-29T12:14:59.870863+00:00",
+        "unknown_calls": 0,
+        "known_subtotal": 0.01504008,
+        "uncached_assumption_calls": 0
+      }
+    },
+    "duration_seconds": 336.0,
+    "run_id": "13a6dee8-f3b7-405b-9222-e8568d4aabdc",
+    "human_review": "independent relevance/fit review remains pending"
+  },
+  "usage": {
+    "authorized_calls": 265,
+    "used_calls": 258,
+    "known_input_tokens": 897708,
+    "known_output_tokens": 37351,
+    "unknown_token_records": 1,
+    "known_estimated_subtotal_usd": 0.0396623425,
+    "actual_wallet_debit": "unknown",
+    "runs": [
+      {
+        "report": "live-final.json",
+        "status": "completed",
+        "selected": 112,
+        "calls": 114,
+        "gate": "fail",
+        "quality_score": 95.44,
+        "p50_ms": 2475.21,
+        "p95_ms": 6093.37
+      },
+      {
+        "report": "live-focused.json",
+        "status": "completed",
+        "selected": 3,
+        "calls": 4,
+        "gate": "pass",
+        "quality_score": 100.0,
+        "p50_ms": 4393.31,
+        "p95_ms": 14481.87
+      },
+      {
+        "report": "live-final-corrected.json",
+        "status": "cancelled",
+        "selected": 112,
+        "calls": 26,
+        "gate": "incomplete",
+        "quality_score": null,
+        "p50_ms": 2458.46,
+        "p95_ms": 3336.61
+      },
+      {
+        "report": "live-verified.json",
+        "status": "completed",
+        "selected": 112,
+        "calls": 114,
+        "gate": "pass",
+        "quality_score": 100.0,
+        "p50_ms": 2521.93,
+        "p95_ms": 6212.82
+      }
+    ]
+  },
+  "data": {
+    "approved_and_applied_snapshots": 85,
+    "models_refreshed": 60,
+    "ambiguous_not_applied": 15,
+    "totals": {
+      "catalog_models": 1167,
+      "domestic_listings": 928,
+      "linked_models": 379,
+      "eligible_snapshot_models": 65,
+      "missing_domestic_models": 788
+    },
+    "retained_listings": 13130,
+    "observations": 18090,
+    "quality_evidence": 671,
+    "missing_domestic_models_remaining": 788,
+    "no_fake_inventory_prices_or_quality": true,
+    "standing_refresh_worker": "prepared opt-in Compose maintenance profile; not enabled"
+  },
+  "layout": {
+    "before_cls_about_mobile": 0.23673596049539644,
+    "after_trials": [
+      {
+        "route": "/about",
+        "trial": 1,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/about",
+        "trial": 2,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/about",
+        "trial": 3,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/shoes/adidas-adizero-evo-sl",
+        "trial": 1,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/shoes/adidas-adizero-evo-sl",
+        "trial": 2,
+        "cls": 7.982404154996864e-05
+      },
+      {
+        "route": "/shoes/adidas-adizero-evo-sl",
+        "trial": 3,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/brands",
+        "trial": 1,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/brands",
+        "trial": 2,
+        "cls": 0.0003549750938623606
+      },
+      {
+        "route": "/brands",
+        "trial": 3,
+        "cls": 0.0003549750938623606
+      }
+    ],
+    "field_metric": false
+  },
+  "semantic_artifact": {
+    "status": "readable_model_export",
+    "files": 15,
+    "source_cache_permissions_changed": false,
+    "same_original_weights_and_vector_recipes": true,
+    "original_private_e5_mode_preserved": "0600",
+    "serving_directory": "0755",
+    "image_runtime": "Docker unavailable; local pinned preflight + actual query retrieval verified"
+  },
+  "cleanup": {
+    "owned_processes": [
+      "backend",
+      "frontend",
+      "preview",
+      "ci-api",
+      "ci-web"
+    ],
+    "disposable_cluster_stopped": true,
+    "synthetic_credentials_removed": true,
+    "test_ports_closed": {
+      "55439": true,
+      "8001": true,
+      "8003": true,
+      "5174": true,
+      "5175": true,
+      "5176": true
+    },
+    "main_services": {
+      "api": {
+        "status": 200,
+        "ready": {
+          "status": "ready",
+          "shoes": 1167,
+          "semantic": {
+            "required": true,
+            "status": "ready"
+          }
+        }
+      },
+      "frontend": {
+        "status": 200
+      }
+    }
+  },
+  "source_control": {
+    "fresh_fetch_ahead": 0,
+    "fresh_fetch_behind": 0,
+    "staging_untouched": true
+  },
+  "limitations": [
+    "local-only target; Docker/Nginx/TLS/public runtime-role execution unavailable",
+    "788 canonical models still lack reviewed Iranian links",
+    "new CI workflow locally verified but not pushed/executed on GitHub",
+    "known price quality evidence is not authenticity certification",
+    "100 on this frozen eval suite does not establish universal model accuracy",
+    "one timeout call has unknown usage; real Metis wallet debit unknown"
+  ]
+}

@@ -5,7 +5,7 @@ import threading
 from functools import lru_cache
 from types import SimpleNamespace
 
-from app.core.config import ROOT
+from app.core.config import get_settings
 from app.core.observability import timed
 from app.embeddings.clip import ClipEncoder
 
@@ -18,7 +18,7 @@ class SearchUnavailable(ValueError):
 
 @lru_cache(maxsize=1)
 def encoder():
-    return ClipEncoder(ROOT / ".local/embeddings/model", device="cpu", local_files_only=True)
+    return ClipEncoder(get_settings().embedding_cache_dir / "model", device="cpu", local_files_only=True)
 
 
 @lru_cache(maxsize=128)
@@ -38,7 +38,7 @@ def query_vector(english):
 @lru_cache(maxsize=1)
 def text_encoder():
     from app.embeddings.text import TextEncoder
-    return TextEncoder()
+    return TextEncoder(get_settings().embedding_cache_dir / "e5")
 
 
 @lru_cache(maxsize=128)

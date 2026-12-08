@@ -8,6 +8,7 @@ from app.services.llm import structured
 from app.services.search_intent import (
     IntentNeedsClarification,
     IntentUnavailable,
+    canonical_interpretation,
     intent_instructions,
     validate_intent,
 )
@@ -25,6 +26,6 @@ def extract_turn(message, previous, question, brands):
     except Exception as error:
         raise IntentUnavailable("advisor_intent_unavailable") from error
     try:
-        return validate_intent(parsed.model_dump(), message, brands)
+        return canonical_interpretation(validate_intent(parsed.model_dump(), message, brands), message)
     except ValueError as error:
         raise IntentNeedsClarification("advisor_intent_needs_clarification") from error

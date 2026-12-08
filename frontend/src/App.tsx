@@ -16,6 +16,7 @@ import { Loading } from "./components/Shared";
 import { ComparisonTray } from "./components/ComparisonTray";
 import { useComparison } from "./lib/comparison";
 import { formatNumber } from "./lib/format";
+import { defaultDescription, pageMetadata } from "./lib/metadata";
 const Detail = lazy(() =>
   import("./pages/Detail").then((m) => ({ default: m.Detail })),
 );
@@ -67,6 +68,9 @@ export function App() {
       "/admin": "راد | مدیریت",
     };
     if (titles[location.pathname]) document.title = titles[location.pathname];
+    const productPath = /^\/shoes\/[a-z0-9-]+$/.test(location.pathname);
+    pageMetadata(location.pathname, productPath || ["/", "/shoes", "/brands", "/categories", "/about"].includes(location.pathname),
+      productPath ? undefined : defaultDescription);
     window.scrollTo({ top: 0 });
     document.getElementById("main")?.focus({ preventScroll: true });
   }, [location.pathname]);

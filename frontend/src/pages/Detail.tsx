@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Columns3, ChevronDown } from "lucide-react";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
+import { pageMetadata } from "../lib/metadata";
 import type { Shoe } from "../lib/types";
 import { labChartImages } from "../lib/gallery";
 import {
@@ -34,8 +35,17 @@ export function Detail() {
     queryFn: ({ signal }) => api<Shoe>(`/shoes/${slug}`, signal),
   });
   if (query.isPending) return <Loading />;
+  if (query.isError && query.error instanceof ApiError && query.error.status === 404)
+    return <MissingProduct />;
   if (query.isError) return <ErrorState retry={() => query.refetch()} />;
   return <DetailContent key={query.data.shoe_id} shoe={query.data} />;
+}
+function MissingProduct() {
+  useEffect(() => {
+    document.title = "این کفش پیدا نشد | راد";
+    pageMetadata(location.pathname, false);
+  }, []);
+  return <div className="state-panel"><h1>این کفش پیدا نشد.</h1><p>می‌توانی مدل دیگری را در کاتالوگ پیدا کنی.</p><Link className="button" to="/shoes">برگشت به کاتالوگ</Link></div>;
 }
 export function DetailContent({ shoe }: { shoe: Shoe }) {
   const [params, setParams] = useSearchParams();
@@ -51,7 +61,8 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
   const charts = labChartImages(shoe);
   useEffect(() => {
     document.title = `${s.name} | راد`;
-  }, [s.name]);
+    pageMetadata(`/shoes/${shoe.slug}`, true, `بررسی ${s.name}؛ مشخصات، اندازه‌گیری‌ها، رنگ‌ها و شواهد قیمت فروشگاه‌ها در راد.`);
+  }, [s.name, shoe.slug]);
   const specs: [string, unknown][] = [
     ["بازخورد سایز", s.fit_label ? label(s.fit_label) : null],
     ["تعداد رأی سایز", s.size_fit_votes],

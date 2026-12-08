@@ -61,6 +61,22 @@ passed after restarting the main local API with its existing worker/FX configura
 Test-only8001/5174 processes and their exact random schema were cleaned up; temporary
 replication-role changes were rolled back. Main data/services were retained.
 
+Follow-up validation of committed `eccb401` passed without further application changes:
+
+| Check | Fresh result |
+| --- | --- |
+| Complete `make check` |755 backend tests/90.36s,48 frontend tests; architecture/secrets/lint/types/build passed |
+| Entire non-live Playwright suite |141/141 in3.9min, desktop/tablet/mobile; real local APIs plus explicit AI/UI fixtures; `@live` excluded |
+| Regression contract evaluation |162/162, gate pass; zero provider calls/cost; p50/p95=12.46/543.43ms |
+| Actual cached encoders / stored retrieval / SQL-grounded RAG |1167 products,3501 vectors,9 recomputed-vector comparisons,4 retrieval queries,6 grounded claims; pass/16.79s; zero vector writes |
+| Database/dependencies/main API |doctor-db/pip check passed; migration011 and health/ready1167 |
+
+The follow-up used a separately cloned schema and synthetic administrator; its servers,
+schema and private credentials were removed afterwards. Original evaluation history,
+prices and vectors were retained. No paid/live Metis evaluation, external store refresh,
+production deployment or new application change was needed. Private receipts are in
+`.local/retest-2026-12-08/`. Contract success is not a live-model accuracy score.
+
 The final dependency-upgrade check initially stopped at type declarations, which were
 fixed before these final results. The minimum-chunk deadline regression also reproduced
 a buffering mistake during implementation; it was corrected before the final755 run.

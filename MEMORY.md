@@ -55,6 +55,10 @@ single services/llm.py adapter. All provider clients belong there.
   worktree/staging. Include task-owned security/source/encoder dependency fixes,
   regressions and docs/memory; retain author/co-author from Git. Previous palette/
   featured delivery56a648c was normally pushed and independently verified0/0.
+  Security implementation is now committed locally as eccb401. The user's follow-up
+  requested broader testing of that same delivery; fresh fetch verified1/0 at eccb401
+  and clean worktree/staging. No further runtime fix was needed; record validation
+  in the security batch's docs/memory closure. No push/deployment authorized.
 - December8 publication scope: the user explicitly authorized all pending work through
   palette completion and removal of Pegasus from the homepage selection. Fresh fetch
   confirmed0/0 at990b2b4; all12 modified files were reviewed and staging was empty.
@@ -307,8 +311,11 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
 
 December8 backend security delivery: initial32 attack variants reproduced failures;
 final47 new regressions pass/1.13s, including all17 protected admin operations. Final
-make check passed755 backend/76.22s,48 frontend, architecture/secrets/Ruff/mypy(124files)/
-ESLint/TypeScript/build. Isolated browser security6/6/5.9s at1440/820/390px passed.
+Latest follow-up make check on eccb401 passed755 backend/90.36s,48 frontend,
+architecture/secrets/Ruff/mypy(124files)/ESLint/TypeScript/build. Entire non-live browser
+suite141/141 passed in3.9min at1440/820/390px, expanding the earlier6/6 security scope.
+Fresh isolated regression eval162/162 passed, gatepass,0calls/cost,p50/p95=12.46/543.43ms;
+this is deterministic contract coverage, not live LLM accuracy. Gold/splits unchanged.
 An intermediate dependency upgrade broke a removed tokenizer helper/type declarations;
 compatibility was corrected before the final full check. A new small-chunk deadline
 test caught buffered reads; corrected, then full755 rerun passed. Earlier750/754 runs
@@ -316,10 +323,14 @@ are intermediate evidence only. Final OSV queried91 locked packages:0returned ad
 0per-result errors; initial affected Pillow/Transformers advisories were confirmed.
 This dated known-advisory scan is not proof of no vulnerabilities. Actual local upgraded
 CLIP/E5 audit:1167products,2334CLIP512D+1167E5384D,1167cached photos,9 recomputedcosines
->=0.99999985,4retrieval queries/6SQLRAGclaims,0errors/17.71s,0paid calls/0vector writes.
+>.999,4retrieval queries/6SQLRAGclaims,0errors/16.79s on fresh follow-up,0paid calls/0vector writes.
 doctor-db ready/head011/pgvector0.8.7/1167 pass. Main HTTP8 checks matched200/401/403/400
 and no-store/DENY. Task-owned8001/5174 processes and exact random test schema removed;
 temporary replication-role tests rolled back. Receipts stay .local/security-review-2026-12-08/.
+Follow-up receipts: .local/retest-2026-12-08/. pip check/doctor-db/main health+ready also
+passed freshly. Its exact test schema, two test servers and synthetic credentials
+were removed after all141 browser cases and162 free contracts; main eval history/data
+retained. No source fix or additional dependency/runtime change was required.
 No live-model eval/public-server pentest/full production verification was performed.
 Commit authorized; push not authorized for this new batch. See current Git for IDs.
 

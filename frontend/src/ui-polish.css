@@ -657,3 +657,107 @@
     transition: none;
   }
 }
+
+/* Listing evidence: neutral claims, no authenticity seal or score. */
+.quality-summary {
+  min-inline-size: 0;
+  color: var(--text);
+}
+.quality-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.quality-summary-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.quality-claim {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  padding: 6px 9px;
+}
+.quality-claim > span,
+.quality-summary small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.quality-summary.expanded {
+  padding: 16px;
+  margin-block-start: 16px;
+  border: 1px solid var(--control-border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.quality-summary p {
+  font-size: 13px;
+  line-height: 1.9;
+  margin-block: 8px;
+}
+.quality-summary .text-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.card-quality {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--control-border);
+}
+.card-quality .quality-summary-badges > strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.card-quality .quality-summary small a {
+  color: var(--accent);
+}
+.quality-evidence-title {
+  display: block;
+  font-size: 15px;
+}
+.quality-authentication {
+  margin-block: 8px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.quality-evidence-section {
+  min-inline-size: 0;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--control-border);
+}
+.quality-section-label {
+  display: block;
+  color: var(--accent);
+  font-size: 13px;
+  margin-block-end: 10px;
+}
+.quality-evidence-section > p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.quality-evidence-section .quality-estimate {
+  margin-block-start: 0;
+  border: 0;
+  padding: 0;
+}
+.quality-stale {
+  font-size: 12px;
+}
+.quality-summary,
+.quality-evidence-section {
+  overflow-wrap: anywhere;
+}
+.quality-summary details > summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  align-content: center;
+  font-size: 13px;
+  color: var(--muted);
+}

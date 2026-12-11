@@ -33,6 +33,25 @@ class SellerQuality(BaseModel):
     captured_at: datetime | None = None
     stale: bool = False
     disclaimer: str = "گفتهٔ فروشنده است؛ تأیید مستقل اصالت نیست."
+    authentication: Literal["unverified"] = "unverified"
+
+
+class DeclaredCategory(BaseModel):
+    category: Literal["original", "master_quality", "high_copy", "other"]
+    listings: int = Field(ge=1)
+
+
+class QualitySummary(BaseModel):
+    status: Literal["declared", "mixed", "unknown"] = "unknown"
+    basis: Literal["seller_product_statement"] = "seller_product_statement"
+    scope: Literal["iran_listings"] = "iran_listings"
+    authentication: Literal["unverified"] = "unverified"
+    categories: list[DeclaredCategory] = Field(default_factory=list, max_length=4)
+    total_listings: int = Field(default=0, ge=0)
+    unknown_listings: int = Field(default=0, ge=0)
+    conflicting_listings: int = Field(default=0, ge=0)
+    stale_listings: int = Field(default=0, ge=0)
+    disclaimer: str = "گفتهٔ فروشنده دربارهٔ همان درگاه است؛ اصالت مستقل و موجودی تأیید نشده‌اند."
 
 
 class PriceProposal(BaseModel):

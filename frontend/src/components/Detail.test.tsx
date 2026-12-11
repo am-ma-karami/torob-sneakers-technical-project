@@ -50,7 +50,14 @@ describe("verified galleries and quiet product presentation", () => {
     );
     expect(screen.queryByText("Black shop")).not.toBeInTheDocument();
     expect(screen.queryByText("White shop")).not.toBeInTheDocument();
-    expect(container.textContent).not.toMatch(
+    const productOnly = container.cloneNode(true) as HTMLElement;
+    productOnly
+      .querySelectorAll(".quality-summary")
+      .forEach((node) => node.remove());
+    expect(container.querySelector(".quality-summary")).toHaveTextContent(
+      "نامشخص",
+    );
+    expect(productOnly.textContent).not.toMatch(
       /RunRepeat|SoleHunt|ShoeGeometry|MSRP|USD|ثبت نشده/,
     );
   });

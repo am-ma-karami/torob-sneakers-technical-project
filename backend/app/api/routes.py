@@ -52,7 +52,7 @@ def ready(repo: Repo, response: Response):
 
 @router.get("/catalog", response_model=CatalogResponse)
 def catalog(query: Annotated[CatalogQuery, Query()], repo: Repo):
-    return repo.catalog(query)
+    return CatalogService(repo).catalog(query)
 
 
 @router.get("/facets")

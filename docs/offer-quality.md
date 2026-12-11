@@ -1,5 +1,39 @@
 # Listing quality and domestic coverage
 
+## Visible evidence, December12
+
+Catalog, featured, finder/search/advisor cards and product headings carry a batched
+`quality_summary`. It summarizes **Iranian listings**, not a universal quality of
+the canonical shoe. Multiple current seller categories are displayed separately.
+Missing/unreviewed/mismatched URL or old evidence remains unknown; conflicting
+statements are counted separately. Captures older than7days stay in listing history
+but do not supply current card labels. Stock/price freshness is a different clock;
+a seller-quality claim does not make an offer buyable.
+
+The product heading shows claims immediately and puts methodology/limitations in
+an accessible disclosure. Each listing has separate seller, price and AI sections;
+independent authentication is explicitly **unverified**. No authentication workflow,
+physical inspection or learned replica-tier classifier is claimed. Country is still
+only a source declaration. Lab data describes the original reference model.
+
+`services/quality_summary.py` uses one batched repository query over all listings,
+including those beyond the first offers page. It never writes shoe summaries or
+changes ranking, vectors or source history. Advisor responses refresh this display
+from current evidence without mutating historical recommendation snapshots.
+
+The server always normalizes a price-only AI proposal to `unknown`, including a
+schema-valid original/master/copy guess. Price evidence cannot establish these tiers.
+Existing optional-click budgets, source/FX prerequisites and fallback remain intact.
+
+Current acceptance cases are frozen in `content/evals/shoe-v6.7.json`: all274 v6.6
+cases/splits preserved exactly,20 new free evidence cases and6 new live price-only
+abstention cases. Expected outputs are explicitly authored; none is derived by
+running the candidate or asking a model to label its own output. These evaluate
+claim handling, not the physical authenticity of shoes. Independent human review
+of synthetic gold and real authenticity evidence remains pending.
+
+Delivery checks and source-audit limitations: [December12 evidence delivery](quality-evidence-2026-12-12.md).
+
 Current refresh/comparison evidence and operational commands are in the
 [2026-12-07 delivery](commerce-data-2026-12-07.md):45 domestic refreshes,9 quarantined
 offers, dated3-domain foreign comparisons and bounded local refresh workers.
@@ -80,8 +114,8 @@ against that shoe in SQL, checks origin and uses the existing quota/concurrency/
 token accounting and shared LangChain/Metis adapter. It makes **at most one** paid
 call on an explicit click, never on page load. Prompt/schema fingerprints are
 recorded by the shared adapter. No seller HTML, user instructions or URLs are
-passed as instructions to the model. The only model-owned output is a validated
-category, including abstention (`unknown`); no invented confidence, country,
+passed as instructions to the model. The model proposes a validated category; price-only proposals are always
+normalized to `unknown` by the server; no invented confidence, country,
 performance, evidence or authentication certificate is accepted.
 
 The independent statistical comparison runs without a provider call for every

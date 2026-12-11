@@ -14,6 +14,7 @@ export type Metric = {
   reference_length_mm?: number;
 };
 export type DetailedSummary = {
+  quality_summary?: QualitySummary;
   shoe_id: number;
   slug: string;
   name: string;
@@ -92,6 +93,21 @@ export type Summary = Pick<
   selected_colorway?: unknown;
   reference_price?: ReferencePrice | null;
   shopping_evidence?: DetailedSummary["shopping_evidence"];
+  quality_summary?: QualitySummary;
+};
+export type QualitySummary = {
+  status: "declared" | "mixed" | "unknown";
+  scope: "iran_listings";
+  authentication: "unverified";
+  categories: {
+    category: Exclude<QualityCategory, "unknown" | "conflicting">;
+    listings: number;
+  }[];
+  total_listings: number;
+  unknown_listings: number;
+  conflicting_listings: number;
+  stale_listings: number;
+  disclaimer: string;
 };
 export type Variant = {
   key: string;
@@ -168,6 +184,7 @@ export type SellerQuality = {
   captured_at: string | null;
   stale: boolean;
   disclaimer: string;
+  authentication?: "unverified";
 };
 export type QualityEstimate = {
   status: "estimated" | "insufficient_data" | "unavailable" | "seller_declared";

@@ -4,6 +4,7 @@ from app.core.taxonomy import CATEGORIES
 from app.repositories.catalog import CatalogRepository
 from app.schemas.catalog import Card, CatalogQuery, FinderRequest
 from app.services.presentation import empirical_distribution, present_detail, reference_price
+from app.services.quality_summary import attach
 
 
 class NotFound(Exception):
@@ -14,10 +15,16 @@ class CatalogService:
     def __init__(self, repository: CatalogRepository):
         self.repository = repository
 
+    def catalog(self, query):
+        result = self.repository.catalog(query)
+        attach(self.repository.session, result['items'])
+        return result
+
     def detail(self, slug: str):
         rows = self.repository.details(slug=slug)
         if not rows:
             raise NotFound("Shoe not found")
+        attach(self.repository.session, [rows[0]['summary']])
         return present_detail(rows[0])
 
     def compare(self, ids: list[int]):
@@ -25,6 +32,7 @@ class CatalogService:
         rows = self.repository.details(identifiers=unique, include_offers=False)
         if len(rows) != len(unique):
             raise NotFound("One or more shoes not found")
+        attach(self.repository.session, [s['summary'] for s in rows])
         return {"items": [present_detail(s) for s in rows]}
 
     @staticmethod
@@ -62,6 +70,7 @@ class CatalogService:
         ranked.sort(
             key=lambda x: (-x["points"], -(x["shoe"].get("runrepeat_score") or -1), x["shoe"]["shoe_id"])
         )
+        attach(self.repository.session, [r['shoe'] for r in ranked[:12]])
         return {
             "items": ranked[:12],
             "total": len(ranked),
@@ -157,7 +166,7 @@ FEATURED_IDS = [40586, 41349, 40830]
 
 
 def featured_catalog(repository):
-    return {
+    result = {
         "items": [
             dict(
                 Card.model_validate(s["summary"]).model_dump(),
@@ -171,6 +180,8 @@ def featured_catalog(repository):
             for s in repository.details(identifiers=FEATURED_IDS, include_offers=False)
         ]
     }
+    attach(repository.session, result['items'])
+    return result
 
 
 def score_context(repository, slug):

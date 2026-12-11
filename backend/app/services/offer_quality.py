@@ -15,6 +15,9 @@ original = possibly original, master_quality = possibly replica marketed as mast
 high_copy = possibly high-copy replica. These categories are seller marketing terms, not standards.
 Price alone cannot distinguish them reliably: return unknown when evidence is insufficient,
 including plausible sales, old models or unusual exchange-rate/retail differences.
+This operation supplies ONLY price evidence. Always return category=unknown; it cannot
+establish originality or distinguish master quality from high copy. No calibrated
+classifier or independent authentication evidence is provided.
 Never certify authenticity. Do not infer manufacturing country or quality/performance.
 Do not treat MSRP as a current market price. No external knowledge of today's prices is supplied.
 """
@@ -23,6 +26,8 @@ Do not treat MSRP as a current market price. No external knowledge of today's pr
 def present_quality(row, offer_url, now=None):
     now = now or datetime.now(timezone.utc)
     if row is None or row.payload.get("source_url") != offer_url:
+        return SellerQuality()
+    if row.captured_at > now + timedelta(minutes=5) or row.payload.get('identity_reviewed') is not True:
         return SellerQuality()
     result = extract_quality(row.payload["product_text"])
     return SellerQuality(
@@ -51,12 +56,17 @@ def estimate_price_quality(session, offer, shoe):
                 "قیمت‌های تازه و قابل‌مقایسه کافی نیستند؛ کیفیت اعلام‌شدهٔ فروشنده جداگانه حفظ شده است.",
             ),
         )
+    return price_hypothesis(comparison)
+
+
+def price_hypothesis(comparison):
+    """Only called after the independent comparator admits sufficient numeric facts."""
     inputs = dict(comparison, reference_kind="observed_foreign_offer_median_not_msrp")
     # Source links/merchant text belong to the UI evidence, not the model prompt.
     numeric = {key: comparison.get(key) for key in ["status", "retailers", "listing_price_toman",
         "reference_median_toman", "reference_min_toman", "reference_max_toman", "ratio", "comparison_scope"]}
     try:
-        proposal = structured(PriceProposal, PRICE_PROMPT, numeric)
+        structured(PriceProposal, PRICE_PROMPT, numeric)
     except AIQuotaExceeded:
         raise
     except Exception:
@@ -67,7 +77,9 @@ def estimate_price_quality(session, offer, shoe):
         )
     return PriceEstimate(
         status="estimated",
-        category=proposal.category,
+        # A schema-valid model guess is still not authentication evidence. Enforce
+        # abstention server-side even if a provider disregards the price-only prompt.
+        category="unknown",
         inputs=inputs,
         model=get_settings().metis_model,
         message="حدس کم‌اطمینان بر اساس قیمت؛ نه تأیید اصالت. تخفیف، سال مدل و شرایط فروش می‌توانند نتیجه را تغییر دهند.",

@@ -1,6 +1,6 @@
 # RAD — shared project memory
 
-Verified checkpoint: **2026-12-08, Asia/Tehran**. Repository-local context only.
+Verified checkpoint: **2026-12-12, Asia/Tehran**. Repository-local context only.
 Read AGENTS.md too. Source, current migrations and fresh checks override docs.
 Use docs/index.md for focused context; do not read the entire historical archive.
 
@@ -73,18 +73,13 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
-- Current publication: the user explicitly authorized committing/pushing the completed
-  December8 audit/remediation batch on design/ui-polish-20261208-040055. Fresh fetch
-  confirmed0/0 at published c334376 with empty staging; all48 pending source/config/
-  test/report/memory paths belong to this completed batch. Include memory with the
-  implementation and recover both collaborators' attribution from recent Git.
-  Publish normally, then verify remote SHA and synchronization. Canonical/backup refs,
-  private model artifacts, actual DB contents and historical eval records stay intact.
-  Prior776-backend/51-frontend/174-browser/162-free/112-live verification below is
-  retained; publication checks cover architecture, worktree/staged secrets and
-  whitespace, with no new paid calls, deployment or remote CI-success claim.
-  Dated JSON receipts preserve the original pre-publication observations. This
-  authorization covers this completed batch only, not future automatic publication.
+- Published baseline702aeb8 (December8 audit/remediation) was independently verified
+  on design/ui-polish-20261208-040055; December12 fresh fetch confirmed0/0 with clean
+  worktree/index. The user now authorized the listing-quality evidence feature and
+  its commit; no new push/deployment authorization. Include memory/tests/report in
+  the same commit, recover exact author/co-author from Git and stage only this task.
+  Preserve canonical/backup refs, private captures/.env/models and all historical
+  evaluation records. No automatic publication of future work.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed
@@ -165,7 +160,7 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 | Embeddings | embeddings/{spec,documents,clip,images,text}.py; models/embeddings.py, repositories/embeddings.py; docs/embeddings.md |
 | Commerce/data | models/catalog.py; importers/{store_links,domestic_crawls,offer_quality,quality_pages,refresh_stores,snapshot_parser}.py; services/{offers,offer_quality,price_comparison,dataset_quality}.py; core/retailer_evidence.py; repositories/dataset_evidence.py |
 | Data/AI engineering | docs/ai-data-engineering.md; frontend/src/components/admin/DatasetQuality.tsx; admin?section=dataset; make dataset-quality |
-| Eval | evaluations/{dataset,schema,contracts,targets,oracles,grading,runner,costs}.py; content/evals/shoe-v6.6.json; docs/llmops-evaluations.md |
+| Eval | evaluations/{dataset,schema,contracts,targets,oracles,grading,runner,costs}.py; content/evals/shoe-v6.7.json; docs/llmops-evaluations.md |
 | Observability | core/observability.py, services/observability*.py; frontend/src/components/admin/Observability*.tsx; docs/agent-observability.md |
 | UI | frontend/src/{App.tsx,pages,components,lib}; docs/{design-system,finder-experience}.md |
 | Sources/coverage | docs/{data-contract,store-links,domestic-crawls,offer-quality,commerce-data-2026-12-07}.md |
@@ -175,8 +170,8 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 Current recorded corpus: **1167 shoes,27048 measurements,3845 variants,13130 offers**.
 ShoeStoreLinks contributes8306 links:928 Iranian/7378 foreign.379 models have an
 approved domestic URL;788 have none. All1167 have a historical foreign link.
-December8 approved refresh adds85 actual observations/60models:65 models currently
-have eligible fresh domestic buying evidence,18090 observations/671 quality rows;
+December8 approved refresh adds85 actual observations/60models:65 models at that checkpoint
+had eligible fresh domestic buying evidence,18090 price observations/671 quality rows;
 15 ambiguous captures untouched. Historical December7 counts below are not current.
 December7 refresh selected30 existing models/69 Iranian listings:66 captures/3 errors,
 45 existing offers refreshed across26 models;21 models have fresh reviewed in-stock
@@ -209,6 +204,28 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
 - Prices: IRT=toman, IRR/10=toman; foreign conversions use free-market FX with source,
   timestamp/staleness. MSRP is historical reference, never a current store price.
   Size conversion is not size inventory; model links are not exact color/size stock.
+- December12 quality evidence: services/quality_summary.py + repository batched
+  latest evidence query attach current Iranian listing categories to catalog/featured/
+  finder/search/advisor/compare summaries. Multiple types stay separate; stale (>7d),
+  unknown, conflicting or mismatched evidence cannot become a current category.
+  Independent authentication is always unverified. ShoeCard and Detail heading use
+  QualityEvidenceSummary; long methodology is an accessible disclosure. OfferQuality
+  separates seller quote/source/date, statistical price and explicit-click AI; the
+  server forces price-only tier guesses to unknown, never country/confidence.
+  Historical advisor snapshots are copied then enriched for display, not rewritten.
+  No new dependency/schema/migration, ranking/identity/vector/model-role change.
+  All928 domestic URLs were audited:878 fetched,6 unreachable,44 source-protected
+  skips.704 observations/271models admitted after rollback dry-run:231 unchanged
+  previously reviewed text/URL,293 exact mapped-title product-widget declarations,
+  180 exact-title conservative unknowns.291 of the704 remain unknown.174 fetched
+  items still need identity/statement review;50 unfetched stay unreviewed.
+  Quality history671→1375,158models now have current seller declarations (413
+  original-claimed listings);1009 models remain unknown. No newly admitted master/
+  high-copy evidence; do not infer market absence or invent those labels.788 domestic
+  link gaps persist. All13130 offer payloads/price/stock/times matched their original
+  fingerprint; counts1167shoes/27048metrics/3845variants/3501vectors unchanged. These
+  captures do not refresh buying prices/inventory. Raw captures/review manifests stay
+  private in .local/quality-evidence-20261212/. Receipt: docs/quality-evidence-2026-12-12.md/json.
 - Quality migration011: original/master/high-copy/country are reviewed product-level
   seller statements, not independent certificates. Conflicting/unknown states remain.
   Automatic price context is shown beside every seller declaration. Optional price-only AI hypothesis is explicitly requested even for a declared listing, low-confidence, max1 call;
@@ -353,10 +370,31 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
 
 ## Evaluations and fresh evidence
 
+December12 evidence delivery: fresh make check785 backend/82.66s +54front; architecture/
+secrets/Ruff/mypy/ESLint/TS/build pass. Final UI also54/54 and lint/type/build pass.
+Full isolated nonlive Playwright180/180/~5min, scoped evidence9/9/10.6s. Final real
+main-data ASGI25catalog pages +1167detail +1167IR-offer routes:928listings,0errors,
+14.98s,0paid calls. Temporary read-rate cap/stock/FX fixtures were test-only; main
+limits, price and stock were not changed. Mobile/desktop screenshots inspected;
+mainJS483.77kB, pre-existing orbit626.41kB warning retained.
+Free v6.7 eval182/182 PASS/18.4s,0calls, target p50/p95=4.81/373.59ms. Gold retains
+all274 v6.6 cases/splits byte-value identical;20 explicit evidence outcomes and6
+live price-abstention cases added. No authenticity-accuracy/human-calibration claim.
+User approved max20 Metis calls; scoped6cases×2 planned, cancelled after7 consecutive
+15s provider timeouts; independent TCP/TLS timed out10s too. Record remains cancelled/
+gateincomplete; token usage and total cost unknown for all7. No full v6.7 live gate,
+no paid retries after cancellation and no remaining budget carried into future tasks.
+The final APP fingerprint matches that scoped attempt, not a passing live score.
+An intermediate173/180 browser run exposed stale fixture stock/FX/read-rate and
+old unknown-label expectations; corrected then all180 rerun. Earlier two cardinality
+checks were updated for the26 genuinely added cases, preserving all historical gold.
+Test schema/processes/synthetic credentials removed; main8000/5173 kept running with
+original private config/admin credentials. No push/deploy in this feature task.
+
 December8 audit remediation completed locally: docs/release-fixes-2026-12-08.md/json.
 User authorized implementation, exactly85 source snapshots on main, and live budgets
 121→242→265. Final full v6.6 live112/112 PASS/score100/114calls/336s on frozen APP;
-current code_hash matches receipt; gold/splits unchanged. Total258calls,897708 known
+that dated code_hash matches its receipt, not the new December12 code; gold/splits unchanged. Total258calls,897708 known
 input/37351 known outputtokens,1unknown usage record; known tariff subtotalUSD.0396623425,
 actual wallet debit unknown. Earlier109/112 FAIL/114calls, focused3/3/4calls and a
 cancelled26-call run remain historical. Never stitch them into final accuracy.
@@ -468,13 +506,13 @@ No live-model eval/public-server pentest/full production verification was perfor
 The original commit-only limit was superseded by the user's later publication
 authorization above; no deployment or automatic future push permission. See Git for IDs.
 
-Current **v6.6**:274 cases =162 free contracts +112 live cases (full maximum121 calls).
+Current **v6.7**:300 cases =182 free contracts +118 live cases (full maximum127 calls).
 Evaluator rad-evaluator-v6-outcome-contracts; task-family-exact-v3 score unchanged.
-All consumed v6.1–v6.5 gold/splits retained. v6.4 normalized-output guards and v6.5
-shopping/question/price cases were manually declared; v6.6 adds one omitted-activity
-outcome without weakening old gold. Admin dataset card exposes examples/criteria and
-pending independent review. Deterministic judges inspect actual live model outputs;
-subjective fit, relevance, buyer satisfaction and authenticity remain uncalibrated.
+All prior consumed gold/splits retained. New quality cases specify seller categories,
+country, unknown/conflict/stale counts and independent-authentication abstention;
+price-only live gold requires unknown/no country/no confidence. Admin labels expose
+both new task types under RAG/all. Human review remains pending; these measure output
+contracts, not physical authenticity, subjective fit or a learned replica classifier.
 
 Current palette verification (December7): frontend ESLint/TypeScript/Vite build and
 48/48 unit tests passed; architecture/worktree secrets/whitespace passed. Initial
@@ -612,10 +650,12 @@ Health/ready distinguish liveness/readiness. Environment stays private in .env.
 - make test-e2e is SEPARATE from make test and needs isolated loopback services.
   Tests create/drop only random rad_test_* schemas, reject unsafe DB targets and
   block real provider construction. Browser DNT1 prevents synthetic visitor analytics.
-- Latest full live v6.6 is now112/112 PASS on December8 remediation APP fingerprint;
+- Latest historical full live v6.6 was112/112 PASS on December8 remediation APP fingerprint;
   details/known cost/failed historical runs are in the remediation receipt above.
   This task used258/265 approved calls and is closed. No remaining authorization
-  carries into future work. Never renew a budget or delete prior eval history.
+  carries into future work. December12 v6.7 live quality remains incomplete after7
+  timeouts; fix provider connectivity and obtain a fresh scoped budget before retrying.
+  Never renew a budget or delete prior eval history.
 - Dataset enrichment next: expand beyond the30-model refreshed cohort; independently
   review exact generation/edition/IR stock/currency/quality before approving new links.
   Resolve24 initially rejected listings (9 quarantined,15 still source/review gaps). Do not

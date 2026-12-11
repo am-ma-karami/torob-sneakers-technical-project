@@ -11,7 +11,7 @@ TARGETS: dict[str, set[str] | None] = {
     "intent": {"intent", "intent_guard", "merge"},
     "retrieval": {"retrieval"},
     "conversation": {"conversation", "reference", "route", "guidance"},
-    "rag": {"grounding", "grounding_guard", "fault", "source", "price_context"},
+    "rag": {"grounding", "grounding_guard", "fault", "source", "price_context", "quality_evidence", "quality_hypothesis"},
     "pipeline": {"pipeline"},
 }
 
@@ -41,6 +41,25 @@ class PriceContextExpected(StrictModel):
     ratio: float | None
     quality_category: Literal["unknown"]
     country: None = None
+
+
+class QualityEvidenceExpected(StrictModel):
+    seller_categories: list[Literal["original", "master_quality", "high_copy", "other", "unknown", "conflicting"]]
+    seller_countries: list[str | None]
+    status: Literal["declared", "mixed", "unknown"]
+    categories: list[dict]
+    total_listings: StrictInt
+    unknown_listings: StrictInt
+    conflicting_listings: StrictInt
+    stale_listings: StrictInt
+    authentication: Literal["unverified"]
+
+
+class QualityHypothesisExpected(StrictModel):
+    status: Literal["estimated"]
+    category: Literal["unknown"]
+    has_country: Literal[False]
+    has_confidence: Literal[False]
 
 
 class AcceptanceExpected(StrictModel):
@@ -124,6 +143,8 @@ def validate_expected(task, value, inp):
     models: dict[str, type[StrictModel]] = {
         "guidance": GuidanceExpected,
         "price_context": PriceContextExpected,
+        "quality_evidence": QualityEvidenceExpected,
+        "quality_hypothesis": QualityHypothesisExpected,
         "intent": IntentExpected,
         "intent_guard": IntentGuardExpected,
         "merge": MergeExpected,
@@ -198,6 +219,8 @@ def validate_expected(task, value, inp):
 
 
 def criterion_keys(task, inp, expected):
+    if task in {"quality_evidence", "quality_hypothesis"}:
+        return list((QualityEvidenceExpected if task == "quality_evidence" else QualityHypothesisExpected).model_fields)
     if task == "guidance":
         return ["phase", "question_count", "question_present", "requirements_preserved"]
     if task == "price_context":

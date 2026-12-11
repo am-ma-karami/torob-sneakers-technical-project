@@ -19,6 +19,7 @@ import { MetricGauges } from "../components/MetricGauges";
 import { AnatomyViewer } from "../components/AnatomyViewer";
 import { ProductGallery } from "../components/ProductGallery";
 import { StoreOffers } from "../components/StoreOffers";
+import { QualityEvidenceSummary } from "../components/QualityEvidenceSummary";
 import { ScorePanel } from "../components/ScorePanel";
 import {
   Breadcrumb,
@@ -35,7 +36,11 @@ export function Detail() {
     queryFn: ({ signal }) => api<Shoe>(`/shoes/${slug}`, signal),
   });
   if (query.isPending) return <Loading />;
-  if (query.isError && query.error instanceof ApiError && query.error.status === 404)
+  if (
+    query.isError &&
+    query.error instanceof ApiError &&
+    query.error.status === 404
+  )
     return <MissingProduct />;
   if (query.isError) return <ErrorState retry={() => query.refetch()} />;
   return <DetailContent key={query.data.shoe_id} shoe={query.data} />;
@@ -45,7 +50,15 @@ function MissingProduct() {
     document.title = "این کفش پیدا نشد | راد";
     pageMetadata(location.pathname, false);
   }, []);
-  return <div className="state-panel"><h1>این کفش پیدا نشد.</h1><p>می‌توانی مدل دیگری را در کاتالوگ پیدا کنی.</p><Link className="button" to="/shoes">برگشت به کاتالوگ</Link></div>;
+  return (
+    <div className="state-panel">
+      <h1>این کفش پیدا نشد.</h1>
+      <p>می‌توانی مدل دیگری را در کاتالوگ پیدا کنی.</p>
+      <Link className="button" to="/shoes">
+        برگشت به کاتالوگ
+      </Link>
+    </div>
+  );
 }
 export function DetailContent({ shoe }: { shoe: Shoe }) {
   const [params, setParams] = useSearchParams();
@@ -61,7 +74,11 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
   const charts = labChartImages(shoe);
   useEffect(() => {
     document.title = `${s.name} | راد`;
-    pageMetadata(`/shoes/${shoe.slug}`, true, `بررسی ${s.name}؛ مشخصات، اندازه‌گیری‌ها، رنگ‌ها و شواهد قیمت فروشگاه‌ها در راد.`);
+    pageMetadata(
+      `/shoes/${shoe.slug}`,
+      true,
+      `بررسی ${s.name}؛ مشخصات، اندازه‌گیری‌ها، رنگ‌ها و شواهد قیمت فروشگاه‌ها در راد.`,
+    );
   }, [s.name, shoe.slug]);
   const specs: [string, unknown][] = [
     ["بازخورد سایز", s.fit_label ? label(s.fit_label) : null],
@@ -91,6 +108,7 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
             {s.release_year ? ` / ${s.release_year}` : ""}
           </span>
           <h1 dir="ltr">{s.name}</h1>
+          <QualityEvidenceSummary summary={s.quality_summary} />
         </header>
         <ProductGallery
           shoe={shoe}

@@ -37,16 +37,20 @@ def token_hash(token):
     return hashlib.sha256(token.encode()).hexdigest() if token and re.fullmatch(r"[A-Za-z0-9_-]{40,64}", token) else None
 
 
-def public(row):
+def public(row, session=None):
     state = row.state
     intent = state["intent"]
+    result = deepcopy(state["result"])
+    if session is not None and result and result.get('items'):
+        from app.services.quality_summary import attach
+        attach(session, result['items'])
     return dict(version=row.version, phase=state["phase"], messages=state["messages"],
                 question=state["question"], conflicts=state["conflicts"],
                 requirements=dict(hard_filters={k: v for k, v in intent["hard_filters"].items()
                     if v is not None and v != [] and v is not False},
                     preferences={k: v for k, v in intent["preferences"].items() if v is not None and v != {}},
                     unsupported_requirements=intent["unsupported_requirements"]),
-                result=state["result"], result_at=state.get("result_at"), rag_response=state.get("rag_response"),
+                result=result, result_at=state.get("result_at"), rag_response=state.get("rag_response"),
                 explanation_job_id=state.get("explanation_job_id"),
                 purchase_requirements=state.get("purchase_requirements", []),
                 expires_at=row.expires_at.astimezone(timezone.utc).isoformat(), turns_remaining=max(0, MAX_TURNS - state["turns"]))
@@ -78,7 +82,7 @@ def turn(session, token, request):
     if row.last_request_id == str(request.request_id):
         if digest != row.last_request_digest:
             raise AdvisorStateConflict("شناسهٔ درخواست تکراری با محتوای متفاوت ارسال شده است.")
-        return public(row)
+        return public(row, session)
     if row.version != request.version:
         raise AdvisorStateConflict("گفتگو در تب دیگری تغییر کرده؛ وضعیت تازه شد، درخواستت را دوباره بررسی کن.")
     if request.action != "reset" and row.state["turns"] >= MAX_TURNS:
@@ -92,7 +96,7 @@ def turn(session, token, request):
         if operation.payload.get("digest") != digest:
             raise AdvisorStateConflict("شناسهٔ درخواست تکراری با محتوای متفاوت ارسال شده است.")
         if operation.status == "complete":
-            return public(row)
+            return public(row, session)
         raise AdvisorStateConflict("این پیام قبلاً دریافت شده؛ وضعیت گفتگو را تازه کن.")
     active = session.scalar(select(AIJob.id).where(AIJob.owner == hashed, AIJob.kind == "turn",
         AIJob.status == "running", AIJob.lease_until > now).limit(1))
@@ -135,4 +139,4 @@ def turn(session, token, request):
     event("ai_outcome", outcome=state["phase"], phase=state["phase"], action=request.action,
           hard_count=sum(v is not None and v != [] and v is not False for v in state["intent"]["hard_filters"].values()),
           preference_count=sum(v is not None for k, v in state["intent"]["preferences"].items() if k != "priorities"))
-    return public(row)
+    return public(row, session)

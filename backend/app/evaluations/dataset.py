@@ -14,7 +14,7 @@ from app.services.llm import effective_options
 
 APP_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ROOT if (ROOT / "requirements.lock").is_file() else Path.cwd()
-DATASET = APP_DIR / "content/evals/shoe-v6.6.json"
+DATASET = APP_DIR / "content/evals/shoe-v6.7.json"
 
 
 def digest(value):
@@ -113,6 +113,8 @@ def source_provenance():
                 ROUTE,
                 files.get("services/search_intent.py"),
                 files.get("services/llm.py"),
+                files.get("services/offer_quality.py"),
+                files.get("schemas/offer_quality.py"),
                 SearchIntent.model_json_schema(),
                 GroundedDraft.model_json_schema(),
                 FollowupDecision.model_json_schema(),

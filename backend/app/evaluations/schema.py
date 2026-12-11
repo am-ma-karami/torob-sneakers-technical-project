@@ -40,6 +40,8 @@ class EvalCase(StrictModel):
         "source",
         "guidance",
         "price_context",
+        "quality_evidence",
+        "quality_hypothesis",
     ]
     title: str = Field(min_length=1, max_length=200)
     tags: list[str] = Field(min_length=1, max_length=12)
@@ -62,7 +64,7 @@ class EvalCase(StrictModel):
         required = criterion_keys(self.task, self.input, self.expected)
         if declared != required or not all(c.expected for c in self.rubric.criteria):
             raise ValueError("Rubric must declare every implemented criterion exactly once")
-        live = self.task in {"intent", "route", "grounding", "conversation", "pipeline"}
+        live = self.task in {"intent", "route", "grounding", "conversation", "pipeline", "quality_hypothesis"}
         if self.task == "grounding" and self.input.get("execution") == "production":
             if self.expected["response_type"] not in {"answer", "compare", "why_not"}:
                 raise ValueError("Free production grounding cases must use deterministic answer paths")

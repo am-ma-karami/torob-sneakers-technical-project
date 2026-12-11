@@ -3,6 +3,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.offer_quality import QualitySummary
 from app.schemas.offers import Country, Currency, OfferResponse, OffersQuery, VariantResponse
 
 FACET_KEYS = (
@@ -182,6 +183,7 @@ class Card(BaseModel):
     drop_mm: float | None = None
     geometry_status: str
     reference_price: dict[str, Any] | None = None
+    quality_summary: QualitySummary = Field(default_factory=QualitySummary)
 
 
 class CatalogResponse(BaseModel):

@@ -25,7 +25,7 @@ def current(request: Request, response: Response, session: Database):
         response.set_cookie(advisor.COOKIE, token, max_age=advisor.TTL_SECONDS,
                             httponly=True, secure=get_settings().environment == "production",
                             samesite="strict", path="/api/advisor")
-    return advisor.public(row)
+    return advisor.public(row, session)
 
 
 @router.post("/turn")

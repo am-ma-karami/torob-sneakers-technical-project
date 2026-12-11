@@ -154,3 +154,20 @@ it("shows dated source prices separately from the seller claim and unknown size/
   expect(screen.getByText("2026-12-07T10:00:00.000Z")).toBeVisible();
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("exposes three separate evidence sections and never implies an unrun AI review", () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  render(<OfferQuality slug="shoe" offer={offer} />);
+  expect(
+    screen.getByRole("region", { name: "گفتهٔ فروشنده" }),
+  ).toHaveTextContent("نامشخص");
+  expect(screen.getByRole("region", { name: "تحلیل قیمت" })).toHaveTextContent(
+    "نامشخص",
+  );
+  expect(
+    screen.getByRole("region", { name: "تحلیل هوش مصنوعی" }),
+  ).toHaveTextContent("انجام نشده");
+  expect(screen.getByText(/اصالت مستقل:/)).toHaveTextContent("نامشخص");
+  expect(fetch).not.toHaveBeenCalled();
+});

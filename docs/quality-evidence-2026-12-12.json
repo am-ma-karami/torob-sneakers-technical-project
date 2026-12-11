@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-12",
+  "baseline_commit": "702aeb84934d87a7a7b3f2bf30d2f504f4f035d2",
+  "code_hash": "74c6c7c2d5f913537fa9c66cdfc9329383e85073620be53d1e81806ebed55b39",
+  "scope": "listing evidence; not independent authenticity classification",
+  "verification": {
+    "backend_tests": 785,
+    "backend_seconds": 82.66,
+    "frontend_tests": 54,
+    "full_browser_passed": 180,
+    "full_browser_total": 180,
+    "full_browser_duration": "approximately 5 minutes",
+    "architecture": "pass",
+    "secrets": "pass",
+    "lint_types_build": "pass",
+    "main_js_kb": 483.77,
+    "existing_orbit_js_kb": 626.41
+  },
+  "offline_eval": {
+    "id": "6d217d46-0a14-405a-8f46-7e13195167da",
+    "cases": 182,
+    "gate": "pass",
+    "calls": 0,
+    "seconds": 18.4,
+    "target_p50_ms": 4.81,
+    "target_p95_ms": 373.59
+  },
+  "live_eval": {
+    "id": "5af6c935-c176-460f-a44a-ebc3fc8b921a",
+    "status": "cancelled",
+    "gate": "incomplete",
+    "authorized_maximum": 20,
+    "calls": 7,
+    "usage_known": false,
+    "known_subtotal": 0,
+    "total_cost": null,
+    "cost_currency": "USD",
+    "reason": "Repeated provider timeouts; independent TCP/TLS connection also timed out in 10 seconds",
+    "full_suite_verified": false
+  },
+  "dataset": {
+    "reviewed": 704,
+    "unknown": 291,
+    "conflicting": 0,
+    "applied": true,
+    "added_observations": 704,
+    "models_reviewed": 271,
+    "before": 671,
+    "after": 1375,
+    "statuses": {
+      "declared": 158,
+      "unknown": 1009
+    },
+    "categories": {
+      "original": 413,
+      "master_quality": 0,
+      "high_copy": 0,
+      "other": 0
+    },
+    "unchanged_counts": {
+      "shoes": 1167,
+      "offer_listings": 13130,
+      "measurements": 27048,
+      "variants": 3845,
+      "product_embeddings": 2334,
+      "product_text_embeddings": 1167
+    },
+    "offer_fingerprint_preserved": true,
+    "independent_authentication": "unverified",
+    "paid_calls": 0
+  },
+  "source_audit": {
+    "listed": 928,
+    "fetched": 878,
+    "unreachable": 6,
+    "skipped_after_source_failures": 44,
+    "not_admitted": 224,
+    "identity_or_statement_review_pending": 174
+  },
+  "all_model_api": {
+    "models": 1167,
+    "domestic_listings": 928,
+    "catalog_pages": 25,
+    "details_checked": 1167,
+    "offer_routes_checked": 1167,
+    "errors": 0,
+    "paid_calls": 0,
+    "seconds": 14.98,
+    "statuses": {
+      "unknown": 1009,
+      "declared": 158
+    },
+    "transport": "read-only main catalog ASGI; test-only rate cap in this process"
+  },
+  "gold": {
+    "version": "v6.7",
+    "total": 300,
+    "free": 182,
+    "live": 118,
+    "full_live_maximum_calls": 127,
+    "preserved_cases": 274,
+    "added_evidence": 20,
+    "added_price_hypothesis": 6,
+    "independent_human_review": false
+  },
+  "limitations": [
+    "No independent physical authentication or trained original/master/high-copy classifier",
+    "788 models still lack domestic links",
+    "224 sources/listings not admitted from this audit",
+    "Price/stock unchanged; quality capture does not refresh buying availability",
+    "Live provider gate remains incomplete; actual token usage and cost unknown",
+    "No deployment or push authorized for this new task"
+  ]
+}

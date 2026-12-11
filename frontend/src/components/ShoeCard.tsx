@@ -5,6 +5,7 @@ import type { Summary } from "../lib/types";
 import { ProductImage } from "./Shared";
 import { useComparison } from "../lib/comparison";
 import { formatNumber, label, value } from "../lib/format";
+import { QualityEvidenceSummary } from "./QualityEvidenceSummary";
 export function ShoeCard({
   shoe: s,
   index = 0,
@@ -56,6 +57,13 @@ export function ShoeCard({
         <Link to={`/shoes/${s.slug}`} className="card-title" dir="ltr">
           {s.name}
         </Link>
+        <div className="card-quality">
+          <QualityEvidenceSummary
+            summary={s.quality_summary}
+            href={`/shoes/${s.slug}#stores`}
+            compact
+          />
+        </div>
         <div className="card-measurements">
           {s.weight_g != null && (
             <span>

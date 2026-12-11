@@ -105,6 +105,10 @@ def reference_eligible(session, hard):
 
 def _execute(case, session):
     inp, expected = case.input, case.expected
+    if case.task in {"quality_evidence", "quality_hypothesis"}:
+        from app.evaluations.quality import evaluate
+        actual = evaluate(case.task, inp)
+        return {key: actual[key] == value for key, value in expected.items()}, actual
     if case.task == "guidance":
         c = advisor_graph.initial_state(guided=True)
         c.update(deepcopy(inp["state"]))

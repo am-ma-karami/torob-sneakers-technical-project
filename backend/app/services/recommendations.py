@@ -208,6 +208,8 @@ def _search(session, request, vector_encoder, *, validated_intent: SearchIntent 
                 explanation_source="deterministic_evidence",
             )
         )
+    from app.services.quality_summary import attach
+    attach(session, response['items'])
     event("recommendation_result", candidate_count=len(products), returned=len(response["items"]), status=response["status"])
     response.update(
         returned=len(response["items"]),

@@ -94,10 +94,13 @@ test("mapped galleries, fullscreen keyboard, focus, swipe and Persian reviews", 
   await expect(chartCredits).toHaveText(["RunRepeat"]);
   expect(visible.match(/RunRepeat/g)).toHaveLength(await chartCredits.count());
   expect(visible).not.toMatch(/[۰-۹٠-٩]/);
-  // Seller-quality unknowns are required disclosure, not missing lab/UI placeholders.
-  const labPresentation = visible.replace(
-    /کیفیت: نامشخص|ادعای مشخصی ثبت نشده/g,
-    "",
+  // Quality evidence must explicitly retain unknowns, outside the quiet lab presentation.
+  const qualitySections = await page
+    .locator(".quality-summary,.offer-quality")
+    .allInnerTexts();
+  const labPresentation = qualitySections.reduce(
+    (text, evidence) => text.replace(evidence, ""),
+    visible,
   );
   expect(labPresentation).not.toMatch(
     /SoleHunt|ShoeGeometry|ثبت نشده|نامشخص|MSRP|€|\$\d|پیشنهادهای فروشگاه/,

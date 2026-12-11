@@ -49,6 +49,8 @@ const names: Record<string, string> = {
   source: "اعتبار شواهد فروشگاه ایرانی",
   guidance: "سقف سؤال و رفتار مشاور",
   price_context: "مقایسهٔ آماری قیمت",
+  quality_evidence: "شواهد کیفیت هر درگاه",
+  quality_hypothesis: "امتناع AI از تشخیص کیفیت با قیمت",
   all: "همهٔ مراحل",
   rag: "پاسخ مستند و ایمنی RAG",
 };

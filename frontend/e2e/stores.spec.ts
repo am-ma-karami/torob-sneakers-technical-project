@@ -50,7 +50,7 @@ test("domestic and foreign store prices stay in toman with a visible conversion 
   await stores
     .locator(".store-offer")
     .first()
-    .getByRole("link", { name: "شواهد و جزئیات" })
+    .getByRole("link", { name: "شواهد کیفیت" })
     .click();
   await expect(
     page.getByRole("heading", { name: "مبنای تبدیل قیمت خارجی" }),

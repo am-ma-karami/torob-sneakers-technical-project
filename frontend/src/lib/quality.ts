@@ -29,6 +29,8 @@ export function offerQualityLine(
   if (quality && quality.category !== "unknown") {
     return `${qualityLabels[quality.category]} · ${quality.stale ? "گفتهٔ قدیمی فروشنده" : "به گفتهٔ فروشنده"}`;
   }
+  if (offer.market === "foreign" && offer.source_quality?.category === "original")
+    return offer.source_quality.message;
   const comparison = offer.price_comparison;
   if (
     comparison?.status === "available" &&
@@ -36,5 +38,5 @@ export function offerQualityLine(
     priceSignalLabel(comparison.signal)
   )
     return `تحلیل قیمت: ${priceSignalLabel(comparison.signal)}`;
-  return null;
+  return offer.market === "foreign" ? "نوع کیفیت تأیید نشده" : null;
 }

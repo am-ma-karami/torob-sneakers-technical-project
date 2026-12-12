@@ -1,4 +1,13 @@
-# Listing quality and domestic coverage
+# Listing quality, source estimates and domestic coverage
+
+## Card navigation and foreign-source estimates
+
+Cards use one native upper product link ending at the measurements divider; compare
+is a separate button. Below it, only **شواهد کیفیت** links to the evidence page.
+Foreign offers expose a distinct, qualified source estimate from seven reviewed
+exact-host profiles; seller claims and authentication remain separate. Marketplaces,
+opaque redirects and unreviewed sources do not inherit an original label. Reviews
+expire after90days. [Scope, sources and checks](card-navigation-quality-2026-12-12.md).
 
 ## Compact buying UI, December12
 
@@ -13,7 +22,7 @@ and outbound action. Its evidence link opens `/shoes/{slug}/evidence`, preservin
 market/page/listing context. Quotes, country provenance, FX/references, statistical
 analysis and explicit-click AI remain on that separate noindex page. Returning to
 the product restores the stores anchor. No inference runs merely by opening either
-page. Card/photo/comparison behavior, colors and typography are retained.
+page. Photo/comparison behavior, colors and typography are retained; current card navigation is described above.
 
 A seller category takes display priority. When none is stated, available observed
 price analysis is shown; the batched model summary can expose the same price signals.

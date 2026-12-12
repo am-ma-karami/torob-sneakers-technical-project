@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import and_, case, func, not_, or_, select
 
 from app.core.config import get_settings
-from app.models.catalog import Offer
+from app.models.catalog import Offer, Shoe
 from app.repositories.offer_quality import latest_evidence
 from app.schemas.offers import OffersQuery
 from app.services.exchange_rates import rates_from_session
@@ -94,9 +94,10 @@ def list_offers(session, shoe_id: int, query: OffersQuery):
         )
     )
     quality = latest_evidence(session, [o.key for o in rows])
+    brand = session.scalar(select(Shoe.brand).where(Shoe.id == shoe_id)) if any(o.market == "foreign" for o in rows) else None
     return dict(
         shoe_id=shoe_id,
-        items=[present_offer(o, now, rates, quality.get(o.key)) for o in rows],
+        items=[present_offer(o, now, rates, quality.get(o.key), brand=brand) for o in rows],
         total=total,
         page=query.page,
         page_size=query.page_size,

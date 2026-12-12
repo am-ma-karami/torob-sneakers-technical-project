@@ -136,6 +136,16 @@ export type Offer = {
   availability?: "in_stock" | "out_of_stock" | "unknown";
   freshness?: "fresh" | "expired" | "unknown";
   url_type?: "direct_product" | "partner_redirect" | "model_listing" | null;
+  source_quality?: {
+    category: "original" | "unknown";
+    basis:
+      "official_brand" | "store_authenticity_policy" | "insufficient_evidence";
+    authentication: "unverified";
+    source_url: string | null;
+    listing_target: string | null;
+    reviewed_on: string | null;
+    message: string;
+  };
   quality?: SellerQuality;
   price_comparison?: {
     status: "available" | "insufficient_data";

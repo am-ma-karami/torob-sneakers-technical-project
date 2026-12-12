@@ -184,7 +184,7 @@ test("preference finder explains real recommendations", async ({ page }) => {
   );
   await expect(page.locator("#finder-results")).not.toContainText("پوشش داده");
   for (const check of await page.locator(".finder-result .card-meta").all()) {
-    await expect(check.getByRole("link").first()).toHaveText(/^(adidas|Nike)$/);
+    await expect(check.locator('span[dir="ltr"]')).toHaveText(/^(adidas|Nike)$/);
   }
   await expect(page.locator("#finder-results")).toBeFocused();
   expect(

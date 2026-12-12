@@ -22,12 +22,47 @@ export function ShoeCard({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25, delay: Math.min(index, 8) * 0.025 }}
     >
-      <div className="card-image-wrap">
-        <Link to={`/shoes/${s.slug}`} aria-label={`بررسی ${s.name}`}>
-          <ProductImage
-            src={s.catalog_image_url || s.image_url}
-            name={s.name}
-          />
+      <div className="card-primary">
+        <Link
+          className="card-primary-link"
+          to={`/shoes/${s.slug}`}
+          aria-label={`بررسی ${s.name}`}
+        >
+          <div className="card-image-wrap">
+            <div className="card-photo">
+              <ProductImage
+                src={s.catalog_image_url || s.image_url}
+                name={s.name}
+              />
+            </div>
+            {s.runrepeat_score != null && (
+              <span className="card-score" title="امتیاز کلی از 100" dir="ltr">
+                {formatNumber(s.runrepeat_score)}
+                <small>/ 100</small>
+              </span>
+            )}
+          </div>
+          <div className="card-body card-primary-body">
+            <div className="card-meta">
+              <span dir="ltr">{s.brand}</span>
+              <span>{label(s.categories[0])}</span>
+            </div>
+            <span className="card-title" dir="ltr">
+              {s.name}
+            </span>
+            <div className="card-measurements">
+              {s.weight_g != null && (
+                <span>
+                  وزن <b dir="ltr">{value(s.weight_g, "g")}</b>
+                </span>
+              )}
+              {s.drop_mm != null && (
+                <span>
+                  دراپ <b dir="ltr">{value(s.drop_mm, "mm")}</b>
+                </span>
+              )}
+            </div>
+          </div>
         </Link>
         <button
           className={`compare-add ${selected ? "active" : ""}`}
@@ -38,37 +73,8 @@ export function ShoeCard({
           {selected ? <Check size={15} /> : <Plus size={15} />}
           <span>مقایسه</span>
         </button>
-        {s.runrepeat_score != null && (
-          <span className="card-score" title="امتیاز کلی از 100" dir="ltr">
-            {formatNumber(s.runrepeat_score)}
-            <small>/ 100</small>
-          </span>
-        )}
       </div>
-      <div className="card-body">
-        <div className="card-meta">
-          <Link to={`/shoes?brand=${encodeURIComponent(s.brand)}`} dir="ltr">
-            {s.brand}
-          </Link>
-          <Link to={`/shoes?category=${encodeURIComponent(s.categories[0])}`}>
-            {label(s.categories[0])}
-          </Link>
-        </div>
-        <Link to={`/shoes/${s.slug}`} className="card-title" dir="ltr">
-          {s.name}
-        </Link>
-        <div className="card-measurements">
-          {s.weight_g != null && (
-            <span>
-              وزن <b dir="ltr">{value(s.weight_g, "g")}</b>
-            </span>
-          )}
-          {s.drop_mm != null && (
-            <span>
-              دراپ <b dir="ltr">{value(s.drop_mm, "mm")}</b>
-            </span>
-          )}
-        </div>
+      <div className="card-body card-secondary">
         <div className="card-footer">
           <span
             className={
@@ -83,12 +89,12 @@ export function ShoeCard({
               : "اندازه‌ها + آناتومی"}
           </span>
           {s.shopping_evidence ? (
-            <Link to={`/shoes/${s.slug}#stores`} className="card-price">
+            <span className="card-price">
               {s.shopping_evidence.minimum_toman != null
                 ? `از ${formatNumber(Number(s.shopping_evidence.minimum_toman))} تومان`
                 : "قیمت داخلی نیازمند بررسی"}
               <small>مشاهدهٔ ثبت‌شدهٔ فروشگاه؛ موجودی را بررسی کن</small>
-            </Link>
+            </span>
           ) : (
             s.reference_price && (
               <span className="card-price">

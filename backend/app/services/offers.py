@@ -229,11 +229,14 @@ def refresh_offers(
     return {"accepted": len(accepted), "rejected": rejected}
 
 
-def present_offer(offer: Offer, now: datetime | None = None, rates=None, quality=None):
+def present_offer(offer: Offer, now: datetime | None = None, rates=None, quality=None, *, brand=None):
     from app.services.exchange_rates import converted_price
     from app.services.offer_quality import present_quality
 
     now = now or datetime.now(timezone.utc)
+    from app.services.source_quality import source_quality
+
+    seller_quality = present_quality(quality, offer.payload["url"], now)
     fresh = bool(offer.checked_at and offer.expires_at and offer.expires_at > now)
     return OfferResponse.model_validate(
         dict(
@@ -243,7 +246,8 @@ def present_offer(offer: Offer, now: datetime | None = None, rates=None, quality
             freshness="fresh" if fresh else "expired" if offer.checked_at else "unknown",
             checked_at=offer.checked_at,
             expires_at=offer.expires_at,
-            quality=present_quality(quality, offer.payload["url"], now),
+            quality=seller_quality,
+            source_quality=source_quality(offer, brand, seller_quality, today=now.date()),
             **converted_price(offer.price, offer.currency, rates or {}, now),
         )
     ).model_dump(mode="json")

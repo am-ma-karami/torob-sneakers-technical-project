@@ -19,7 +19,7 @@ from pydantic import (
 
 from app.core.commerce import public_https, retailer_url
 from app.core.config import get_settings
-from app.schemas.offer_quality import PriceComparison, SellerQuality
+from app.schemas.offer_quality import PriceComparison, SellerQuality, SourceQuality
 
 Availability = Literal["in_stock", "out_of_stock", "unknown"]
 Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
@@ -164,6 +164,7 @@ class ConversionResponse(BaseModel):
 
 
 class OfferResponse(OfferInput):
+    source_quality: SourceQuality = Field(default_factory=SourceQuality)
     quality: SellerQuality = Field(default_factory=SellerQuality)
     price_comparison: PriceComparison | None = None
     model_config = ConfigDict(extra="ignore", allow_inf_nan=False)

@@ -1698,7 +1698,7 @@ td {
   border-bottom: 1px solid #edf0f5;
   overflow: hidden;
 }
-.card-image-wrap > a {
+.card-image-wrap > .card-photo {
   display: block;
   height: 205px;
   padding: 25px 15px;
@@ -1766,7 +1766,7 @@ td {
   font-size: 11px;
   margin-bottom: 10px;
 }
-.card-meta a[dir="ltr"] {
+.card-meta [dir="ltr"] {
   font-weight: 650;
 }
 .card-title {
@@ -1962,7 +1962,7 @@ td {
   .intro-copy h1 {
     font-size: 58px;
   }
-  .card-image-wrap > a {
+  .card-image-wrap > .card-photo {
     height: 215px;
   }
 }
@@ -1996,7 +1996,7 @@ td {
     left: 12px;
     font-size: 9px;
   }
-  .card-image-wrap > a {
+  .card-image-wrap > .card-photo {
     height: 220px;
   }
 }
@@ -2102,7 +2102,7 @@ td {
   .catalog-heading h2 {
     font-size: 24px;
   }
-  .card-image-wrap > a {
+  .card-image-wrap > .card-photo {
     height: 250px;
   }
   .catalog-search kbd {
@@ -2279,7 +2279,7 @@ td {
   .product-grid {
     gap: 12px;
   }
-  .card-image-wrap > a {
+  .card-image-wrap > .card-photo {
     height: 145px;
     padding: 26px 10px 14px;
   }

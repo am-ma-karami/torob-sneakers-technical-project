@@ -28,7 +28,7 @@ it("keeps seller attribution in the same short line as the declared types", () =
     screen.getByText("اصل / مستر کوالیتی · به گفتهٔ فروشنده"),
   ).toBeVisible();
   expect(screen.queryByText(/اصالت مستقل|مدرک کافی|درگاه نامشخص/)).toBeNull();
-  expect(screen.getByRole("link", { name: "شواهد و جزئیات" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "شواهد کیفیت" })).toHaveAttribute(
     "href",
     "/shoes/test/evidence",
   );
@@ -40,7 +40,7 @@ it("does not repeat generic unknown warnings when there is no evidence", () => {
     </MemoryRouter>,
   );
   expect(screen.queryByText(/نامشخص|بررسی نشده/)).toBeNull();
-  expect(screen.getByRole("link", { name: "شواهد و جزئیات" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "شواهد کیفیت" })).toHaveAttribute(
     "href",
     "/shoes/test/evidence",
   );

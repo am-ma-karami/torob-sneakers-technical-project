@@ -78,7 +78,7 @@ test("product photos and specifications precede a short evidence line beside buy
   await expect(
     stores
       .locator(":scope > .quality-summary")
-      .getByRole("link", { name: "شواهد و جزئیات" }),
+      .getByRole("link", { name: "شواهد کیفیت" }),
   ).toHaveAttribute("href", "/shoes/adidas-adizero-evo-sl/evidence");
   expect(paid).toBe(0);
 });
@@ -163,7 +163,7 @@ test("mobile offer rows keep prices, stale warning and stock visible while evide
   if (test.info().project.name === "mobile")
     expect((await rows.nth(1).boundingBox())!.height).toBeLessThan(360);
   await expect(page.locator(".offer-quality")).toHaveCount(0);
-  await rows.first().getByRole("link", { name: "شواهد و جزئیات" }).click();
+  await rows.first().getByRole("link", { name: "شواهد کیفیت" }).click();
   await expect(page).toHaveURL(/\/evidence\?market=all&page=1&offer=/);
   await expect(page.locator(".offer-quality").first()).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

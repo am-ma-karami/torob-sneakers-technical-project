@@ -73,12 +73,12 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
-- Current local baselinea48bec6 is the previous listing-evidence commit, with exact
-  primary/co-author attribution preserved in Git. Fresh task-start fetch confirmed
-  1ahead/0behind origin/design/ui-polish-20261208-040055 (published702aeb8), clean
-  worktree/index. User authorized only three compact-UI fixes and their commit;
-  no new push/deployment. Preserve the existing unpublished commit, canonical/backup
-  refs and private data. Include memory with the task-owned implementation/tests.
+- Current local baselined34278d contains the completed compact-evidence UI after
+  a48bec6. Fresh task-start fetch confirmed2ahead/0behind the design upstream702aeb8,
+  clean worktree/index. Current task authorizes a local commit for card hit areas,
+  the شواهد کیفیت label and qualified foreign-source estimates only; no push.
+  Preserve both unpublished commits and canonical/backup refs. Exact established
+  primary/co-author attribution is in recent Git history.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed
@@ -233,6 +233,21 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   fingerprint; counts1167shoes/27048metrics/3845variants/3501vectors unchanged. These
   captures do not refresh buying prices/inventory. Raw captures/review manifests stay
   private in .local/quality-evidence-20261212/. Receipt: docs/quality-evidence-2026-12-12.md/json.
+- Current card-navigation/source-quality follow-up: ShoeCard's one native upper link
+  covers photograph/metadata/measurements/padding to the divider; compare remains a
+  sibling button. Below the divider only شواهد کیفیت links; prices are static. All
+  compact evidence links use this label. Foreign offers get separate source_quality
+  estimates via services/source_quality.py and the offers repository/presenter/schema;
+  seven manually reviewed exact-host profiles use canonical-brand matching or the
+  merchant's explicit authenticity policy. Original is always labelled احتمالی and
+  unverified, never a product seller statement or a model-wide classification.
+  Existing URL/explicit-destination guards, no marketplace/opaque redirect inference,
+  90-day source review expiry (2027-03-12 inclusive), seller priority and unknown
+  country/confidence are retained. The source/date/methodology link is on the evidence
+  page. No paid call, runtime fetch, migration/dependency/data/vector/import change.
+  Read-only snapshot coverage:232/7378 foreign offers across223models (16official,
+  216policy);7146 lack source evidence. Do not equate these counts with authenticity
+  accuracy or current availability. Details: docs/card-navigation-quality-2026-12-12.md.
 - Quality migration011: original/master/high-copy/country are reviewed product-level
   seller statements, not independent certificates. Conflicting/unknown states remain.
   Automatic price context is shown beside every seller declaration. Optional price-only AI hypothesis is explicitly requested even for a declared listing, low-confidence, max1 call;
@@ -376,6 +391,19 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+Current card-navigation/foreign-source task: fresh make check808backend/113.18s,
+60front; architecture/secrets/Ruff/mypy/ESLint/TS/build pass. Existing free v6.7
+contracts182/182 PASS/0calls/0cost; target p50/p95=17.32/386.72ms. New manually authored
+source tests cover official-brand matching, store policy, marketplace/spoofed host/
+identity/ambiguous redirect abstention, review expiry, seller priority and the offers
+API. Card regression reproduced6vs2 links before fixing. Scoped browser39/39/1.2min
+passed at desktop/tablet/mobile, including five upper hit regions and lower inert area.
+Owned test servers/schema removed; main catalog/evidence counts and local preview
+retained. Main API restarted with no active eval; ready/evidence HTML/NB2002R offers200.
+Actual390/1440 screenshots inspected,
+2links/card and no overflow; mainJS482.68kB, unchanged orbit626.41kB warning. This
+is not live-model or physical authenticity verification; old gold/splits unchanged.
 
 Current compact-UI follow-up: docs/compact-evidence-2026-12-12.md. Fresh make check
 788backend/114.74s +57front, lint/types/build/architecture/secrets pass; final hash-return

@@ -13,7 +13,7 @@ export function OfferQualityPreview({
   return (
     <div className="offer-quality-preview">
       {text && <span>{text}</span>}
-      <Link to={href}>شواهد و جزئیات</Link>
+      <Link to={href}>شواهد کیفیت</Link>
     </div>
   );
 }

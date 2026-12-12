@@ -54,6 +54,32 @@ export function OfferQuality({ offer, slug }: { offer: Offer; slug: string }) {
       <p className="quality-authentication">
         اصالت مستقل: <b>نامشخص</b>؛ مدرک تأیید مستقل ثبت نشده است.
       </p>
+      {offer.market === "foreign" &&
+        offer.source_quality?.category === "original" && (
+          <section
+            className="quality-evidence-section"
+            aria-label="برآورد کیفیت منبع"
+          >
+            <span className="quality-section-label">
+              برآورد منبع · جدا از گفتهٔ فروشنده و تحلیل قیمت
+            </span>
+            <p>{offer.source_quality.message}</p>
+            <p className="fine-print">
+              برآورد بر اساس منبع فروش است؛ اصالت این جفت کفش مستقلاً تأیید نشده
+              است.
+            </p>
+            <a
+              href={offer.source_quality.source_url || undefined}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              منبع مبنای برآورد
+            </a>
+            <small>
+              بازبینی منبع: <bdi>{offer.source_quality.reviewed_on}</bdi>
+            </small>
+          </section>
+        )}
       <section className="quality-evidence-section" aria-label="گفتهٔ فروشنده">
         <span className="quality-section-label">گفتهٔ فروشنده</span>
         <div className="offer-quality-heading">

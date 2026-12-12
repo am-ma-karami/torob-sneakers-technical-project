@@ -812,3 +812,34 @@
     font-size: 12px;
   }
 }
+
+/* One native product link ends exactly at the measurements divider. */
+.card-primary {
+  position: relative;
+}
+.card-primary-link {
+  display: block;
+  color: inherit;
+  cursor: pointer;
+}
+.card-primary-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 17px 17px 0 0;
+}
+.card-primary .compare-add {
+  z-index: 1;
+}
+.card-body.card-primary-body {
+  padding-bottom: 0;
+}
+.card-primary-body .card-measurements {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+.card-body.card-secondary {
+  padding-top: 0;
+}
+.card-primary-link:hover .card-title {
+  color: var(--accent);
+}

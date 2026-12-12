@@ -25,7 +25,7 @@ export function QualityEvidenceSummary({
       className={`quality-summary quality-inline ${compact ? "compact" : ""}`}
     >
       {text && <span className="quality-inline-text">{text}</span>}
-      <Link to={href}>شواهد و جزئیات</Link>
+      <Link to={href}>شواهد کیفیت</Link>
     </div>
   );
 }

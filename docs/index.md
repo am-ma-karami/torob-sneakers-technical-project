@@ -5,6 +5,7 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
+| Card click area / foreign-source quality | [card-navigation-quality-2026-12-12.md](card-navigation-quality-2026-12-12.md) | one product link above divider; separate qualified source estimates and source evidence; local commit only |
 | December8 audit remediation / verified local release | [release-fixes-2026-12-08.md](release-fixes-2026-12-08.md), [receipt](release-fixes-2026-12-08.json) | model serving/preflight, real HTML status/SEO, CLS/CI/security patch,65 fresh IR-buying models;776 backend/174 browser; final live112/112 PASS,258/265 calls; local-only/no publication |
 | Final audit before release, audit-only | [final-system-audit.md](final-system-audit.md), [receipt](final-system-audit-2026-12-08.json) | source c334376;753 backend/51 frontend/159 browser/162 free contracts;3501 vectors verified; default Docker encoders, stale buying coverage, CLS and release gates documented; no fixes/publication |
 | Shoe photo facing / reviewed sources | [image-orientation-2026-12-08.md](image-orientation-2026-12-08.md) | imageOrientation.json/ts, ProductImage, FeaturedShowcase/OrbitStage; left-facing presentation, exact-source exceptions and preserved originals; explicit publication authorized |

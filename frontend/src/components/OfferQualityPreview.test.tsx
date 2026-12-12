@@ -72,8 +72,46 @@ it("does not fill an unreviewed offer with repetitive warnings or invented analy
     </MemoryRouter>,
   );
   expect(screen.queryByText(/نامشخص|بررسی نشده|اصالت مستقل/)).toBeNull();
-  expect(screen.getByRole("link", { name: "شواهد و جزئیات" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "شواهد کیفیت" })).toHaveAttribute(
     "href",
     "/shoes/test/evidence?offer=key",
   );
+});
+it("labels a reviewed foreign-source estimate without claiming a seller declaration", () => {
+  render(
+    <MemoryRouter>
+      <OfferQualityPreview
+        href="/shoes/test/evidence"
+        offer={{
+          ...offer,
+          market: "foreign",
+          source_quality: {
+            category: "original",
+            basis: "official_brand",
+            authentication: "unverified",
+            source_url: "https://www.adidas.de/en",
+            listing_target: "https://www.adidas.de/product/test",
+            reviewed_on: "2026-12-12",
+            message: "اصل احتمالی · برآورد از فروشگاه رسمی برند",
+          },
+        }}
+      />
+    </MemoryRouter>,
+  );
+  expect(
+    screen.getByText("اصل احتمالی · برآورد از فروشگاه رسمی برند"),
+  ).toBeVisible();
+  expect(screen.queryByText(/به گفتهٔ فروشنده/)).toBeNull();
+});
+it("does not infer authenticity for an unreviewed foreign store", () => {
+  render(
+    <MemoryRouter>
+      <OfferQualityPreview
+        href="/shoes/test/evidence"
+        offer={{ ...offer, market: "foreign" }}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("نوع کیفیت تأیید نشده")).toBeVisible();
+  expect(screen.queryByText(/اصل احتمالی/)).toBeNull();
 });

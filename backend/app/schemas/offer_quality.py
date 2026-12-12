@@ -1,5 +1,5 @@
 """Listing-level seller evidence is distinct from an authenticity certificate."""
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -89,3 +89,13 @@ class PriceComparison(BaseModel):
     comparison_scope: Literal["mapped_variant", "model_level_size_color_unverified"] = "model_level_size_color_unverified"
     references: list[dict] = Field(default_factory=list, max_length=64)
     references_truncated: bool = False
+
+
+class SourceQuality(BaseModel):
+    category: Literal["original", "unknown"] = "unknown"
+    basis: Literal["official_brand", "store_authenticity_policy", "insufficient_evidence"] = "insufficient_evidence"
+    authentication: Literal["unverified"] = "unverified"
+    source_url: str | None = None
+    listing_target: str | None = None
+    reviewed_on: date | None = None
+    message: str = "نوع کیفیت این درگاه تأیید نشده است."

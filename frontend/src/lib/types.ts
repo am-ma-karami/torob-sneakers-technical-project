@@ -148,6 +148,14 @@ export type Offer = {
   };
   quality?: SellerQuality;
   price_comparison?: {
+    quality_hypothesis?: {
+      category: "possible_replica";
+      basis: "observed_price_discrepancy_v1";
+      confidence: "uncalibrated";
+      authentication: "unverified";
+      label: string;
+      message: string;
+    } | null;
     status: "available" | "insufficient_data";
     retailers: number;
     listing_price_toman: number | null;

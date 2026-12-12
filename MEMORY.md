@@ -73,12 +73,11 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
-- Current local baselined34278d contains the completed compact-evidence UI after
-  a48bec6. Fresh task-start fetch confirmed2ahead/0behind the design upstream702aeb8,
-  clean worktree/index. Current task authorizes a local commit for card hit areas,
-  the شواهد کیفیت label and qualified foreign-source estimates only; no push.
-  Preserve both unpublished commits and canonical/backup refs. Exact established
-  primary/co-author attribution is in recent Git history.
+- Current task baseline038436a. Fresh fetch3ahead/0behind the design upstream702aeb8,
+  clean worktree/index. User explicitly authorized reviewing/registering Iranian
+  master/high-copy evidence, a separate probable price hypothesis, tests and a local
+  commit; no push. Preserve all prior unpublished commits and canonical/backup refs.
+  Exact established primary/co-author attribution remains in recent Git history.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed
@@ -166,8 +165,8 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 
 ## Dataset and provenance
 
-Current recorded corpus: **1167 shoes,27048 measurements,3845 variants,13130 offers**.
-ShoeStoreLinks contributes8306 links:928 Iranian/7378 foreign.379 models have an
+Current recorded corpus: **1167 shoes,27048 measurements,3845 variants,13134 offers**.
+ShoeStoreLinks contributes8310 links:932 Iranian/7378 foreign.379 models have an
 approved domestic URL;788 have none. All1167 have a historical foreign link.
 December8 approved refresh adds85 actual observations/60models:65 models at that checkpoint
 had eligible fresh domestic buying evidence,18090 price observations/671 quality rows;
@@ -227,12 +226,34 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   180 exact-title conservative unknowns.291 of the704 remain unknown.174 fetched
   items still need identity/statement review;50 unfetched stay unreviewed.
   Quality history671→1375,158models now have current seller declarations (413
-  original-claimed listings);1009 models remain unknown. No newly admitted master/
-  high-copy evidence; do not infer market absence or invent those labels.788 domestic
+  original-claimed listings);1009 models remain unknown. At that earlier checkpoint, no newly admitted master/
+  high-copy evidence; the replica follow-up below supersedes that coverage gap.788 domestic
   link gaps persist. All13130 offer payloads/price/stock/times matched their original
   fingerprint; counts1167shoes/27048metrics/3845variants/3501vectors unchanged. These
   captures do not refresh buying prices/inventory. Raw captures/review manifests stay
   private in .local/quality-evidence-20261212/. Receipt: docs/quality-evidence-2026-12-12.md/json.
+- Current replica evidence follow-up: five append-only seller observations admitted
+  after rollback dry-run:4 new Pelaza master listings across V2K Run40044/Jordan1Low37453
+  and1 existing Noorafit Nimbus2539530 high-copy declaration; all claim Vietnam origin.
+  Observations1375→1380, offers13130→13134, source mappings6635→6639. All old offer
+  payload fingerprints and source mappings unchanged; canonical/metric/variant/vector
+  counts retained. New master links have active purchasable variations and matching
+  scoped IRR/visible-toman prices, through the existing explicit reviewed-replica
+  admission path. Source color/edition retained, canonical size/color mapping unknown.
+  Full description/attribute scan of878 prior captures found the missed high-copy
+  statement;32fresh primary pages reviewed,4master+1copy admitted,2out-of-stock and
+  9unresolved-model master candidates excluded. No all-source/current-stock claim.
+  ProductFacts now reads scoped full WooCommerce descriptions and Bakala attributes;
+  seller-quality-v2 recognizes explicit Vietnamese/Chinese replica adjective claims.
+  Related/footer/script claims and Court Master model names remain excluded. Source
+  text/capture hashes and rollback/apply receipts stay .local/replica-quality-20261212/.
+  Automatic free PriceComparison.quality_hypothesis adds an uncalibrated possible_replica
+  label only after unchanged comparator admission and ratio<0.5. Seller claims, price
+  hypothesis and independent authentication remain separate; no master/high-copy grade,
+  country, numeric probability or original certification inferred. Paid price-only
+  abstention is unchanged. Newly admitted models lack3fresh eligible foreign refs;
+  do not manufacture a live price hypothesis. No dependency/migration/vector/prompt/
+  graph/ranking change. Report: docs/replica-evidence-2026-12-12.md.
 - Current card-navigation/source-quality follow-up: ShoeCard's one native upper link
   covers photograph/metadata/measurements/padding to the divider; compare remains a
   sibling button. Below the divider only شواهد کیفیت links; prices are static. All
@@ -391,6 +412,21 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+Current replica-evidence task: make check818backend/118.33s +61front, architecture/
+secrets/Ruff/mypy/ESLint/TS/build pass. Final full backend820/114.05s pass after2 added
+brand-country abstention cases; final Ruff/mypy pass. Fresh v6.7 free182/182 PASS/0calls/0cost,
+p50/p95=16.16/340.01ms; no gold/split change or live-model budget used. Two original
+regressions failed before fixes, then related56/56 pass; added manual adjective,
+negative/model-name, related/footer, Bakala row and separate-price-hypothesis checks.
+Scoped browser24/24/38.8s pass, actual master/high-copy listings and separate price
+hypotheses covered. New hypothesis generic-div accessibility issue corrected to a
+named section, assertions preserved; final61front/lint/type/build repeat passed.
+Actual ready/evidence HTML and3model detail/offer responses200 with2+2master/1copy
+claims and0eligible live price hypotheses; mobile screenshots inspected. Owned test
+servers/schema removed, main preview5173/API8000 and all durable records retained.
+No paid calls; old gold/splits retained. Source-write approval review first timed
+out without executing; the single allowed retry succeeded within user authorization.
 
 Current card-navigation/foreign-source task: fresh make check808backend/113.18s,
 60front; architecture/secrets/Ruff/mypy/ESLint/TS/build pass. Existing free v6.7

@@ -70,7 +70,17 @@ class PriceEstimate(BaseModel):
     model: str | None = None
 
 
+class PriceQualityHypothesis(BaseModel):
+    category: Literal["possible_replica"] = "possible_replica"
+    basis: Literal["observed_price_discrepancy_v1"] = "observed_price_discrepancy_v1"
+    confidence: Literal["uncalibrated"] = "uncalibrated"
+    authentication: Literal["unverified"] = "unverified"
+    label: str = "احتمال نسخهٔ غیراصل"
+    message: str = "برآورد احتمالی از اختلاف قیمت است؛ تخفیف یا تفاوت کالا هم ممکن است. مستر و های‌کپی از قیمت قابل تفکیک نیستند."
+
+
 class PriceComparison(BaseModel):
+    quality_hypothesis: PriceQualityHypothesis | None = None
     status: Literal["available", "insufficient_data"]
     basis: Literal["observed-foreign-price-median-v1", "observed-foreign-price-median-v2"]
     quality_category: Literal["unknown"] = "unknown"

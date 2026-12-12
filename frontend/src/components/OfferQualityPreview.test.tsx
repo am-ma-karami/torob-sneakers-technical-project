@@ -115,3 +115,39 @@ it("does not infer authenticity for an unreviewed foreign store", () => {
   expect(screen.getByText("نوع کیفیت تأیید نشده")).toBeVisible();
   expect(screen.queryByText(/اصل احتمالی/)).toBeNull();
 });
+it("shows a price hypothesis separately without replacing a seller declaration", () => {
+  const hypothesis = {
+    category: "possible_replica" as const,
+    basis: "observed_price_discrepancy_v1" as const,
+    confidence: "uncalibrated" as const,
+    authentication: "unverified" as const,
+    label: "احتمال نسخهٔ غیراصل",
+    message: "مستر و های‌کپی از قیمت قابل تفکیک نیستند.",
+  };
+  render(
+    <MemoryRouter>
+      <OfferQualityPreview
+        href="/shoes/test/evidence"
+        offer={{
+          ...offer,
+          quality: {
+            category: "original",
+            basis: "seller_product_statement",
+            country: null,
+            evidence: ["کیفیت: اصل"],
+            source_url: offer.url,
+            captured_at: null,
+            stale: false,
+            disclaimer: "ادعای فروشنده",
+          },
+          price_comparison: { ...price, quality_hypothesis: hypothesis },
+        }}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("اصل · به گفتهٔ فروشنده")).toBeVisible();
+  expect(
+    screen.getByText("احتمال نسخهٔ غیراصل · برآورد احتمالی قیمت"),
+  ).toBeVisible();
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+});

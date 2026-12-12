@@ -210,3 +210,45 @@ def test_product_specific_authenticity_widget_not_general_icon():
       <footer><div class="elementor-icon-box-content"><h3>ضمانت اصالت محصول</h3><p>این محصول های کپی است</p></div></footer>''')
     assert extract_quality(parser.product_text)["category"] == "original"
     assert "های کپی" not in parser.product_text
+
+
+def test_description_audit_reads_only_the_product_not_related_products_or_footer():
+    from app.importers.quality_pages import ProductFacts
+    html = '''<h1>اسیکس ژل نیمباس 25</h1>
+    <div id="tab-description" class="woocommerce-Tabs-panel--description">
+      <h2>کیفیت ساخت</h2><p>این کفش هایکپی درجه یک ویتنامی است.</p>
+      <div class="related"><p>کیفیت: مستر کوالیتی</p></div>
+    </div><footer>تمامی کفش‌ها اصل هستند؛ مستر کوالیتی هم داریم.</footer>'''
+    parser = ProductFacts()
+    parser.feed(html)
+    result = extract_quality(parser.product_text)
+    assert result['category'] == 'high_copy' and result['country'] == 'VN'
+    assert 'مستر' not in parser.product_text
+    assert any('هایکپی' in e for e in result['evidence'])
+
+
+@pytest.mark.parametrize('statement,category,country', [
+    ('نایک V2K مستر ویتنامی', 'master_quality', 'VN'),
+    ('کیفیت: مستر چینی', 'master_quality', 'CN'),
+    ('هایکپی درجه یک ویتنامی', 'high_copy', 'VN'),
+    ('هایکپی؛ برند ویتنامی', 'high_copy', None),
+    ('هایکپی برند چینی', 'high_copy', None),
+    ('Lacoste Court Master Pro', 'unknown', None),
+    ('مدل مستر؛ ارسال از چین', 'unknown', None),
+    ('کیفیت: اصل؛ کیفیت: مستر کوالیتی', 'conflicting', None),
+])
+def test_replica_adjectives_are_seller_evidence_not_model_names(statement, category, country):
+    result = extract_quality(statement)
+    assert result['category'] == category and result['country'] == country
+
+
+def test_bakala_product_attribute_rows_keep_country_and_quality_scoped():
+    from app.importers.quality_pages import ProductFacts
+    p = ProductFacts()
+    p.feed('''<h1>Nike V2K Run</h1><ul class="bakala-product-specifications-list">
+    <li><div><p>مشخصات کلی.کشور سازنده</p><p>ویتنام</p></div></li>
+    <li><div><p>مشخصات کلی.کیفیت</p><p>مستر کوالیتی</p></div></li></ul>
+    <div class="related"><ul class="bakala-product-specifications-list"><li>کیفیت: اصل</li></ul></div>''')
+    q = extract_quality(p.product_text)
+    assert q['category'] == 'master_quality' and q['country'] == 'VN'
+    assert 'اصل' not in p.product_text

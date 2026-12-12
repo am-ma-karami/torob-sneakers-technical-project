@@ -1,7 +1,7 @@
 """Conservative product-scoped declaration extraction; price never proves origin."""
 import re
 
-VERSION = "seller-quality-v1"
+VERSION = "seller-quality-v2"
 
 
 def normalized(value):
@@ -19,7 +19,7 @@ def extract_quality(product_text):
             continue
         categories = set()
         for category, pattern in [
-            ("master_quality", r"مستر\s*(?:کوالیتی|کوآلیتی)|\bmaster\s*quality\b"),
+            ("master_quality", r"مستر\s*(?:کوالیتی|کوآلیتی|ویتنامی|چینی)|\bmaster\s*quality\b"),
             ("high_copy", r"های\s*کپی|\bhigh[ -]?copy\b|\breplica\b"),
         ]:
             for match in re.finditer(pattern, line):
@@ -40,7 +40,7 @@ def extract_quality(product_text):
         origin = bool(re.search(r"\b(?:ساخت|تولید)\b|کشور\s*(?:سازنده|تولید)|محصول\s+کشور|made\s+in", line))
         replica = bool(categories & {"high_copy", "master_quality"})
         if origin or replica:
-            for country, pattern in [("VN", r"ویتنام|\bvietnam\b"), ("CN", r"چین|\bchina\b"),
+            for country, pattern in [("VN", r"ویتنام(?:ی)?|\bvietnam\b"), ("CN", r"چین(?:ی)?|\bchina\b"),
                                      ("IR", r"ایران|\biran\b"), ("TR", r"ترکیه|\bturkey\b"),
                                      ("ID", r"اندونزی|\bindonesia\b"), ("US", r"آمریکا|امریکا|\busa\b"),
                                      ("TH", r"تایلند|\bthailand\b"), ("KH", r"کامبوج|\bcambodia\b"),
@@ -49,7 +49,7 @@ def extract_quality(product_text):
                                      ("IT", r"ایتالیا|\bitaly\b"), ("DE", r"آلمان|\bgermany\b")]:
                 for match in re.finditer(r"(?<!\w)(?:" + pattern + r")(?!\w)", line):
                     before, after = line[:match.start()], line[match.end():]
-                    shipping = re.search(r"(?:ارسال|فروشگاه|واردات|خرید)\s+(?:از\s+)?$", before)
+                    shipping = re.search(r"(?:ارسال|فروشگاه|واردات|خرید|برند)\s*(?:[:：-]\s*)?(?:از\s+)?$", before)
                     negated_country = re.match(r"\s*(?:نیست|نمی باشد)\b", after)
                     if not shipping and not negated_country:
                         countries.add(country)

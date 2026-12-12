@@ -153,3 +153,26 @@ def test_known_different_style_codes_do_not_establish_a_comparable_reference():
         row.payload["manufacturer_sku"] = "DV1238-001"
     result = compare_prices(target, refs, {}, NOW, convert=converter)
     assert result["status"] == "insufficient_data"
+
+
+def test_large_price_gap_has_a_separate_possible_replica_hypothesis_not_a_quality_tier():
+    result = compare_prices(offer(2000000, 'IRT', 'iran'), [offer(100, retailer=x) for x in 'abc'], {}, NOW, convert=converter)
+    hypothesis = result.get('quality_hypothesis')
+    assert hypothesis and hypothesis['category'] == 'possible_replica'
+    assert 'احتمال' in hypothesis['label']
+    assert hypothesis['confidence'] == 'uncalibrated'
+    assert result['quality_category'] == 'unknown' and result['country'] is None
+    assert 'مستر' in hypothesis['message'] and 'های' in hypothesis['message']
+
+
+def test_price_hypothesis_abstains_for_agreement_stale_reference_or_missing_fx():
+    refs = [offer(100, retailer=x) for x in 'abc']
+    for target, sources, convert in [
+        (offer(10000000, 'IRT', 'iran'), refs, converter),
+        (offer(20000000, 'IRT', 'iran'), refs, converter),
+        (offer(2000000, 'IRT', 'iran'), refs[:2], converter),
+        (offer(2000000, 'IRT', 'iran'), [offer(100, retailer=x, expires_at=NOW) for x in 'abc'], converter),
+        (offer(2000000, 'IRT', 'iran'), refs, lambda *a: dict(price_toman=None, conversion=None)),
+    ]:
+        result = compare_prices(target, sources, {}, NOW, convert=convert)
+        assert result.get('quality_hypothesis') is None

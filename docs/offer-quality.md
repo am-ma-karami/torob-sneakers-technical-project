@@ -1,5 +1,20 @@
 # Listing quality, source estimates and domestic coverage
 
+## Reviewed replicas and automatic price hypothesis, December12
+
+Five reviewed observations are now recorded: four master listings across Nike V2K Run
+and Air Jordan1 Low, plus an existing ASICS Gel Nimbus25 high-copy listing. Claims,
+claimed Vietnam origin, source times/URLs and new price/stock observations remain
+listing-specific. The complete [review and scoped receipt](replica-evidence-2026-12-12.md)
+explains the32 fresh pages, preserved historical data and unresolved candidates.
+
+The automatic, free `price_comparison.quality_hypothesis` exposes **احتمال نسخهٔ غیراصل**
+only for an admitted large price discrepancy. It is separate from seller statements,
+uncalibrated and unverified. It cannot distinguish master/high-copy or certify original;
+all existing comparator admission guards and price-only LLM abstention remain intact.
+No provider call is needed for this output. Missing fresh foreign references yields
+no hypothesis; the newly admitted models currently lack sufficient fresh references.
+
 ## Card navigation and foreign-source estimates
 
 Cards use one native upper product link ending at the measurements divider; compare

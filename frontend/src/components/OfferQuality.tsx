@@ -142,6 +142,19 @@ export function OfferQuality({ offer, slug }: { offer: Offer; slug: string }) {
           <div className="quality-estimate" aria-label="مقایسهٔ آماری قیمت">
             <strong>مقایسه با قیمت فروشگاه‌های خارجی</strong>
             <p>{offer.price_comparison.message}</p>
+            {offer.price_comparison.quality_hypothesis && (
+              <section className="quality-estimate" aria-label="حدس کیفیت از قیمت">
+                <strong>
+                  {offer.price_comparison.quality_hypothesis.label} · برآورد
+                  احتمالی قیمت
+                </strong>
+                <p>{offer.price_comparison.quality_hypothesis.message}</p>
+                <small>
+                  این برآورد از گفتهٔ فروشنده جداست؛ احتمال عددی یا تأیید اصالت
+                  نیست.
+                </small>
+              </section>
+            )}
             {offer.price_comparison.status === "available" && (
               <p>
                 میانهٔ قیمت {formatNumber(offer.price_comparison.retailers)}{" "}

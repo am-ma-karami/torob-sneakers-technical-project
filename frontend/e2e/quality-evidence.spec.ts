@@ -117,6 +117,14 @@ test("mobile offer rows keep prices, stale warning and stock visible while evide
         ratio: 0.2,
         signal: "far_below_reference",
         message: "قیمت پایین‌تر است؛ دلیل اصالت نیست.",
+        quality_hypothesis: {
+          category: "possible_replica",
+          basis: "observed_price_discrepancy_v1",
+          confidence: "uncalibrated",
+          authentication: "unverified",
+          label: "احتمال نسخهٔ غیراصل",
+          message: "مستر و های‌کپی از قیمت قابل تفکیک نیستند.",
+        },
       },
     },
     {
@@ -163,6 +171,9 @@ test("mobile offer rows keep prices, stale warning and stock visible while evide
   if (test.info().project.name === "mobile")
     expect((await rows.nth(1).boundingBox())!.height).toBeLessThan(360);
   await expect(page.locator(".offer-quality")).toHaveCount(0);
+  await expect(
+    rows.first().getByText("احتمال نسخهٔ غیراصل · برآورد احتمالی قیمت"),
+  ).toBeVisible();
   await rows.first().getByRole("link", { name: "شواهد کیفیت" }).click();
   await expect(page).toHaveURL(/\/evidence\?market=all&page=1&offer=/);
   await expect(page.locator(".offer-quality").first()).toBeVisible();
@@ -181,6 +192,12 @@ test("mobile offer rows keep prices, stale warning and stock visible while evide
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await expect(
+    page
+      .locator(".offer-quality")
+      .first()
+      .getByRole("region", { name: "حدس کیفیت از قیمت" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "بازگشت به قیمت و مشخصات کفش" }).click();
   await expect(
     page.getByRole("heading", { name: "قیمت و فروشگاه‌ها" }),

@@ -13,6 +13,12 @@ export function OfferQualityPreview({
   return (
     <div className="offer-quality-preview">
       {text && <span>{text}</span>}
+      {offer.price_comparison?.quality_hypothesis && (
+        <small className="price-quality-hypothesis">
+          {offer.price_comparison.quality_hypothesis.label} · برآورد احتمالی
+          قیمت
+        </small>
+      )}
       <Link to={href}>شواهد کیفیت</Link>
     </div>
   );

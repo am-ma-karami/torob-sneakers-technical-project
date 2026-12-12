@@ -6,6 +6,7 @@ from math import isfinite
 from statistics import median
 from urllib.parse import urlsplit
 
+from app.schemas.offer_quality import PriceQualityHypothesis
 from app.services.exchange_rates import converted_price, rates_from_session
 
 VERSION = "observed-foreign-price-median-v2"
@@ -67,6 +68,7 @@ def compare_prices(target, references, rates, now, *, convert=converted_price):
         status="insufficient_data",
         basis=VERSION,
         quality_category="unknown",
+        quality_hypothesis=None,
         country=None,
         retailers=0,
         listing_price_toman=None,
@@ -163,6 +165,9 @@ def compare_prices(target, references, rates, now, *, convert=converted_price):
     return dict(
         result,
         status="available",
+        quality_hypothesis=(
+            PriceQualityHypothesis().model_dump() if signal == "far_below_reference" else None
+        ),
         reference_median_toman=round(center),
         ratio=round(ratio, 4),
         signal=signal,

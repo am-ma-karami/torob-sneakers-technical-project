@@ -47,6 +47,7 @@ class ProductFacts(HTMLParser):
         self.heading_parts: list[str] | None = None
         self.box_depth: int | None = None
         self.box_parts: list[str] = []
+        self.spec_depth: int | None = None
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -54,12 +55,14 @@ class ProductFacts(HTMLParser):
         blocked = tag in {"script", "style", "nav", "footer", "noscript"} or bool(
             set(classes) & {"related", "upsells", "cross-sells"}
         )
-        active = tag == "h1" or bool(
+        active = values.get("id") == "tab-description" or tag == "h1" or bool(
             set(classes)
             & {
                 "woocommerce-product-attributes",
                 "shop_attributes",
                 "woocommerce-product-details__short-description",
+                "woocommerce-Tabs-panel--description",
+                "bakala-product-specifications-list",
             }
         )
         if tag in VOID:
@@ -70,12 +73,17 @@ class ProductFacts(HTMLParser):
         if "elementor-icon-box-content" in classes and self.title and not any(b for _, _, b in self.stack):
             self.box_depth = len(self.stack)
             self.box_parts = []
-        if tag in {"h1", "tr"}:
+        if "bakala-product-specifications-list" in classes:
+            self.spec_depth = len(self.stack)
+        if tag in {"h1", "h2", "h3", "li", "tr"} or (tag == "p" and self.spec_depth is None):
             self.lines.append("\n")
         if tag == "h1":
             self.heading_parts = []
 
     def handle_endtag(self, tag):
+        in_spec = self.spec_depth is not None
+        if self.spec_depth == len(self.stack) and tag == "ul":
+            self.spec_depth = None
         if tag == "h1" and self.heading_parts is not None:
             self.headings.append(" ".join(" ".join(self.heading_parts).split()))
             self.heading_parts = None
@@ -89,7 +97,7 @@ class ProductFacts(HTMLParser):
             if self.stack[i][0] == tag:
                 del self.stack[i:]
                 break
-        if tag in {"h1", "tr"}:
+        if tag in {"h1", "h2", "h3", "li", "tr"} or (tag == "p" and not in_spec):
             self.lines.append("\n")
 
     def handle_data(self, data):

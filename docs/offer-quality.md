@@ -1,38 +1,32 @@
 # Listing quality and domestic coverage
 
-## Visible evidence, December12
+## Compact buying UI, December12
 
-Catalog, featured, finder/search/advisor cards and product headings carry a batched
-`quality_summary`. It summarizes **Iranian listings**, not a universal quality of
-the canonical shoe. Multiple current seller categories are displayed separately.
-Missing/unreviewed/mismatched URL or old evidence remains unknown; conflicting
-statements are counted separately. Captures older than7days stay in listing history
-but do not supply current card labels. Stock/price freshness is a different clock;
-a seller-quality claim does not make an offer buyable.
+The product flow is heading/photo, specifications/actions, stores, then charts and
+technical detail. Quality is a short line beside store information, not a panel
+before the photo or between a catalog card's name and measurements. Seller wording
+and type share the same font/weight. Generic unknown/certification warnings do not
+fill every primary card.
 
-The product heading shows claims immediately and puts methodology/limitations in
-an accessible disclosure. Each listing has separate seller, price and AI sections;
-independent authentication is explicitly **unverified**. No authentication workflow,
-physical inspection or learned replica-tier classifier is claimed. Country is still
-only a source declaration. Lab data describes the original reference model.
+Each primary store row keeps its name, price, price-age warning, stock, capture time
+and outbound action. Its evidence link opens `/shoes/{slug}/evidence`, preserving
+market/page/listing context. Quotes, country provenance, FX/references, statistical
+analysis and explicit-click AI remain on that separate noindex page. Returning to
+the product restores the stores anchor. No inference runs merely by opening either
+page. Card/photo/comparison behavior, colors and typography are retained.
 
-`services/quality_summary.py` uses one batched repository query over all listings,
-including those beyond the first offers page. It never writes shoe summaries or
-changes ranking, vectors or source history. Advisor responses refresh this display
-from current evidence without mutating historical recommendation snapshots.
+A seller category takes display priority. When none is stated, available observed
+price analysis is shown; the batched model summary can expose the same price signals.
+Without fresh eligible prices/FX/reference stores there is no invented analysis.
+Price bands never become a certified original/master/high-copy label or country.
+Unknown/conflicting/stale details remain available on the evidence page and API.
 
-The server always normalizes a price-only AI proposal to `unknown`, including a
-schema-valid original/master/copy guess. Price evidence cannot establish these tiers.
-Existing optional-click budgets, source/FX prerequisites and fallback remain intact.
-
-Current acceptance cases are frozen in `content/evals/shoe-v6.7.json`: all274 v6.6
-cases/splits preserved exactly,20 new free evidence cases and6 new live price-only
-abstention cases. Expected outputs are explicitly authored; none is derived by
-running the candidate or asking a model to label its own output. These evaluate
-claim handling, not the physical authenticity of shoes. Independent human review
-of synthetic gold and real authenticity evidence remains pending.
-
-Delivery checks and source-audit limitations: [December12 evidence delivery](quality-evidence-2026-12-12.md).
+The repository query still covers all listings, including those beyond page1.
+Advisor display enrichment does not overwrite historical recommendation snapshots.
+There is no new database migration, dependency, embedding or ranking change.
+Current delivery: [compact evidence UI](compact-evidence-2026-12-12.md).
+Earlier source audit, manually declared v6.7 cases and live-provider limitations:
+[December12 evidence delivery](quality-evidence-2026-12-12.md).
 
 Current refresh/comparison evidence and operational commands are in the
 [2026-12-07 delivery](commerce-data-2026-12-07.md):45 domestic refreshes,9 quarantined

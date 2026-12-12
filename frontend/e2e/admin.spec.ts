@@ -77,15 +77,23 @@ test("admin login, real visible impressions and unique outbound clicks", async (
   await customer.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     const host = url.hostname;
-    if (["127.0.0.1", "localhost"].includes(host) && url.pathname.startsWith("/api/out/")) {
+    if (
+      ["127.0.0.1", "localhost"].includes(host) &&
+      url.pathname.startsWith("/api/out/")
+    ) {
       // Exercise the real gateway/analytics, then inspect rather than follow its
       // external redirect. Redirect hops can bypass Playwright's route handler.
       const response = await route.fetch({ maxRedirects: 0 });
       expect(response.status()).toBe(302);
       const destination = new URL(response.headers().location);
       expect(destination.protocol).toBe("https:");
-      expect(["127.0.0.1", "localhost"].includes(destination.hostname)).toBe(false);
-      return route.fulfill({ contentType: "text/html", body: "<p>Verified outbound redirect</p>" });
+      expect(["127.0.0.1", "localhost"].includes(destination.hostname)).toBe(
+        false,
+      );
+      return route.fulfill({
+        contentType: "text/html",
+        body: "<p>Verified outbound redirect</p>",
+      });
     }
     return ["127.0.0.1", "localhost"].includes(host)
       ? route.continue()
@@ -124,11 +132,12 @@ test("admin login, real visible impressions and unique outbound clicks", async (
       .getByRole("combobox", { name: "فروشگاه", exact: true })
       .selectOption(target.retailer_id);
     await page.getByRole("button", { name: "اعمال فیلترها" }).click();
-    await expect(
-      page
-        .getByRole("table")
-        .getByRole("link", { name: "adidas Adizero EVO SL", exact: true }),
-    ).toBeVisible();
+    const filteredProduct = page
+      .getByRole("table")
+      .getByRole("link", { name: "adidas Adizero EVO SL", exact: true });
+    // Wait for the selected retailer filter to replace the previous multi-store rows.
+    await expect(filteredProduct).toHaveCount(1);
+    await expect(filteredProduct).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

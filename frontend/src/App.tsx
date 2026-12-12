@@ -23,6 +23,11 @@ const Detail = lazy(() =>
 const Compare = lazy(() =>
   import("./pages/Compare").then((m) => ({ default: m.Compare })),
 );
+const QualityEvidence = lazy(() =>
+  import("./pages/QualityEvidence").then((m) => ({
+    default: m.QualityEvidence,
+  })),
+);
 const Finder = lazy(() =>
   import("./pages/Finder").then((m) => ({ default: m.Finder })),
 );
@@ -69,8 +74,14 @@ export function App() {
     };
     if (titles[location.pathname]) document.title = titles[location.pathname];
     const productPath = /^\/shoes\/[a-z0-9-]+$/.test(location.pathname);
-    pageMetadata(location.pathname, productPath || ["/", "/shoes", "/brands", "/categories", "/about"].includes(location.pathname),
-      productPath ? undefined : defaultDescription);
+    pageMetadata(
+      location.pathname,
+      productPath ||
+        ["/", "/shoes", "/brands", "/categories", "/about"].includes(
+          location.pathname,
+        ),
+      productPath ? undefined : defaultDescription,
+    );
     window.scrollTo({ top: 0 });
     document.getElementById("main")?.focus({ preventScroll: true });
   }, [location.pathname]);
@@ -132,6 +143,10 @@ export function App() {
                 element={<Navigate to="/finder" replace />}
               />
               <Route path="/shoes/:slug" element={<Detail />} />
+              <Route
+                path="/shoes/:slug/evidence"
+                element={<QualityEvidence />}
+              />
               <Route path="/shoe/:slug" element={<LegacyDetail />} />
               <Route path="/compare" element={<Compare />} />
               <Route path="/compare/select" element={<Compare />} />

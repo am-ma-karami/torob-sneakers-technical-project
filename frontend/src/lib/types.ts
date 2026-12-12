@@ -96,6 +96,7 @@ export type Summary = Pick<
   quality_summary?: QualitySummary;
 };
 export type QualitySummary = {
+  price_signals?: string[];
   status: "declared" | "mixed" | "unknown";
   scope: "iran_listings";
   authentication: "unverified";

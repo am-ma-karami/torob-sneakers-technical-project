@@ -370,7 +370,7 @@ export function Compare() {
                               setParams(next, { replace: true });
                             }}
                           >
-                            <option value="">رنگ مشخص نشده</option>
+                            <option value="">انتخاب رنگ</option>
                             {s.variants.map((v) => (
                               <option key={v.key} value={v.key}>
                                 {v.name}

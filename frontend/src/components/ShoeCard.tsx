@@ -57,13 +57,6 @@ export function ShoeCard({
         <Link to={`/shoes/${s.slug}`} className="card-title" dir="ltr">
           {s.name}
         </Link>
-        <div className="card-quality">
-          <QualityEvidenceSummary
-            summary={s.quality_summary}
-            href={`/shoes/${s.slug}#stores`}
-            compact
-          />
-        </div>
         <div className="card-measurements">
           {s.weight_g != null && (
             <span>
@@ -105,6 +98,11 @@ export function ShoeCard({
             )
           )}
         </div>
+        <QualityEvidenceSummary
+          summary={s.quality_summary}
+          href={`/shoes/${s.slug}/evidence`}
+          compact
+        />
         <div className="card-colors">
           {(s.colors || []).slice(0, 5).map((c) => (
             <span key={c} title={label(c)} style={{ background: c }} />

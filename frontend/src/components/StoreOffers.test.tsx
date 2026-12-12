@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -56,13 +57,15 @@ function result(
     ...extra,
   };
 }
-function show() {
+function show(evidence = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <StoreOffers slug="adidas-adizero-evo-sl" />
+      <MemoryRouter>
+        <StoreOffers slug="adidas-adizero-evo-sl" evidence={evidence} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -120,7 +123,7 @@ describe("store prices in toman", () => {
         json: async () => result([domestic, foreign]),
       }),
     );
-    show();
+    show(true);
     expect(await screen.findByText("38,990,000")).toBeVisible();
     expect(screen.getByText("26,724,131")).toBeVisible();
     expect(screen.getByText(/99.95 دلار آمریکا/)).toBeVisible();

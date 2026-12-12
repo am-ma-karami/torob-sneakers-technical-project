@@ -46,10 +46,11 @@ def render(session, path):
         title, indexable = PAGES[path]
     elif path.startswith('/admin/'):
         title = PAGES['/admin'][0]
-    elif re.fullmatch(r'/shoes/[a-z0-9-]{1,240}', path):
-        row = repository.product(session, path.rsplit('/', 1)[-1])
+    elif re.fullmatch(r'/shoes/[a-z0-9-]{1,240}(?:/evidence)?', path):
+        evidence = path.endswith('/evidence')
+        row = repository.product(session, path.split('/')[2])
         if row:
-            title, indexable = f'{row.name} | راد', True
+            title, indexable = (f'شواهد کیفیت و قیمت {row.name} | راد', False) if evidence else (f'{row.name} | راد', True)
             description = f'بررسی {row.name}؛ مشخصات، اندازه‌گیری‌ها، رنگ‌ها و شواهد قیمت فروشگاه‌ها در راد.'
         else:
             status = 404

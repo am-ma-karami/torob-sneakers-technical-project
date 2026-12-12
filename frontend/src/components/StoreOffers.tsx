@@ -1,11 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpLeft, Globe2, Store } from "lucide-react";
 import { useStoreImpressions } from "../lib/storeTracking";
 import { api } from "../lib/api";
 import { formatNumber, latinDigits } from "../lib/format";
-import type { StoreOffersResult } from "../lib/types";
+import type { QualitySummary, StoreOffersResult } from "../lib/types";
 import { OfferQuality } from "./OfferQuality";
+import { OfferQualityPreview } from "./OfferQualityPreview";
+import { QualityEvidenceSummary } from "./QualityEvidenceSummary";
 
 const originalPrice = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
@@ -31,9 +33,25 @@ export function storeDate(value: string | null | undefined) {
   return dateFormatter.format(new Date(value));
 }
 
-export function StoreOffers({ slug }: { slug: string }) {
-  const [market, setMarket] = useState<"all" | "iran" | "foreign">("all");
-  const [page, setPage] = useState(1);
+export function StoreOffers({
+  slug,
+  qualitySummary,
+  evidence = false,
+  initialMarket = "all",
+  initialPage = 1,
+  focusOfferKey,
+}: {
+  slug: string;
+  qualitySummary?: QualitySummary;
+  evidence?: boolean;
+  initialMarket?: "all" | "iran" | "foreign";
+  initialPage?: number;
+  focusOfferKey?: string;
+}) {
+  const [market, setMarket] = useState<"all" | "iran" | "foreign">(
+    initialMarket,
+  );
+  const [page, setPage] = useState(initialPage);
   const query = useQuery({
     queryKey: ["store-offers", slug, market, page],
     queryFn: ({ signal }) => {
@@ -49,6 +67,13 @@ export function StoreOffers({ slug }: { slug: string }) {
   });
   const data = query.data;
   const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!focusOfferKey || !/^[a-f0-9]{64}$/.test(focusOfferKey)) return;
+    const target = root.current?.querySelector<HTMLElement>(
+      `[data-offer-key="${focusOfferKey}"]`,
+    );
+    target?.scrollIntoView({ block: "start" });
+  }, [focusOfferKey, data]);
   useStoreImpressions(
     root,
     data?.shoe_id,
@@ -63,7 +88,7 @@ export function StoreOffers({ slug }: { slug: string }) {
     <section
       ref={root}
       id="stores"
-      className="panel store-offers"
+      className={`panel store-offers ${evidence ? "evidence-view" : "compact-stores"}`}
       aria-labelledby="stores-title"
       aria-busy={query.isFetching}
     >
@@ -79,6 +104,12 @@ export function StoreOffers({ slug }: { slug: string }) {
         </div>
         <span className="store-price-unit">تومان</span>
       </div>
+      {!evidence && qualitySummary && (
+        <QualityEvidenceSummary
+          summary={qualitySummary}
+          href={`/shoes/${slug}/evidence`}
+        />
+      )}
       <div className="store-markets" role="group" aria-label="بازار فروشگاه">
         {(
           [
@@ -148,6 +179,7 @@ export function StoreOffers({ slug }: { slug: string }) {
             {data.items.map((offer) => (
               <li
                 key={offer.key}
+                id={`offer-${offer.key}`}
                 className="store-offer"
                 data-offer-key={offer.key}
               >
@@ -166,7 +198,7 @@ export function StoreOffers({ slug }: { slug: string }) {
                         ? "فروشگاه داخلی"
                         : "فروشگاه خارجی"}
                     </small>
-                    {offer.store_product_title && (
+                    {evidence && offer.store_product_title && (
                       <small className="store-product-title" dir="auto">
                         {offer.store_product_title}
                       </small>
@@ -203,7 +235,11 @@ export function StoreOffers({ slug }: { slug: string }) {
                   )}
                 </div>
                 <div className="store-offer-meta">
-                  {offer.freshness === "expired" && <small>قیمت ثبت‌شده قدیمی است؛ پیش از خرید دوباره بررسی کن.</small>}
+                  {offer.freshness === "expired" && (
+                    <small className="store-stale-warning">
+                      قیمت ثبت‌شده قدیمی است؛ پیش از خرید دوباره بررسی کن.
+                    </small>
+                  )}
                   <span>
                     {offer.availability === "in_stock"
                       ? "موجود در آخرین بررسی"
@@ -232,11 +268,18 @@ export function StoreOffers({ slug }: { slug: string }) {
                     : "مشاهده در فروشگاه"}
                   <ArrowUpLeft size={16} aria-hidden="true" />
                 </a>
-                <OfferQuality
-                  key={`${offer.key}:${offer.checked_at || ""}`}
-                  offer={offer}
-                  slug={slug}
-                />
+                {evidence ? (
+                  <OfferQuality
+                    key={`${offer.key}:${offer.checked_at || ""}`}
+                    offer={offer}
+                    slug={slug}
+                  />
+                ) : (
+                  <OfferQualityPreview
+                    offer={offer}
+                    href={`/shoes/${slug}/evidence?market=${market}&page=${page}&offer=${offer.key}#offer-${offer.key}`}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -259,7 +302,7 @@ export function StoreOffers({ slug }: { slug: string }) {
               </button>
             </nav>
           )}
-          {rateEntries.size > 0 && (
+          {evidence && rateEntries.size > 0 && (
             <div className="store-rate-basis">
               <h3>مبنای تبدیل قیمت خارجی</h3>
               {[...rateEntries].map(([currency, conversion]) => (

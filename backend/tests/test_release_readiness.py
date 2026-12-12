@@ -121,3 +121,14 @@ def test_model_export_is_atomic_and_preserves_cache_on_copy_failure(tmp_path, mo
     monkeypatch.setattr(runtime.shutil, 'copytree', original)
     assert runtime.export(destination, link=True)['status'] == 'exported'
     runtime.verify_manifest(destination)
+
+
+def test_evidence_page_resolves_exact_product_and_stays_noindex(client, tmp_path, monkeypatch):
+    template = tmp_path / 'evidence-shell.html'
+    template.write_text('<html><head><title>shell</title></head><body></body></html>')
+    monkeypatch.setattr(get_settings(), 'frontend_shell_path', template)
+    response = client.get('/api/pages/shoes/adidas-adizero-evo-sl/evidence')
+    assert response.status_code == 200
+    assert 'شواهد کیفیت و قیمت adidas Adizero EVO SL' in response.text
+    assert 'noindex,follow' in response.text
+    assert client.get('/api/pages/shoes/nonexistent/evidence').status_code == 404

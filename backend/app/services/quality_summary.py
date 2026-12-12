@@ -1,6 +1,6 @@
 """Read-only seller-claim aggregation. No model-level authenticity classification."""
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from app.repositories.offer_quality import domestic_evidence
@@ -27,9 +27,24 @@ def summarize(qualities):
 def summaries(session, shoe_ids, *, now=None):
     now = now or datetime.now(timezone.utc)
     grouped: dict[int, list[SellerQuality]] = {ident: [] for ident in shoe_ids}
+    price_candidates = []
     for offer, evidence in domestic_evidence(session, list(grouped)):
         grouped[offer.shoe_id].append(present_quality(evidence, offer.payload['url'], now))
-    return {ident: summarize(values).model_dump() for ident, values in grouped.items()}
+        if (offer.checked_at and offer.expires_at and now - timedelta(hours=24) <= offer.checked_at <= now < offer.expires_at
+                and offer.availability == 'in_stock' and offer.price is not None and offer.price > 0):
+            price_candidates.append(offer)
+    result = {ident: summarize(values).model_dump() for ident, values in grouped.items()}
+    candidates = [o for o in price_candidates if not result[o.shoe_id]['categories']]
+    if candidates:
+        from app.services.exchange_rates import rates_from_session
+        from app.services.price_comparison import price_comparisons
+        comparisons = price_comparisons(session, candidates, now=now, rates=rates_from_session(session))
+        for offer in candidates:
+            comparison = comparisons.get(offer.key, {})
+            signal = comparison.get('signal')
+            if comparison.get('status') == 'available' and signal and signal not in result[offer.shoe_id]['price_signals']:
+                result[offer.shoe_id]['price_signals'].append(signal)
+    return result
 
 
 def attach(session, cards):

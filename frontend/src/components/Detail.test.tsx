@@ -54,9 +54,9 @@ describe("verified galleries and quiet product presentation", () => {
     productOnly
       .querySelectorAll(".quality-summary")
       .forEach((node) => node.remove());
-    expect(container.querySelector(".quality-summary")).toHaveTextContent(
-      "نامشخص",
-    );
+    expect(
+      container.querySelector(".product-heading .quality-summary"),
+    ).toBeNull();
     expect(productOnly.textContent).not.toMatch(
       /RunRepeat|SoleHunt|ShoeGeometry|MSRP|USD|ثبت نشده/,
     );

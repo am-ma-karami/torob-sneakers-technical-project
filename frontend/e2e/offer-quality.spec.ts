@@ -67,7 +67,7 @@ test("seller quality, country and price hypothesis stay visibly separate", async
     if (request.method() !== "GET") return route.abort();
     return route.continue();
   });
-  await page.goto("/shoes/adidas-adizero-evo-sl#stores");
+  await page.goto("/shoes/adidas-adizero-evo-sl/evidence");
   const stores = page.getByRole("region", { name: "قیمت و فروشگاه‌ها" });
   await stores.scrollIntoViewIfNeeded();
   await expect(stores.getByText("کیفیت: های‌کپی")).toBeVisible();

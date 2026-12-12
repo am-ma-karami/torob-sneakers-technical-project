@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
 import { QualityEvidenceSummary } from "./QualityEvidenceSummary";
 import type { QualitySummary } from "../lib/types";
@@ -18,23 +18,30 @@ const mixed: QualitySummary = {
   conflicting_listings: 0,
   disclaimer: "گفته فروشنده",
 };
-
-it("keeps different listing types and unknowns visible without certifying the model", async () => {
-  render(<QualityEvidenceSummary summary={mixed} />);
-  expect(screen.getByText("اصل")).toBeVisible();
-  expect(screen.getByText("مستر کوالیتی")).toBeVisible();
-  expect(screen.getAllByText("به گفتهٔ فروشنده")).toHaveLength(2);
-  await userEvent.click(screen.getByText("جزئیات شواهد و محدودیت‌ها"));
-  expect(screen.getByText(/1 درگاه با کیفیت نامشخص/)).toBeVisible();
-  expect(screen.getByText(/ادعاهای قدیمی/)).toBeVisible();
-  expect(screen.getByText(/اصالت مستقل:/)).toHaveTextContent("نامشخص");
-});
-
-it("never treats missing summary as genuine and links a card to its own stores", () => {
-  render(<QualityEvidenceSummary compact href="/shoes/test#stores" />);
-  expect(screen.getByText("نامشخص؛ مدرک کافی ثبت نشده")).toBeVisible();
-  expect(screen.getByRole("link", { name: "شواهد هر درگاه" })).toHaveAttribute(
+it("keeps seller attribution in the same short line as the declared types", () => {
+  render(
+    <MemoryRouter>
+      <QualityEvidenceSummary summary={mixed} href="/shoes/test/evidence" />
+    </MemoryRouter>,
+  );
+  expect(
+    screen.getByText("اصل / مستر کوالیتی · به گفتهٔ فروشنده"),
+  ).toBeVisible();
+  expect(screen.queryByText(/اصالت مستقل|مدرک کافی|درگاه نامشخص/)).toBeNull();
+  expect(screen.getByRole("link", { name: "شواهد و جزئیات" })).toHaveAttribute(
     "href",
-    "/shoes/test#stores",
+    "/shoes/test/evidence",
+  );
+});
+it("does not repeat generic unknown warnings when there is no evidence", () => {
+  render(
+    <MemoryRouter>
+      <QualityEvidenceSummary compact href="/shoes/test/evidence" />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByText(/نامشخص|بررسی نشده/)).toBeNull();
+  expect(screen.getByRole("link", { name: "شواهد و جزئیات" })).toHaveAttribute(
+    "href",
+    "/shoes/test/evidence",
   );
 });

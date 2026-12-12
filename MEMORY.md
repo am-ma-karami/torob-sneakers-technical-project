@@ -73,13 +73,12 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
-- Published baseline702aeb8 (December8 audit/remediation) was independently verified
-  on design/ui-polish-20261208-040055; December12 fresh fetch confirmed0/0 with clean
-  worktree/index. The user now authorized the listing-quality evidence feature and
-  its commit; no new push/deployment authorization. Include memory/tests/report in
-  the same commit, recover exact author/co-author from Git and stage only this task.
-  Preserve canonical/backup refs, private captures/.env/models and all historical
-  evaluation records. No automatic publication of future work.
+- Current local baselinea48bec6 is the previous listing-evidence commit, with exact
+  primary/co-author attribution preserved in Git. Fresh task-start fetch confirmed
+  1ahead/0behind origin/design/ui-polish-20261208-040055 (published702aeb8), clean
+  worktree/index. User authorized only three compact-UI fixes and their commit;
+  no new push/deployment. Preserve the existing unpublished commit, canonical/backup
+  refs and private data. Include memory with the task-owned implementation/tests.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed
@@ -208,8 +207,16 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   latest evidence query attach current Iranian listing categories to catalog/featured/
   finder/search/advisor/compare summaries. Multiple types stay separate; stale (>7d),
   unknown, conflicting or mismatched evidence cannot become a current category.
-  Independent authentication is always unverified. ShoeCard and Detail heading use
-  QualityEvidenceSummary; long methodology is an accessible disclosure. OfferQuality
+  Independent authentication is always unverified. Current compact follow-up removes
+  the quality panel before the photo; ShoeCard puts the short line after specs and
+  StoreOffers shows it beside buying information. Seller/type attribution shares font
+  and weight; generic unknown warnings stay off primary cards. A batched price-signal
+  fallback uses the existing fresh3-domain/FX comparator only when no seller category
+  exists. No category/country is inferred from that signal. OfferQualityPreview keeps
+  store rows short while pages/QualityEvidence.tsx serves full quote/source/date,
+  price/FX and explicit-click AI at /shoes/:slug/evidence (noindex, real404). Market,
+  page and offer anchor are retained; returning restores #stores. Compare's empty
+  color option is now انتخاب رنگ, with44px/nowrap native control. OfferQuality
   separates seller quote/source/date, statistical price and explicit-click AI; the
   server forces price-only tier guesses to unknown, never country/confidence.
   Historical advisor snapshots are copied then enriched for display, not rewritten.
@@ -370,7 +377,26 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
 
 ## Evaluations and fresh evidence
 
-December12 evidence delivery: fresh make check785 backend/82.66s +54front; architecture/
+Current compact-UI follow-up: docs/compact-evidence-2026-12-12.md. Fresh make check
+788backend/114.74s +57front, lint/types/build/architecture/secrets pass; final hash-return
+UI repeat57/57 and lint/type/build pass. Free v6.7 contracts182/182 PASS/0calls,
+target p50/p95=4.9/374.13ms; gold/splits unchanged, no live inference budget used.
+Final Playwright183/183/5.2min desktop/mobile; earlier182/183 exposed a test wait
+race in admin filtering, corrected without weakening uniqueness assertions. Actual390px
+product/store/card and evidence-page screenshots inspected; mainJS482.46kB, unchanged
+orbit626.41kB warning. Main API restarted at8000 with owned PID/no pending eval;
+ready and real evidence HTML200. Main5173 preview retained, .env/real admin credentials
+unchanged. No price/stock/canonical/vector/data-import change in this UI task.
+Test bootstrap correction: the old private helper omitted noncatalog tables and
+could fall back to public administrative tables. Current proof verifies all32tables
+in the exact temporary schema. The old owned synthetic admin was removed; other
+admins and unattributed legacy telemetry were preserved, not guessed/deleted. The
+prior report now carries this isolation correction. Raw receipts/IDs stay private.
+Owned test processes/schema and synthetic credential/visitor files were cleaned up;
+main catalog/quality counts and preview/API retained. No paid calls in this task.
+
+
+Earlier December12 evidence delivery: make check785 backend/82.66s +54front; architecture/
 secrets/Ruff/mypy/ESLint/TS/build pass. Final UI also54/54 and lint/type/build pass.
 Full isolated nonlive Playwright180/180/~5min, scoped evidence9/9/10.6s. Final real
 main-data ASGI25catalog pages +1167detail +1167IR-offer routes:928listings,0errors,

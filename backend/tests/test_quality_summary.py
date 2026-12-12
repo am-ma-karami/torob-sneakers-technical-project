@@ -109,3 +109,26 @@ def test_all_card_read_paths_explicitly_expose_unknown(client, path):
     cards = data['items'] if 'items' in data else [data['summary']]
     assert cards
     assert all(c['quality_summary']['authentication'] == 'unverified' for c in cards)
+
+
+def test_price_signal_fallback_is_numeric_and_does_not_change_category(store, monkeypatch):
+    from app.services.quality_summary import summaries
+    offer = setup_offer(store[0])
+    monkeypatch.setattr('app.services.price_comparison.price_comparisons', lambda *a, **k: {
+        offer.key: dict(status='available', signal='far_below_reference')
+    })
+    result = summaries(store[0], [offer.shoe_id])[offer.shoe_id]
+    assert result['price_signals'] == ['far_below_reference']
+    assert result['categories'] == []
+    assert result['authentication'] == 'unverified'
+    import_captures(store[0], [capture(offer)])
+    assert summaries(store[0], [offer.shoe_id])[offer.shoe_id]['price_signals'] == []
+
+
+def test_insufficient_price_evidence_is_not_presented_as_a_quality_guess(store, monkeypatch):
+    from app.services.quality_summary import summaries
+    offer = setup_offer(store[0])
+    monkeypatch.setattr('app.services.price_comparison.price_comparisons', lambda *a, **k: {
+        offer.key: dict(status='insufficient_data', signal=None)
+    })
+    assert summaries(store[0], [offer.shoe_id])[offer.shoe_id]['price_signals'] == []

@@ -1,5 +1,10 @@
 import { useEffect } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Columns3, ChevronDown } from "lucide-react";
 import { api, ApiError } from "../lib/api";
@@ -19,7 +24,6 @@ import { MetricGauges } from "../components/MetricGauges";
 import { AnatomyViewer } from "../components/AnatomyViewer";
 import { ProductGallery } from "../components/ProductGallery";
 import { StoreOffers } from "../components/StoreOffers";
-import { QualityEvidenceSummary } from "../components/QualityEvidenceSummary";
 import { ScorePanel } from "../components/ScorePanel";
 import {
   Breadcrumb,
@@ -62,6 +66,14 @@ function MissingProduct() {
 }
 export function DetailContent({ shoe }: { shoe: Shoe }) {
   const [params, setParams] = useSearchParams();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#stores") return;
+    const frame = requestAnimationFrame(() =>
+      document.getElementById("stores")?.scrollIntoView?.({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [hash, shoe.shoe_id]);
   const selected = shoe.variants.find((v) => v.key === params.get("colorway"));
   const { items } = useComparison(),
     s = shoe.summary;
@@ -108,7 +120,6 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
             {s.release_year ? ` / ${s.release_year}` : ""}
           </span>
           <h1 dir="ltr">{s.name}</h1>
-          <QualityEvidenceSummary summary={s.quality_summary} />
         </header>
         <ProductGallery
           shoe={shoe}
@@ -183,7 +194,7 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
           )}
         </div>
       </div>
-      <StoreOffers slug={shoe.slug} />
+      <StoreOffers slug={shoe.slug} qualitySummary={s.quality_summary} />
       <ScorePanel shoe={shoe} />
       <AnatomyViewer shoe={shoe} />
       {charts.length > 0 && (

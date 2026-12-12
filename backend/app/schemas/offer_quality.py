@@ -42,6 +42,7 @@ class DeclaredCategory(BaseModel):
 
 
 class QualitySummary(BaseModel):
+    price_signals: list[Literal['far_below_reference', 'above_reference_range', 'within_reference_range']] = Field(default_factory=list, max_length=3)
     status: Literal["declared", "mixed", "unknown"] = "unknown"
     basis: Literal["seller_product_statement"] = "seller_product_statement"
     scope: Literal["iran_listings"] = "iran_listings"

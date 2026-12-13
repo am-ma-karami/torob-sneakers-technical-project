@@ -179,7 +179,27 @@ test("real categories, search, finder and measured comparison keep the existing 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const quick = page.locator(".home-quick-start");
-  await expect(quick.locator(".home-activity-links a")).toHaveCount(4);
+  await expect(quick.locator(".home-activity-links a")).toHaveCount(8);
+  for (const [name, category] of [
+    ["بسکتبال", "basketball-shoes"],
+    ["تنیس", "tennis-shoes"],
+    ["طبیعت‌گردی", "hiking-shoes"],
+    ["بوت کوهنوردی", "hiking-boots"],
+  ]) {
+    await expect(
+      quick.getByRole("link", { name, exact: true }),
+    ).toHaveAttribute("href", `/shoes?category=${category}`);
+  }
+  if (page.viewportSize()!.width > 760) {
+    const tops = await quick
+      .locator(".home-activity-links a")
+      .evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().top),
+      );
+    expect(new Set(tops.slice(0, 4)).size).toBe(1);
+    expect(new Set(tops.slice(4)).size).toBe(1);
+    expect(tops[4]).toBeGreaterThan(tops[0]);
+  }
   const taxonomy = await (await page.request.get("/api/taxonomy")).json();
   await expect(quick.locator(".home-catalog-count bdi")).toHaveText(
     new Intl.NumberFormat("en-US").format(taxonomy.total),

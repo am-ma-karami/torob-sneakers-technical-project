@@ -13,6 +13,8 @@ import {
   ArrowUpLeft,
   Dumbbell,
   Footprints,
+  Mountain,
+  TreePine,
   MoveHorizontal,
   Search,
   SlidersHorizontal,
@@ -22,6 +24,7 @@ import { api } from "../lib/api";
 import type { FeaturedShoe, Taxonomy } from "../lib/types";
 import { formatNumber } from "../lib/format";
 import { FeaturedShowcase } from "../components/FeaturedShowcase";
+import { Basketball, TennisRacket } from "../components/SportIcons";
 import "./home-studio.css";
 
 const ComparisonPreview = lazy(() =>
@@ -34,6 +37,10 @@ const activities = [
   { key: "walking-shoes", Icon: Footprints },
   { key: "sneakers", Icon: Sparkles },
   { key: "training-shoes", Icon: Dumbbell },
+  { key: "basketball-shoes", Icon: Basketball },
+  { key: "tennis-shoes", Icon: TennisRacket },
+  { key: "hiking-shoes", Icon: TreePine },
+  { key: "hiking-boots", Icon: Mountain },
 ];
 
 export function Home() {

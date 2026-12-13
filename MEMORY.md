@@ -44,6 +44,12 @@ single services/llm.py adapter. All provider clients belong there.
   December13: its feature CTA is now رفتن به بخش مقایسه and links to /compare,
   which opens /compare/select without injecting those preview IDs. Existing user
   picks remain available through the normal picker; preview photos/metrics stay.
+  Homepage quick-start now includes all8 main uses: the existing running/walking/
+  sneakers/training row followed by basketball/tennis/hiking-shoes/hiking-boots,
+  reusing the catalog sport icons and live taxonomy labels. Existing four-column
+  grid gives two desktop/tablet rows; mobile retains two columns. Desktop model
+  search uses align-self:end to align its bottom with the second category row;
+  tablet/mobile keep search below the categories.
   All original model/color assets and product-page anatomy remain intact.
   Recovery/implementation details: docs/home-studio-refresh-2026-12-07.md.
 - December8 UI polish: ProductGallery now uses selected color/SKU + compact preview
@@ -75,6 +81,13 @@ single services/llm.py adapter. All provider clients belong there.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
 ## Git and collaboration
+
+- Current home-activity follow-up starts from published17c29f7, fresh fetch0/0 and
+  clean worktree/index. User requested four more homepage category links and then
+  lower search placement. User now explicitly authorized committing and normally
+  pushing this completed four-file batch on the existing design branch. Preserve
+  canonical/backup refs and established primary/co-author attribution; no future
+  publication permission. Owned paths: Home.tsx, home-studio.css, intro.spec.ts, MEMORY.
 
 - Current home-comparison entry follow-up starts from published319e2cc, fresh fetch0/0
   and clean worktree/index. The user subsequently authorized committing and normally
@@ -431,6 +444,24 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+December13 eight home categories: frontend lint/TypeScript/Vite build and architecture/
+worktree secrets/whitespace pass. Scoped intro route3/3/10.1s passes across desktop/
+tablet/mobile;8 links and four new destinations checked, desktop/tablet two4-item
+rows verified. Actual1440/390 screenshots inspected:8links, no horizontal overflow.
+The category expansion added no CSS; the following search adjustment adds only
+align-self:end. No dependency, backend, data or paid inference; unit/eval suites not rerun
+for this small UI link-list expansion. Owned temporary servers/schema removed;
+main preview/data retained. MainJS482.80kB, unchanged orbit626.41kB warning. The user
+subsequently authorized commit/push of this batch; publication preflight confirms
+only these four owned files are modified, with an initially empty index and0/0
+tracking state at17c29f7. Implementation checks above belong to the completed UI
+work; this publication task does not rerun full unit/eval suites.
+Subsequent search-placement check: fresh build/architecture/secrets/whitespace pass;
+read-only manual browser1440/1100/820/390 checks (DNT, non-GET API requests blocked)
+confirm exact desktop bottom alignment, smaller-screen search below categories and
+no horizontal overflow. Actual1440 screenshot inspected. No new test infrastructure,
+provider call or main-data write; main preview retained.
 
 December13 home comparison entry: frontend ESLint/TypeScript/Vite build pass;
 architecture/worktree secrets/whitespace pass. Existing intro route test updated;

@@ -399,6 +399,7 @@
 }
 .home-model-search {
   display: block;
+  align-self: end;
 }
 .home-model-search label {
   display: block;

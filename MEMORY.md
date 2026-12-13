@@ -41,6 +41,9 @@ single services/llm.py adapter. All provider clients belong there.
   ASICS Novablast6, Saucony Endorphin Speed5). Nike Pegasus41/40390 was removed from
   featured selection at the user's request; it remains in the catalog with its assets.
   Homepage comparison follows the first2 featured items (now EVO SL/Novablast6).
+  December13: its feature CTA is now رفتن به بخش مقایسه and links to /compare,
+  which opens /compare/select without injecting those preview IDs. Existing user
+  picks remain available through the normal picker; preview photos/metrics stay.
   All original model/color assets and product-page anatomy remain intact.
   Recovery/implementation details: docs/home-studio-refresh-2026-12-07.md.
 - December8 UI polish: ProductGallery now uses selected color/SKU + compact preview
@@ -72,6 +75,13 @@ single services/llm.py adapter. All provider clients belong there.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
 ## Git and collaboration
+
+- Current home-comparison entry follow-up starts from published319e2cc, fresh fetch0/0
+  and clean worktree/index. The user subsequently authorized committing and normally
+  pushing this completed CTA/test/memory batch on the existing design branch. Fresh
+  publication preflight confirms0/0 at319e2cc; preserve canonical/backup refs and
+  established primary/co-author attribution. No future publication permission.
+  Task-owned paths: HomeComparison.tsx, intro.spec.ts, MEMORY.
 
 - December13 publication: user explicitly authorized pushing all completed commits.
   Fresh preflight confirmed4ahead/0behind the design upstream702aeb8, clean worktree/
@@ -421,6 +431,15 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+December13 home comparison entry: frontend ESLint/TypeScript/Vite build pass;
+architecture/worktree secrets/whitespace pass. Existing intro route test updated;
+scoped browser3/3/10.0s pass at desktop/tablet/mobile, entering /compare/select with
+no preview IDs or automatic results. Existing large orbit626.41kB warning retained. No paid call, backend/
+provider/data/vector/asset edit; full unit/eval suites not rerun for this link-only
+change. All32 test tables isolated; owned test servers/schema removed and main
+preview/data retained. The subsequent user request authorizes publishing this batch;
+implementation checks above are retained evidence, not rerun for the Git-only action.
 
 Current replica-evidence task: make check818backend/118.33s +61front, architecture/
 secrets/Ruff/mypy/ESLint/TS/build pass. Final full backend820/114.05s pass after2 added

@@ -225,9 +225,15 @@ test("real categories, search, finder and measured comparison keep the existing 
     );
   }
   await expect(page.locator(".home-compare-products img")).toHaveCount(2);
-  await page.getByRole("link", { name: "مقایسه این دو مدل" }).click();
-  await expect(page).toHaveURL(/\/compare\?ids=40586%2C41349/);
-  await expect(page.locator(".comparison-scroll")).toBeVisible();
+  const compareEntry = page.getByRole("link", { name: "رفتن به بخش مقایسه" });
+  await expect(compareEntry).toHaveAttribute("href", "/compare");
+  await compareEntry.click();
+  await expect(page).toHaveURL(/\/compare\/select$/);
+  await expect(
+    page.getByRole("heading", { name: "مقایسه کفش‌ها", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".picker-selection li")).toHaveCount(0);
+  await expect(page.locator(".comparison-scroll")).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

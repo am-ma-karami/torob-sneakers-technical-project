@@ -5,7 +5,6 @@ import { api } from "../lib/api";
 import type { FeaturedShoe, Shoe } from "../lib/types";
 import { value } from "../lib/format";
 import { ComparisonPhoto } from "./ComparisonPhoto";
-import { comparisonUrl } from "./ComparisonTray";
 import photos from "./shoe-studio/photos.json";
 const albums: Record<number, { shots: { src: string }[] }> = photos;
 
@@ -34,8 +33,8 @@ export function HomeComparison({ shoes }: { shoes: FeaturedShoe[] }) {
           </span>
           <h2 id="home-compare-title">از کنار هم دیدن، مطمئن‌تر انتخاب کن.</h2>
         </div>
-        <Link to={comparisonUrl(shoes)} className="home-outline-button">
-          مقایسه این دو مدل <ArrowUpLeft size={18} aria-hidden="true" />
+        <Link to="/compare" className="home-outline-button">
+          رفتن به بخش مقایسه <ArrowUpLeft size={18} aria-hidden="true" />
         </Link>
       </div>
       <div className="home-compare-products">

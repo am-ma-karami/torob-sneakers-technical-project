@@ -1,6 +1,6 @@
 # RAD — shared project memory
 
-Verified checkpoint: **2026-12-12, Asia/Tehran**. Repository-local context only.
+Verified checkpoint: **2026-12-13, Asia/Tehran**. Repository-local context only.
 Read AGENTS.md too. Source, current migrations and fresh checks override docs.
 Use docs/index.md for focused context; do not read the entire historical archive.
 
@@ -73,11 +73,20 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
-- Current task baseline038436a. Fresh fetch3ahead/0behind the design upstream702aeb8,
-  clean worktree/index. User explicitly authorized reviewing/registering Iranian
-  master/high-copy evidence, a separate probable price hypothesis, tests and a local
-  commit; no push. Preserve all prior unpublished commits and canonical/backup refs.
-  Exact established primary/co-author attribution remains in recent Git history.
+- December13 publication: user explicitly authorized pushing all completed commits.
+  Fresh preflight confirmed4ahead/0behind the design upstream702aeb8, clean worktree/
+  index and no other unpublished branch commits. Normal push published a48bec6,
+  d34278d,038436a,6ab3a82 to design/ui-polish-20261208-040055. Fresh fetch0/0 and an
+  independent ls-remote confirmed implementation SHA6ab3a82a0560fb861819d78f410735b7341b7fe1.
+  This memory-only publication closure follows that implementation checkpoint; current
+  closure SHA/attribution are in Git history. Canonical and backup refs stay unchanged.
+  Fresh architecture/worktree-secrets/whitespace checks passed; all108 changed blobs
+  across the4 outgoing commits also passed the credential/private-artifact scanner.
+  Prior820backend/61front/24scoped-browser/182free-contract results remain dated
+  implementation evidence, not rerun for publication. No paid call, runtime/data/
+  vector edit, raw dataset/private receipt upload, deployment or CI-success claim.
+  Authorization covers this completed batch and its memory closure only, not future
+  automatic commits/pushes. Preserve established primary/co-author attribution.
 - Root: /Users/parsaalikhani/Desktop/AI Product Engineer. Repository:
   https://github.com/am-ma-karami/torob-sneakers-technical-project.
 - UI polish447dd76 and publication closure9054ee1 were normally/atomically pushed

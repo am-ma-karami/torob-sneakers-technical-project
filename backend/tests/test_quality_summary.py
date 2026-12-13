@@ -33,14 +33,13 @@ def test_expired_evidence_is_not_a_current_quality_label(client, store):
 
 def test_price_hypothesis_cannot_certify_any_replica_tier(store, monkeypatch):
     from app.models.catalog import Shoe
-    from app.schemas.offer_quality import PriceProposal
     from app.services.offer_quality import estimate_price_quality
 
     offer = setup_offer(store[0])
     monkeypatch.setattr('app.services.price_comparison.price_comparisons', lambda *a, **k: {
         offer.key: dict(status='available', listing_price_toman=3000000, reference_median_toman=15000000)
     })
-    monkeypatch.setattr('app.services.offer_quality.structured', lambda *a: PriceProposal(category='master_quality'))
+    monkeypatch.setattr('app.services.llm.structured', lambda *a: pytest.fail('unexpected provider call'))
     result = estimate_price_quality(store[0], offer, store[0].get(Shoe, offer.shoe_id))
     assert result.category == 'unknown'
 

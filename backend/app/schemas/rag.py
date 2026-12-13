@@ -48,6 +48,7 @@ class FollowupDecision(StrictModel):
             "cushioning",
         ]
     ] = Field(default_factory=list, max_length=9)
+    clear_semantic: list[Literal["brand", "budget", "appearance"]] = Field(default_factory=list, max_length=3)
     clear_quote: str = Field(default="", max_length=400)
     clarification_kind: Literal['answer', 'compare', 'similar'] | None = None
 

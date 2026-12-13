@@ -44,7 +44,7 @@ it("keeps seller statement separate from certification and replica reference mea
   expect(screen.getByText(/کشورِ ذکرشده: ویتنام/)).toBeVisible();
   await userEvent.click(screen.getByText("متن و منبع ادعای فروشنده"));
   expect(screen.getByText(/مدل مرجع اصلی/)).toBeVisible();
-  expect(screen.getByRole("button", { name: /حدس هوش مصنوعی/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: /مشاهدهٔ تحلیل قیمت/ })).toBeVisible();
   expect(fetch).not.toHaveBeenCalled();
 });
 
@@ -63,8 +63,8 @@ it("only requests one price hypothesis on click and visibly allows unknown", asy
   render(<OfferQuality slug="shoe" offer={offer} />);
   expect(fetch).not.toHaveBeenCalled();
   expect(screen.queryByText(/کشورِ ذکرشده/)).toBeNull(); // IR is seller market, never manufacture.
-  await userEvent.click(screen.getByRole("button", { name: /حدس هوش مصنوعی/ }));
-  expect(await screen.findByText("حدس کم‌اطمینان: نامشخص")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: /مشاهدهٔ تحلیل قیمت/ }));
+  expect(await screen.findByText("اصالت از قیمت: نامشخص")).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0][0]).toContain(
     `/offers/${offer.key}/quality-estimate`,
@@ -166,8 +166,8 @@ it("exposes three separate evidence sections and never implies an unrun AI revie
     "نامشخص",
   );
   expect(
-    screen.getByRole("region", { name: "تحلیل هوش مصنوعی" }),
-  ).toHaveTextContent("انجام نشده");
+    screen.getByRole("region", { name: "تحلیل آماری قیمت" }),
+  ).toHaveTextContent("تحلیل قیمت");
   expect(screen.getByText(/اصالت مستقل:/)).toHaveTextContent("نامشخص");
   expect(fetch).not.toHaveBeenCalled();
 });

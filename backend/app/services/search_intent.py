@@ -193,6 +193,7 @@ def canonical_interpretation(intent, query):
 @timed("intent_validation")
 def validate_intent(raw, query, brands):
     intent = SearchIntent.model_validate(raw)
+    intent.semantic_preferences = None  # Semantic memory is derived by the server, not the provider.
     intent.hard_filters = canonical_brands(intent.hard_filters, brands)
     recover_absorption(intent, query)
     # A validated model proposal may still omit a literal, unambiguous activity.

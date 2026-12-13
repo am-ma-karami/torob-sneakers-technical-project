@@ -88,6 +88,21 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
+- December13 publication follow-up: user now explicitly authorizes committing and
+  pushing the completed six-fix and compound-refinement batches, superseding their
+  earlier local-only limit below. Fresh fetch confirms0/0 at611b8ef on
+  design/ui-polish-20261208-040055; index initially empty. Reviewed44 source/test/
+  eval/memory paths; no private artifacts included. Fresh architecture, worktree
+  credential and whitespace checks pass; prior implementation tests/eval evidence
+  below is retained, not a new live-model run. Preserve established attribution,
+  canonical/backup refs and local data/vectors; no deployment or future automatic
+  publication permission. Verify resulting remote SHA after the normal push.
+
+- December13 six-fix request is explicitly LOCAL/UNCOMMITTED: no commit/push/deploy.
+  Starts from611b8ef with a clean index/tree and fresh upstream0/0. Recoverable tracked
+  source checkpoint is .local/six-fixes-20261213/source-checkpoint.tar.gz; no secrets or
+  private dataset included. Final publication requires a separate user instruction.
+
 - Orbit-quality publication: user explicitly authorized committing/pushing the
   completed six-file GLB/builder/renderer/memory batch on the existing design branch.
   Fresh fetch confirms0/0 at a30ba38; index initially empty and only owned edits
@@ -201,7 +216,7 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 | Embeddings | embeddings/{spec,documents,clip,images,text}.py; models/embeddings.py, repositories/embeddings.py; docs/embeddings.md |
 | Commerce/data | models/catalog.py; importers/{store_links,domestic_crawls,offer_quality,quality_pages,refresh_stores,snapshot_parser}.py; services/{offers,offer_quality,price_comparison,dataset_quality}.py; core/retailer_evidence.py; repositories/dataset_evidence.py |
 | Data/AI engineering | docs/ai-data-engineering.md; frontend/src/components/admin/DatasetQuality.tsx; admin?section=dataset; make dataset-quality |
-| Eval | evaluations/{dataset,schema,contracts,targets,oracles,grading,runner,costs}.py; content/evals/shoe-v6.7.json; docs/llmops-evaluations.md |
+| Eval | evaluations/{dataset,schema,contracts,targets,semantic_refinement,oracles,grading,runner,costs}.py; content/evals/shoe-v6.9.json; docs/llmops-evaluations.md |
 | Observability | core/observability.py, services/observability*.py; frontend/src/components/admin/Observability*.tsx; docs/agent-observability.md |
 | UI | frontend/src/{App.tsx,pages,components,lib}; docs/{design-system,finder-experience}.md |
 | Sources/coverage | docs/{data-contract,store-links,domestic-crawls,offer-quality,commerce-data-2026-12-07}.md |
@@ -256,11 +271,12 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   fallback uses the existing fresh3-domain/FX comparator only when no seller category
   exists. No category/country is inferred from that signal. OfferQualityPreview keeps
   store rows short while pages/QualityEvidence.tsx serves full quote/source/date,
-  price/FX and explicit-click AI at /shoes/:slug/evidence (noindex, real404). Market,
+  price/FX and explicit-click deterministic context at /shoes/:slug/evidence (noindex, real404). Market,
   page and offer anchor are retained; returning restores #stores. Compare's empty
   color option is now انتخاب رنگ, with44px/nowrap native control. OfferQuality
-  separates seller quote/source/date, statistical price and explicit-click AI; the
-  server forces price-only tier guesses to unknown, never country/confidence.
+  separates seller quote/source/date and statistical price evidence. The price-context
+  endpoint now computes deterministically with no provider call, unknown authenticity,
+  observed_price_context_v1 basis and model=null. UI labels describe statistics.
   Historical advisor snapshots are copied then enriched for display, not rewritten.
   No new dependency/schema/migration, ranking/identity/vector/model-role change.
   All928 domestic URLs were audited:878 fetched,6 unreachable,44 source-protected
@@ -293,8 +309,8 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   Automatic free PriceComparison.quality_hypothesis adds an uncalibrated possible_replica
   label only after unchanged comparator admission and ratio<0.5. Seller claims, price
   hypothesis and independent authentication remain separate; no master/high-copy grade,
-  country, numeric probability or original certification inferred. Paid price-only
-  abstention is unchanged. Newly admitted models lack3fresh eligible foreign refs;
+  country, numeric probability or original certification inferred. Price-only
+  abstention is deterministic as of December13, with zero inference calls. Newly admitted models lack3fresh eligible foreign refs;
   do not manufacture a live price hypothesis. No dependency/migration/vector/prompt/
   graph/ranking change. Report: docs/replica-evidence-2026-12-12.md.
 - Current card-navigation/source-quality follow-up: ShoeCard's one native upper link
@@ -314,7 +330,7 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   accuracy or current availability. Details: docs/card-navigation-quality-2026-12-12.md.
 - Quality migration011: original/master/high-copy/country are reviewed product-level
   seller statements, not independent certificates. Conflicting/unknown states remain.
-  Automatic price context is shown beside every seller declaration. Optional price-only AI hypothesis is explicitly requested even for a declared listing, low-confidence, max1 call;
+  Automatic price context is shown beside every seller declaration. Explicit-click price context uses the existing comparator and zero AI calls, including for declared listings;
   unavailable/stale price/FX prevents billing. Price/photo/brand nationality cannot
   establish authenticity or manufacturing country.
   price_comparison.py v2 requires >=3 normalized store domains (duplicate feeds do not
@@ -455,6 +471,71 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+December13 six fixes (current local implementation):
+- 9248 Persian phrase entries screened for reported footwear-terminology defects;
+  67 source-verified corrections and1 explicit untranslated-review flag in reviews-fa
+  and review-overrides-fa. Megablast originals verified in read-only product records.
+  Translation runtime reads these files; English canonical prose/hashes/vectors stay.
+  Private per-phrase recovery record retained; no main catalog update/reimport needed.
+- Shared.ProductImage resets error state by candidate identity, deduplicates/bounds
+  existing same-model fallbacks and labels general-model recovery. ShoeCard and
+  unselected-color ComparisonPhoto use it; explicit variants never get general fallback.
+  All6 reported primary/general URLs returned200; transient original outage unproven.
+- Compare shows geometry then fit before general information, with a separate collapsed
+  review group. Existing native keyboard controls/sticky/variant/difference logic kept.
+- Advisor errors expose running/failed/uncertain recovery plus current owner state.
+  Admission tracking distinguishes a pre-provider failure from a potentially charged
+  outcome; graph-completed storage failures are conservatively uncertain. Same-ID
+  reconciliation never reruns a failed/running operation. Explicit fresh attempts are
+  offered only after non-admission; drafts/results retained and changed versions checked.
+- Initial typed semantic_preferences fixed separated wishes but missed compound clauses;
+  the compound refinement follow-up below supersedes that incomplete implementation.
+- Price-only estimate no longer calls/discards PriceProposal. Existing comparator owns
+  admission and evidence; response is deterministic unknown with model=null and versioned
+  basis. Seller declarations/source estimates/price signals remain separate.
+Verification receipts/logs are .local/six-fixes-20261213. 65 frontend tests pass;
+192 offline contracts pass with0provider calls; scoped semantic/reliability52pass before
+final downstream/admission tests. Browser1440/390 verifies actual running/250g journey,
+three forced image recoveries, Megablast detail/compare translations,2/3/4 comparisons,
+keyboard/overflow, plus8 fake recovery/lost-response scenarios. Earlier full backend
+runs found corrected errors and one stopped when disk filled, crashing local PG55432.
+PG recovered normally after own backup compression/restart; no restore/reset occurred.
+Final complete backend run831/831 passed in89.57s; the following evidence-only
+removal adjustment plus one new regression passed56 focused RAG/reliability/semantic
+checks. Frontend65/65 passed. Final lint/typecheck/build, architecture/secrets/whitespace
+pass; pre-existing626.59kB orbit chunk warning retained. Temporary8001/5174 servers
+and the exact recorded browser schema cleaned. PostgreSQL55432 retained running.
+Disk remains low (~250MB); no unrelated cache/backups were deleted. No paid model
+calls, live quality claim, commit, push or deployment. All pending work is local.
+
+December13 compound semantic refinement (current local follow-up):
+- Reproduced through real refine_search: affordable minimalist walking shoes preferably
+  Nike + chunky appearance retained contradictory minimalist inside context. All4 existing
+  v6.8 semantic evals passed before editing, confirming a coverage gap.
+- services/semantic_preferences.py now separates recognized spans into bounded validated
+  v2 wishes, preserves independent residual context and reconciles lazy legacy context/
+  typed duplicates. Explicit cleared/negated dimensions prevent resurrection; ambiguous
+  residual meaning uses bounded unresolved state and existing clarification/consent.
+  schemas/search.py, advisor_followup.py, advisor_graph.py and requirement_changes.py
+  use this state for patch/merge/render/refine. Mandatory SQL brand and exclusive numeric
+  bounds stay separate; historical snapshots keep original meaning. Recommend and shopping
+  receive only canonical active wishes, without re-appending raw removal messages.
+- New evaluations/semantic_refinement.py runs real nodes through request-local downstream
+  ports, avoiding global patches in admin evals.13 independently authored known regressions
+  check all active surfaces, exact constraints/history and downstream agreement/abstention;
+  corruption controls verify judges reject stale wishes and changed bounds/history.
+- Fresh checks:29 new compound regressions;192 related backend tests and19 additional
+  guidance/recovery tests passed; final focused35/35 passed after formatting. Frontend65/65,
+  make lint (ruff/mypy133 files/ESLint/TypeScript), architecture, secrets and diff-check pass.
+  Final isolated make eval-offline: v6.9,205/205 pass,0 failures,gate PASS,0 provider calls,
+  0 tokens,$0. Initial gate found3 no-op guidance regressions; implementation fixed and
+  entire gate rerun. No paid/live accuracy claim;112 live cases were not executed here.
+- Receipt/source checkpoint: .local/semantic-compound-20261213/. Exact temporary schema
+  created/dropped by runner; main catalog/vectors untouched. No dependencies/migrations.
+  Previous six-fix edits and empty staging preserved; no commit/push/deploy. Unknown legacy
+  phrases conservatively need clarification, not universal parsing. Disk remains low
+  (~158MB); avoid unnecessary artifacts. Next live quality check needs a new explicit budget.
 
 December13 orbit quality: frontend lint, TypeScript/Vite build, architecture,
 credential scan and whitespace checks passed. Compared before/after captures at
@@ -676,11 +757,15 @@ No live-model eval/public-server pentest/full production verification was perfor
 The original commit-only limit was superseded by the user's later publication
 authorization above; no deployment or automatic future push permission. See Git for IDs.
 
-Current **v6.7**:300 cases =182 free contracts +118 live cases (full maximum127 calls).
-Evaluator rad-evaluator-v6-outcome-contracts; task-family-exact-v3 score unchanged.
+Current **v6.9**:317 cases =205 free contracts +112 live cases. v6.8's304 cases and all
+earlier suite files/gold/consumed splits remain unchanged.13 new compound-refinement
+regressions are known failures, not holdout. Six existing price-only cases retain
+deterministic execution; four prior semantic regressions remain intact. Evaluator
+rad-evaluator-v6.9-compound-semantic-contracts and source/schema fingerprints changed;
+task-family-exact-v3 score unchanged.
 All prior consumed gold/splits retained. New quality cases specify seller categories,
 country, unknown/conflict/stale counts and independent-authentication abstention;
-price-only live gold requires unknown/no country/no confidence. Admin labels expose
+price-only deterministic gold requires unknown/no country/no confidence. Admin labels expose
 both new task types under RAG/all. Human review remains pending; these measure output
 contracts, not physical authenticity, subjective fit or a learned replica classifier.
 

@@ -55,15 +55,10 @@ class QualitySummary(BaseModel):
     disclaimer: str = "گفتهٔ فروشنده دربارهٔ همان درگاه است؛ اصالت مستقل و موجودی تأیید نشده‌اند."
 
 
-class PriceProposal(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    category: Literal["original", "master_quality", "high_copy", "unknown"]
-
-
 class PriceEstimate(BaseModel):
     status: Literal["estimated", "insufficient_data", "unavailable", "seller_declared"]
     category: Literal["original", "master_quality", "high_copy", "unknown"] = "unknown"
-    basis: Literal["ai_price_hypothesis"] = "ai_price_hypothesis"
+    basis: Literal["observed_price_context_v1"] = "observed_price_context_v1"
     message: str
     # Server-owned facts only. No country or calibrated confidence invented by LLM.
     inputs: dict = Field(default_factory=dict)

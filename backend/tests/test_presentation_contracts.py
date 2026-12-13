@@ -47,7 +47,7 @@ def test_v64_preserves_all_prior_cases_and_exposes_declared_gold():
     current=load_suite()
     assert [c.model_dump(exclude_defaults=True) for c in current.cases[:len(old['cases'])]] == [
         type(current.cases[0]).model_validate(c).model_dump(exclude_defaults=True) for c in old['cases']]
-    assert len(current.cases)==len(old['cases'])+48
+    assert len(current.cases)==len(old['cases'])+65
     audit=suite_info()['audit']
     assert audit['normalized_outcome_cases']==14
     assert sum(t['cases'] for t in audit['tasks'])==len(current.cases)

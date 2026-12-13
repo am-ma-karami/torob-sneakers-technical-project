@@ -51,7 +51,7 @@ def route(message, conversation, brands):
     )
     if decision.kind in {"refine", "similar"}:
         if (
-            (decision.clear_hard or decision.clear_preferences)
+            (decision.clear_hard or decision.clear_preferences or decision.clear_semantic)
             and not decision.delta.semantic_query.strip()
             and not (
                 decision.delta.hard_filters.active()
@@ -60,7 +60,7 @@ def route(message, conversation, brands):
         ):
             decision.delta.semantic_query = "Explicit requirement removal"
         decision.delta = validate_intent(decision.delta.model_dump(), message, brands)
-        if decision.clear_hard or decision.clear_preferences:
+        if decision.clear_hard or decision.clear_preferences or decision.clear_semantic:
             validate_removals(message, decision)
     if decision.catalog_name and normalize(decision.catalog_name) not in normalize(message):
         raise ValueError("ungrounded_product_name")
@@ -112,6 +112,15 @@ def patch(old, decision):
     for key in decision.clear_preferences:
         values["preferences"][key] = None
         values["preferences"]["priorities"].pop(key, None)
-    # Removed/changed requirements must not survive in the semantic query.
-    values["semantic_query"] = "Footwear matching confirmed structured requirements"
+    for key in decision.clear_hard:
+        values["evidence"].pop("hard_filters." + key, None)
+    for key in decision.clear_preferences:
+        values["evidence"].pop("preferences." + key, None)
+        values["evidence"].pop("priorities." + key, None)
+    # Removed requirements must not survive in the semantic query.
+    from app.services.semantic_preferences import clear_evidence, remove, render
+    semantic = remove(old, dimensions=decision.clear_semantic, hard=decision.clear_hard, soft=decision.clear_preferences)
+    values["evidence"] = clear_evidence(values["evidence"], decision.clear_semantic)
+    values["semantic_preferences"] = semantic.model_dump()
+    values["semantic_query"] = render(semantic)
     return SearchIntent.model_validate(values)

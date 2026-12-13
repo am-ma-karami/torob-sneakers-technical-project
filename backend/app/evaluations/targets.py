@@ -187,15 +187,33 @@ def _execute(case, session):
                 intent_checks(actual["intent"], expected["normalized"]).values()
             ) and actual["intent"]["unsupported_requirements"] == expected["unsupported_exact"])
         return checks, actual
+    if task == "merge" and inp.get("execution") == "compound_refinement":
+        from app.evaluations.semantic_refinement import evaluate as evaluate_semantic_refinement
+        return evaluate_semantic_refinement(inp, expected)
     if task == "merge":
         old, new = SearchIntent.model_validate(inp["old"]), SearchIntent.model_validate(inp["incoming"])
-        result, conflicts = advisor_graph.combine(old, new)
-        actual = dict(result.model_dump(), conflict=any(c["blocking"] for c in conflicts))
-        return dict(
+        if inp.get("execution") == "refinement":
+            c = advisor_graph.initial_state()
+            c["intent"] = old.model_dump()
+            c["followup"] = inp["decision"]
+            result_state = advisor_graph.refine_search(
+                {"conversation": c, "request": {"message": inp["message"]}},
+                {"configurable": {"session": session}})["conversation"]
+            merged_intent = SearchIntent.model_validate(result_state["intent"])
+            conflicts = result_state["conflicts"]
+        else:
+            merged_intent, conflicts = advisor_graph.combine(old, new)
+        actual = dict(merged_intent.model_dump(), conflict=any(c["blocking"] for c in conflicts))
+        checks = dict(
             hard=equal_fields(actual["hard_filters"], expected["hard"]),
             preferences=equal_fields(actual["preferences"], expected["preferences"]),
             conflict=actual["conflict"] == expected["conflict"],
-        ), actual
+        )
+        if expected.get("semantic_contains") is not None:
+            checks["semantic_contains"] = all(v in merged_intent.semantic_query for v in expected["semantic_contains"])
+        if expected.get("semantic_absent") is not None:
+            checks["semantic_absent"] = all(v not in merged_intent.semantic_query for v in expected["semantic_absent"])
+        return checks, actual
     if task in ["reference", "route"]:
         c = conversation()
         if inp.get("pending"):

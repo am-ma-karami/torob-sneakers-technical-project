@@ -25,6 +25,19 @@ _observations: ContextVar[list | None] = ContextVar("ai_observations", default=N
 _observation_limit = ContextVar('ai_observation_limit', default=32)
 _provider_details: ContextVar[dict | None] = ContextVar("ai_provider_details", default=None)
 _call_guard: ContextVar[object] = ContextVar('ai_call_guard', default=None)
+_admissions: ContextVar[list | None] = ContextVar("ai_admissions", default=None)
+
+
+@contextmanager
+def track_admissions():
+    calls: list[bool] = []
+    token = _admissions.set(calls)
+    try:
+        yield calls
+    finally:
+        _admissions.reset(token)
+
+
 _slots = BoundedSemaphore(get_settings().ai_max_concurrency)
 _development_secret = secrets.token_bytes(32)
 logger = logging.getLogger('rad.ai')
@@ -155,6 +168,9 @@ def provider_call(purpose, model):
         if context:
             reserve(context)
         admitted = True
+        admissions = _admissions.get()
+        if admissions is not None:
+            admissions.append(True)
         yield outcome
     except asyncio.CancelledError:
         outcome['status'] = 'cancelled'

@@ -53,6 +53,7 @@ test("search, filter, inspect layers, select a verified color and compare two mo
   await expect(
     page.getByRole("checkbox", { name: "فقط تفاوت‌ها" }),
   ).toBeChecked();
+  await table.getByRole("button", { name: "نقاط قوت و ملاحظات منبع" }).click();
   await expect(table.getByText("نقاط قوت", { exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: "حذف Nike Pegasus 41 از مقایسه", exact: true })

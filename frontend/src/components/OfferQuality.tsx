@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Calculator } from "lucide-react";
 import { api } from "../lib/api";
 import { formatNumber } from "../lib/format";
 import type { Offer, QualityCategory, QualityEstimate } from "../lib/types";
@@ -245,13 +245,13 @@ export function OfferQuality({ offer, slug }: { offer: Offer; slug: string }) {
       </section>
       <section
         className="quality-evidence-section"
-        aria-label="تحلیل هوش مصنوعی"
+        aria-label="تحلیل آماری قیمت"
       >
         <span className="quality-section-label">
-          تحلیل هوش مصنوعی · جدا از گفتهٔ فروشنده
+          تحلیل آماری قیمت · جدا از گفتهٔ فروشنده
         </span>
         {!estimate && !pending && (
-          <p>نوع کیفیت: نامشخص؛ بررسی هوش مصنوعی انجام نشده است.</p>
+          <p>برای مشاهدهٔ شواهد قابل‌مقایسه، تحلیل قیمت را باز کن.</p>
         )}
         {offer.market === "iran" && (
           <div>
@@ -266,8 +266,8 @@ export function OfferQuality({ offer, slug }: { offer: Offer; slug: string }) {
                 onClick={guess}
                 type="button"
               >
-                <Sparkles size={15} aria-hidden="true" />
-                {pending ? "در حال بررسی…" : "حدس هوش مصنوعی از قیمت"}
+                <Calculator size={15} aria-hidden="true" />
+                {pending ? "در حال بررسی…" : "مشاهدهٔ تحلیل قیمت"}
               </button>
             )}
             <div role="status" aria-live="polite">
@@ -275,7 +275,7 @@ export function OfferQuality({ offer, slug }: { offer: Offer; slug: string }) {
               {estimate && (
                 <div className="quality-estimate">
                   {estimate.status === "estimated" && (
-                    <strong>حدس کم‌اطمینان: {labels[estimate.category]}</strong>
+                    <strong>اصالت از قیمت: {labels[estimate.category]}</strong>
                   )}
                   {estimate.status !== "estimated" && (
                     <strong>نوع کیفیت: نامشخص</strong>
@@ -297,7 +297,7 @@ export function OfferQuality({ offer, slug }: { offer: Offer; slug: string }) {
         )}
         {offer.market !== "iran" && (
           <p className="fine-print">
-            مقایسهٔ قیمت و حدس AI برای درگاه‌های داخلی ارائه می‌شود؛ خارجی بودن
+            تحلیل آماری قیمت برای درگاه‌های داخلی ارائه می‌شود؛ خارجی بودن
             فروشگاه مدرک اصالت نیست.
           </p>
         )}

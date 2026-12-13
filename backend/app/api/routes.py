@@ -110,7 +110,6 @@ def offer_quality_estimate(
 ):
     from app.core.admin_auth import validate_origin
     from app.models.catalog import Offer
-    from app.services.ai_runtime import request_scope
     from app.services.offer_quality import estimate_price_quality
 
     validate_origin(request)
@@ -119,8 +118,7 @@ def offer_quality_estimate(
     offer = repo.session.get(Offer, (shoe.id, offer_key)) if shoe else None
     if not shoe or not offer:
         raise NotFound("Shoe offer not found")
-    with request_scope(repo.session, request):
-        return estimate_price_quality(repo.session, offer, shoe)
+    return estimate_price_quality(repo.session, offer, shoe)
 
 
 @router.get("/compare")

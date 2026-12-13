@@ -9,6 +9,7 @@ from time import monotonic
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 
 from app.core.ai_security import require_safe_context
 from app.core.observability import event, timed
@@ -27,6 +28,29 @@ COOKIE = "rad_advisor"
 
 class AdvisorStateConflict(ValueError):
     pass
+
+
+class AdvisorRecovery(ValueError):
+    def __init__(self, status, state, operation, recovery, http_status=None):
+        messages = {
+            "running": "پیامت هنوز در حال بررسی است؛ وضعیت را دوباره بررسی کن.",
+            "failed": "پردازش شروع نشد؛ می‌توانی یک تلاش تازه برای همین پیام انجام بدهی.",
+            "uncertain": "نتیجهٔ پردازش مشخص نیست؛ برای جلوگیری از هزینهٔ تکراری، پیام دوباره اجرا نمی‌شود.",
+        }
+        super().__init__(messages[status])
+        self.http_status = http_status or (409 if status == "running" else 503)
+        self.status = status
+        self.state = state
+        self.operation = operation
+        self.recovery = recovery
+
+
+def recovery(row, operation, session):
+    running = operation.status == "running" and operation.lease_until > datetime.now(timezone.utc)
+    failed = operation.status == "failed" and operation.payload.get("provider_admitted") is False
+    status = "running" if running else "failed" if failed else "uncertain"
+    action = "new_attempt" if failed and row.version == operation.payload["version"] else "reconcile" if running else "edit"
+    raise AdvisorRecovery(status, public(row, session), operation.id, action, operation.payload.get("http_status"))
 
 
 class AdvisorExpired(ValueError):
@@ -97,7 +121,7 @@ def turn(session, token, request):
             raise AdvisorStateConflict("شناسهٔ درخواست تکراری با محتوای متفاوت ارسال شده است.")
         if operation.status == "complete":
             return public(row, session)
-        raise AdvisorStateConflict("این پیام قبلاً دریافت شده؛ وضعیت گفتگو را تازه کن.")
+        recovery(row, operation, session)
     active = session.scalar(select(AIJob.id).where(AIJob.owner == hashed, AIJob.kind == "turn",
         AIJob.status == "running", AIJob.lease_until > now).limit(1))
     if active:
@@ -110,9 +134,14 @@ def turn(session, token, request):
     saved = deepcopy(row.state)
     saved["guided"] = True
     session.commit()  # release the row lock BEFORE graph/provider work
+    from app.services.ai_runtime import track_admissions
+    admissions: list = []
+    graph_completed = False
     try:
-        state = (advisor_graph.initial_state(guided=True) if request.action == "reset" else
+        with track_admissions() as admissions:
+            state = (advisor_graph.initial_state(guided=True) if request.action == "reset" else
                  advisor_graph.run(saved, request.model_dump(mode="json"), session, known_brands(session), owner=hashed))
+        graph_completed = True
         if request.action != "reset":
             state["turns"] += 1
         # Any pending explanation is an insert owned by this operation; flush/commit it
@@ -126,14 +155,22 @@ def turn(session, token, request):
         row.last_request_id, row.last_request_digest = str(request.request_id), digest
         operation.status = "complete"
         session.commit()
-    except Exception:
+    except Exception as error:
         session.rollback()
         operation = session.get(AIJob, operation_id)
         if operation is not None and operation.lease == lease:
             # Failed/uncertain paid operations cannot automatically run again with the same ID.
             operation.status = "failed"
+            operation.payload = dict(operation.payload, provider_admitted=bool(admissions) or graph_completed,
+                                     http_status=409 if isinstance(error, OperationalError) else None)
             session.commit()
-        raise
+            row = repository.find(session, hashed)
+            from app.services.search_intent import IntentNeedsClarification
+            if isinstance(error, (AdvisorStateConflict, advisor_graph.InvalidTurn, IntentNeedsClarification, OperationalError)):
+                raise
+            if row is not None:
+                recovery(row, operation, session)
+        raise error
     logger.info("advisor action=%s phase=%s turns=%d elapsed_ms=%d", request.action, state["phase"],
                 state["turns"], (monotonic() - started) * 1000)
     event("ai_outcome", outcome=state["phase"], phase=state["phase"], action=request.action,

@@ -172,21 +172,26 @@ def combine(old, incoming):
     hard, preferences, conflicts = merge_requirements(
         old.hard_filters, incoming.hard_filters, incoming.preferences, old.preferences
     )
-    retained = old.semantic_query
-    from app.services.search_intent import PREFERENCE_EVIDENCE
-
-    for key, value in old.preferences.model_dump(exclude_none=True, exclude={"priorities"}).items():
-        if getattr(preferences, key) != value:
-            retained = re.sub(r"\b(?:" + PREFERENCE_EVIDENCE[key][value] + r")\b", "", retained, flags=re.I)
-    semantic = "; ".join(v for v in (retained, incoming.semantic_query) if v)[-1800:]
+    from app.services.semantic_preferences import merge as merge_semantic
+    from app.services.semantic_preferences import render
+    semantic_preferences = merge_semantic(old, incoming)
+    semantic = render(semantic_preferences)
+    evidence = dict(old.evidence)
+    from app.services.semantic_preferences import clear_evidence, wishes
+    old_semantic = wishes(old)
+    changed = [key for key in ("brand", "budget", "appearance")
+               if getattr(old_semantic, key) != getattr(semantic_preferences, key)]
+    evidence = clear_evidence(evidence, changed)
+    evidence.update(incoming.evidence)
     intent = SearchIntent(
         hard_filters=hard,
         preferences=preferences,
         semantic_query=semantic,
+        semantic_preferences=semantic_preferences,
         unsupported_requirements=list(
             dict.fromkeys(old.unsupported_requirements + incoming.unsupported_requirements)
         )[:10],
-        evidence=dict(list({**old.evidence, **incoming.evidence}.items())[-20:]),
+        evidence=dict(list(evidence.items())[-20:]),
     )
     return intent, [c for c in conflicts if c["blocking"]]
 
@@ -197,21 +202,28 @@ def merge(state: FlowState):
     old = SearchIntent.model_validate(c["intent"])
     if selection.startswith("remove:"):
         _, group, key = selection.split(":")
-        payload = old.model_dump()
-        if group == "hard":
-            payload["hard_filters"][key] = [] if key in {"brand", "category"} else None
-            if key + "_exclusive" in payload["hard_filters"]:
-                payload["hard_filters"][key + "_exclusive"] = False
-        else:
-            payload["preferences"][key] = None
-            payload["preferences"]["priorities"].pop(key, None)
-        # Removed requirements must not keep influencing semantic similarity.
-        payload["semantic_query"] = "Footwear matching verified structured preferences"
-        payload["evidence"] = {}
-        c["intent"] = SearchIntent.model_validate(payload).model_dump()
+        from app.schemas.rag import FollowupDecision
+        from app.services.advisor_followup import patch
+        decision = FollowupDecision.model_validate(dict(
+            kind="refine", clear_hard=[key] if group == "hard" else [],
+            clear_preferences=[key] if group != "hard" else []))
+        c["intent"] = patch(old, decision).model_dump()
+    elif selection == "omit_semantic_unresolved":
+        from app.services.semantic_preferences import render, wishes
+        semantic = wishes(old)
+        semantic.unresolved = []
+        old.semantic_preferences = semantic
+        old.semantic_query = render(semantic)
+        c["intent"] = old.model_dump()
     elif selection == "omit_unsupported":
         old.unsupported_requirements = []
-        old.semantic_query = "Footwear matching verified structured preferences"
+        from app.services.semantic_preferences import render, wishes
+        semantic = wishes(old)
+        # Only exact source spans can be removed deterministically here.
+        for clause in c["intent"]["unsupported_requirements"]:
+            semantic.context = semantic.context.replace(clause, "").strip()
+        old.semantic_preferences = semantic
+        old.semantic_query = render(semantic)
         c["intent"] = old.model_dump()
     elif selection in {"keep_previous", "use_incoming"}:
         pending = c["pending"]
@@ -241,8 +253,19 @@ def merge(state: FlowState):
                                 values[prefix + "_" + suffix] = getattr(
                                     incoming.hard_filters, prefix + "_" + suffix
                                 )
+            from app.services.semantic_preferences import remove, render
+            removed = []
+            for conflict in c["conflicts"]:
+                if conflict["field"] in {"brand", "category"}:
+                    removed.append(conflict["field"])
+                else:
+                    removed.extend(key for prefix in conflict.get("dimensions", [conflict["field"]])
+                                   for key in (prefix + "_min", prefix + "_max")
+                                   if key in HardFilters.model_fields)
+            semantic = remove(old, hard=removed)
             old.hard_filters = HardFilters.model_validate(values)
-            old.semantic_query = "Footwear matching verified structured preferences"
+            old.semantic_preferences = semantic
+            old.semantic_query = render(semantic)
             c["intent"] = combine(old, incoming)[0].model_dump()
         c["pending"], c["conflicts"] = None, []
     else:
@@ -274,6 +297,13 @@ def merge(state: FlowState):
 def decide(state: FlowState):
     c = state["conversation"]
     intent = SearchIntent.model_validate(c["intent"])
+    from app.services.semantic_preferences import render, wishes
+    semantic = wishes(intent)
+    if (intent.semantic_preferences is not None or semantic.brand or semantic.budget
+            or semantic.appearance or semantic.cleared or semantic.unresolved):
+        intent.semantic_preferences = semantic
+        intent.semantic_query = render(semantic)
+        c["intent"] = intent.model_dump()
     if c.get("guided"):
         # Don't spend a question on optional preferences when we can already search.
         c["preference_answered"] = True
@@ -286,6 +316,13 @@ def decide(state: FlowState):
                 ("keep_previous", "شرط‌های قبلی را نگه دار"),
                 ("use_incoming", "شرط متناقض را با مقدار جدید جایگزین کن"),
             ],
+        )
+    elif semantic.unresolved:
+        c["phase"] = "clarifying"
+        c["question"] = question(
+            "semantic_preferences",
+            "بخشی از ترجیح قبلی مبهم است. برند ترجیحی، بودجه یا ظاهر مدنظرت را روشن‌تر بگو؛ نیازهای روشن قبلی حفظ شده‌اند.",
+            [("omit_semantic_unresolved", "فقط بخش مبهم را حذف کن و با نیازهای روشن ادامه بده")],
         )
     elif intent.unsupported_requirements:
         from app.services.intent_evidence import price_only_requirement
@@ -348,6 +385,13 @@ def recommend(state: FlowState, config: RunnableConfig):
     if c["phase"] != "review":
         raise InvalidTurn("ابتدا نیازها را کامل و مرور کن.")
     intent = SearchIntent.model_validate(c["intent"])
+    from app.services.semantic_preferences import render, wishes
+    semantic = wishes(intent)
+    if semantic.unresolved:
+        raise InvalidTurn("ابتدا ترجیح مبهم را روشن کن یا حذف آن را انتخاب کن.")
+    intent.semantic_preferences = semantic
+    intent.semantic_query = render(semantic)
+    c["intent"] = intent.model_dump()
     request = SearchRequest(q=intent.semantic_query or "Footwear search", mode="advisor", limit=9)
     encode: Callable = query_vector
     if c.get("similarity_anchor"):
@@ -364,14 +408,16 @@ def recommend(state: FlowState, config: RunnableConfig):
 
         encode = reference_encoder
 
-    result = search(config["configurable"]["session"], request, encode, validated_intent=intent)
+    search_engine = config["configurable"].get("recommendation_search", search)
+    result = search_engine(config["configurable"]["session"], request, encode, validated_intent=intent)
     if c.get("guided"):
         from app.services.advisor_shopping import annotate
 
-        result = annotate(
+        annotate_shopping = config["configurable"].get("shopping_annotator", annotate)
+        result = annotate_shopping(
             config["configurable"]["session"],
             result,
-            c.get("current_user_message", "") + " " + intent.semantic_query,
+            intent.semantic_query,
         )
     c["previous_result"] = deepcopy(c.get("result"))
     c["previous_result_at"] = c.get("result_at")
@@ -403,7 +449,6 @@ def recommend(state: FlowState, config: RunnableConfig):
 
 def collect_purchase(c, message, incoming):
     """A size wish is a purchase check, never asserted stock or a model metric."""
-    import re
 
     size = re.search(r"(?:سایز|size)\s*([0-9۰-۹٠-٩]{2}(?:[.٫][05۰۵])?)", message, re.I)
     if not size:
@@ -483,7 +528,6 @@ def route_intent(state: FlowState, config: RunnableConfig):
 
 @timed("graph_refine_search")
 def refine_search(state: FlowState, config: RunnableConfig):
-    import re
 
     from app.schemas.rag import FollowupDecision
     from app.services import advisor_followup

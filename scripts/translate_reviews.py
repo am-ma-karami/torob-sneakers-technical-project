@@ -18,6 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "backend/app/content/reviews-fa.json"
 OVERRIDES = ROOT / "backend/app/content/review-overrides-fa.json"
 GLOSSARY = [
+    ("toebox durability", "durability of the upper fabric over the toes"),
+    ("toe box durability", "durability of the upper fabric over the toes"),
+    ("training shoe", "shoe for physical exercise"),
+    ("outsole coverage", "area covered by the outer sole rubber"),
     ("non-gusseted tongue", "shoe tongue not attached at the sides"),
     ("gusseted tongue", "shoe tongue attached at the sides"),
     ("heel strikers", "runners landing on their heels"),

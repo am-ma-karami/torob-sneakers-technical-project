@@ -169,11 +169,17 @@ export function AdvisorWorkspace({
       if (!mounted.current) return;
       if (body.action === "message")
         onDraftChange(context?.draft ?? body.message ?? "");
-      setRetry(
-        error instanceof AdvisorError && [409, 410, 422].includes(error.status)
-          ? null
-          : body,
-      );
+      const recovery = error instanceof AdvisorError ? error.recovery : undefined;
+      if (recovery) cache.setQueryData(["advisor-session"], recovery.session);
+      let nextAttempt: AdvisorTurn | null = null;
+      if (recovery?.action === "new_attempt") {
+        nextAttempt = { ...body, request_id: crypto.randomUUID(), version: recovery.session.version };
+      } else if (recovery?.action === "reconcile") {
+        nextAttempt = body;
+      } else if (!recovery && !(error instanceof AdvisorError && [409, 410, 422].includes(error.status))) {
+        nextAttempt = body;
+      }
+      setRetry(nextAttempt);
       await session.refetch();
     },
   });
@@ -549,14 +555,15 @@ export function AdvisorWorkspace({
         {mutation.isError && (
           <div className="advisor-error" role="alert">
             <p>{mutation.error.message}</p>
-            {retry && (
+            {retry && (!(mutation.error instanceof AdvisorError) || mutation.error.recovery?.action !== "new_attempt" || state?.version === retry.version) && (
               <button
                 type="button"
                 className="finder-text-action"
                 disabled={busy}
                 onClick={() => mutation.mutate(retry)}
               >
-                تلاش دوباره برای همین پیام
+                {mutation.error instanceof AdvisorError && mutation.error.recovery?.action === "new_attempt"
+                  ? "تلاش تازه برای همین پیام" : "بررسی وضعیت همین پیام"}
               </button>
             )}
             <button

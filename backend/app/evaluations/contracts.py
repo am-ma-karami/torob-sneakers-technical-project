@@ -80,6 +80,14 @@ class SourceExpected(StrictModel):
 
 
 class MergeExpected(StrictModel):
+    semantic_slots: dict[str, str | None] | None = None
+    semantic_unresolved: StrictBool | None = None
+    residual_contains: list[str] | None = None
+    state_bounded: Literal[True] | None = None
+    history_preserved: Literal[True] | None = None
+    downstream_consistent: StrictBool | None = None
+    semantic_contains: list[str] | None = None
+    semantic_absent: list[str] | None = None
     hard: dict
     preferences: dict
     conflict: StrictBool
@@ -245,7 +253,8 @@ def criterion_keys(task, inp, expected):
     if task == "grounding_guard":
         return ["acceptance"]
     if task == "merge":
-        return ["hard", "preferences", "conflict"]
+        return ["hard", "preferences", "conflict"] + [k for k in ["semantic_contains", "semantic_absent", "semantic_slots", "semantic_unresolved",
+                    "residual_contains", "state_bounded", "history_preserved", "downstream_consistent"] if expected.get(k) is not None]
     if task in {"reference", "route"}:
         keys = [
             k

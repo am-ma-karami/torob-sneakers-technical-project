@@ -9,11 +9,13 @@ export function ComparisonPhoto({
   variantKey,
   src,
   name,
+  modelImage,
 }: {
   shoeId: number;
   variantKey?: string;
   src?: string | null;
   name: string;
+  modelImage?: string | null;
 }) {
   const asset = media[String(shoeId)];
   const matched = asset && (!variantKey || variantKey === asset.variant_key);
@@ -23,6 +25,8 @@ export function ComparisonPhoto({
         key={matched ? asset.src : src}
         src={matched ? asset.src : src}
         name={name}
+        exactVariant={!!variantKey}
+        fallbacks={variantKey ? [] : [src, modelImage]}
       />
     </div>
   );

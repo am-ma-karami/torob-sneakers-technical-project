@@ -566,7 +566,7 @@ def test_soft_brand_gold_rejects_mandatory_brand_and_dropped_meaning():
 def test_v6_has_language_controls_and_a_full_run_fits_the_explicit_budget():
     from collections import defaultdict
     suite = load_suite()
-    assert suite.version == 'rad-shoe-eval-v6.7'
+    assert suite.version == 'rad-shoe-eval-v6.9'
     live = select_cases(suite,'live','all')
     assert len(live) > 84 and sum(c.max_calls for c in live) <= 160
     assert {'inverse_weight','orthography','soft_brand','numeric_boundary','purchase_size','followup'} <= {
@@ -589,3 +589,19 @@ def test_repeated_case_needs_all_trials_and_family_gate_is_not_rounded():
     assert result['quality_score'] == 0 and result['gate'] == 'fail'
     assert result['stability'][c.id] == {'passed':2,'trials':3}
     assert summarize(rows[:-1],[c],3)['quality_score'] is None
+
+
+def test_v68_preserves_gold_and_versions_only_price_execution_policy():
+    import json
+    from pathlib import Path
+    previous = json.loads((Path(__file__).parents[1] / 'app/content/evals/shoe-v6.7.json').read_text())
+    from app.evaluations.schema import EvalSuite
+    current = EvalSuite.model_validate_json((Path(__file__).parents[1] / 'app/content/evals/shoe-v6.8.json').read_text())
+    assert len(current.cases) == len(previous['cases']) + 4
+    for old, new in zip(previous['cases'], current.cases):
+        assert new.id == old['id'] and new.split == old['split']
+        assert new.expected == old['expected']
+        if new.task == 'quality_hypothesis':
+            assert new.max_calls == 0 and new.input['execution'] == 'deterministic'
+        else:
+            assert new.max_calls == old['max_calls'] and new.input == old['input']

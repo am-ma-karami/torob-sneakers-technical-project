@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -36,6 +37,13 @@ def advance(body: AdvisorTurn, request: Request, response: Response, session: Da
         from app.services.ai_runtime import request_scope
         with request_scope(session, request):
             return advisor.turn(session, request.cookies.get(advisor.COOKIE), body)
+    except advisor.AdvisorRecovery as error:
+        session.rollback()
+        return JSONResponse({"error": {"code": "advisor_operation_" + error.status,
+            "message": str(error), "recovery": {"status": error.status,
+            "action": error.recovery, "operation_id": error.operation, "session": error.state}}},
+            status_code=error.http_status,
+            headers={"Cache-Control": "no-store"})
     except advisor.AdvisorExpired as error:
         session.rollback()
         raise HTTPException(410, str(error)) from None

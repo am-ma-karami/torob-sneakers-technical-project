@@ -1,5 +1,5 @@
 import math
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -85,10 +85,27 @@ class Preferences(StrictModel):
         return self
 
 
+class UnresolvedSemanticPreference(StrictModel):
+    text: str = Field(max_length=500)
+    dimensions: list[Literal["brand", "budget", "appearance", "context"]] = Field(min_length=1, max_length=4)
+
+
+class SemanticPreferences(StrictModel):
+    version: Literal[1, 2] = 1
+    cleared: list[Literal["brand", "budget", "appearance"]] = Field(default_factory=list, max_length=3)
+    negated: dict[Literal["brand", "budget", "appearance"], Annotated[str, Field(max_length=400)]] = Field(default_factory=dict, max_length=3)
+    unresolved: list[UnresolvedSemanticPreference] = Field(default_factory=list, max_length=4)
+    brand: str | None = Field(default=None, max_length=400)
+    budget: str | None = Field(default=None, max_length=400)
+    appearance: str | None = Field(default=None, max_length=400)
+    context: str = Field(default="", max_length=500)
+
+
 class SearchIntent(StrictModel):
     hard_filters: HardFilters = Field(default_factory=lambda: HardFilters.model_validate({}))
     preferences: Preferences = Field(default_factory=Preferences)
     semantic_query: str = Field(default="", max_length=1800)
+    semantic_preferences: SemanticPreferences | None = None
     unsupported_requirements: list[str] = Field(default_factory=list, max_length=10)
     evidence: dict[str, str] = Field(default_factory=dict, max_length=20)
 

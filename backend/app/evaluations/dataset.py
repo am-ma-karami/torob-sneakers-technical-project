@@ -14,7 +14,7 @@ from app.services.llm import effective_options
 
 APP_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ROOT if (ROOT / "requirements.lock").is_file() else Path.cwd()
-DATASET = APP_DIR / "content/evals/shoe-v6.7.json"
+DATASET = APP_DIR / "content/evals/shoe-v6.9.json"
 
 
 def digest(value):
@@ -58,6 +58,7 @@ def source_provenance():
             "evaluations/grading.py",
             "evaluations/oracles.py",
             "evaluations/targets.py",
+            "evaluations/semantic_refinement.py",
             "evaluations/runner.py",
             "evaluations/costs.py",
         ]

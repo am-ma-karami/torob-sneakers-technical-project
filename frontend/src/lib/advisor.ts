@@ -44,9 +44,15 @@ export type AdvisorTurn = {
   message?: string;
   choice?: string;
 };
+export type AdvisorRecovery = {
+  status: "running" | "failed" | "uncertain";
+  action: "new_attempt" | "reconcile" | "edit";
+  operation_id: string;
+  session: AdvisorSession;
+};
 export class AdvisorError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, public recovery?: AdvisorRecovery) {
     super(message);
     this.status = status;
   }
@@ -68,6 +74,7 @@ export async function advisorApi(
     throw new AdvisorError(
       data?.error?.message ?? "ارتباط با مشاور برقرار نشد؛ دوباره تلاش کن.",
       response.status,
+      data?.error?.recovery,
     );
   return data;
 }

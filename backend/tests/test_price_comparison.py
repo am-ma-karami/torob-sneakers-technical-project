@@ -106,7 +106,6 @@ def test_budget_order_preserves_all_candidates_and_actual_match_scores():
 
 
 def test_ai_estimator_receives_observed_median_and_never_catalog_msrp(monkeypatch):
-    from app.schemas.offer_quality import PriceProposal
     from app.services import offer_quality
 
     monkeypatch.setattr(offer_quality, "rates_from_session", lambda *a: {})
@@ -120,16 +119,17 @@ def test_ai_estimator_receives_observed_median_and_never_catalog_msrp(monkeypatc
 
     def propose(schema, prompt, payload):
         calls.append(payload)
-        return PriceProposal(category="unknown")
+        raise AssertionError("price-only provider call")
 
-    monkeypatch.setattr(offer_quality, "structured", propose)
+    monkeypatch.setattr("app.services.llm.structured", propose)
     row = offer(2000000, "IRT", "iran")
     row.key = "k"
     row.payload["url"] = "https://example.test/synthetic"
     result = offer_quality.estimate_price_quality(None, row, SimpleNamespace(price_usd=999999))
-    assert result.status == "estimated" and len(calls) == 1
-    assert calls[0]["reference_median_toman"] == 11000000
-    assert "reference_msrp_usd" not in calls[0]
+    assert result.status == "estimated" and len(calls) == 0
+    assert result.inputs["reference_median_toman"] == 11000000
+    assert "reference_msrp_usd" not in result.inputs
+    assert result.model is None and result.basis == "observed_price_context_v1"
 
 
 def test_two_retailer_ids_on_same_store_domain_are_one_price_source():

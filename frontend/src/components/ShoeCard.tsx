@@ -32,6 +32,7 @@ export function ShoeCard({
             <div className="card-photo">
               <ProductImage
                 src={s.catalog_image_url || s.image_url}
+                fallbacks={[s.image_url]}
                 name={s.name}
               />
             </div>

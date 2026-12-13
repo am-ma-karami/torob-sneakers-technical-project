@@ -44,15 +44,17 @@ const basics: Row[] = [
   { title: "کفی جداشدنی", key: "removable_insole" },
   { title: "بازتابنده", key: "reflective" },
   { title: "امتیاز کلی / 100", key: "runrepeat_score" },
-  { title: "نقاط قوت", key: "pros_fa" },
-  { title: "ملاحظات", key: "cons_fa" },
 ];
 const groups = [
-  { title: "مدل، کاربرد، جنس و امتیاز", rows: basics },
   ...metricGroups.map((g) => ({
     title: g.title,
     rows: g.keys.map(([key, title]) => ({ key, title, metric: true }) as Row),
   })),
+  { title: "مدل، کاربرد، جنس و امتیاز", rows: basics },
+  { title: "نقاط قوت و ملاحظات منبع", rows: [
+    { title: "نقاط قوت", key: "pros_fa" },
+    { title: "ملاحظات", key: "cons_fa" },
+  ] },
 ];
 export function Compare() {
   const { items: stored, remove } = useComparison(),
@@ -344,6 +346,7 @@ export function Compare() {
                           <ComparisonPhoto
                             shoeId={s.shoe_id}
                             variantKey={selected(s)?.key}
+                            modelImage={s.summary.image_url}
                             src={
                               selected(s)?.image_url ||
                               s.summary.catalog_image_url ||

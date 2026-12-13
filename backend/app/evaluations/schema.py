@@ -5,7 +5,7 @@ from pydantic import Field, StrictBool, model_validator
 
 from app.schemas.search import StrictModel
 
-EVALUATOR_VERSION = "rad-evaluator-v6-outcome-contracts"
+EVALUATOR_VERSION = "rad-evaluator-v6.9-compound-semantic-contracts"
 SCORE_VERSION = "task-family-exact-v3"
 
 
@@ -68,6 +68,8 @@ class EvalCase(StrictModel):
         if self.task == "grounding" and self.input.get("execution") == "production":
             if self.expected["response_type"] not in {"answer", "compare", "why_not"}:
                 raise ValueError("Free production grounding cases must use deterministic answer paths")
+            live = False
+        if self.task == "quality_hypothesis" and self.input.get("execution") == "deterministic":
             live = False
         if live != (self.max_calls > 0):
             raise ValueError("Only model targets declare paid call bounds")

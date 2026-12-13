@@ -7,22 +7,37 @@ export function ProductImage({
   name,
   className = "",
   eager = false,
+  fallbacks = [],
+  exactVariant = false,
 }: {
   src: string | null | undefined;
   name: string;
   className?: string;
   eager?: boolean;
+  fallbacks?: (string | null | undefined)[];
+  exactVariant?: boolean;
 }) {
-  const [broken, setBroken] = useState(false);
-  return src && !broken ? (
+  const candidates = [...new Set([src, ...(exactVariant ? [] : fallbacks)].filter((url): url is string => !!url))];
+  const identity = JSON.stringify(candidates);
+  return <ImageAttempt key={identity} candidates={candidates} name={name} className={className} eager={eager} />;
+}
+function ImageAttempt({ candidates, name, className, eager }: {
+  candidates: string[]; name: string; className: string; eager: boolean;
+}) {
+  const [index, setIndex] = useState(0);
+  const src = candidates[index];
+  const general = index > 0;
+  return src ? (
     <img
       src={src}
-      alt={name}
+      key={src}
+      alt={general ? `${name} — تصویر عمومی مدل` : name}
+      title={general ? "تصویر عمومی مدل؛ رنگ انتخاب‌شده تأیید نشده است" : undefined}
       data-shoe-mirrored={mirrorShoeImage(src)}
       className={className}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      onError={() => setBroken(true)}
+      onError={() => setIndex((current) => current === index ? current + 1 : current)}
     />
   ) : (
     <div

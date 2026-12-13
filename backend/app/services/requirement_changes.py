@@ -7,6 +7,8 @@ from app.schemas.search import SearchIntent
 from app.services.intent_evidence import literal
 
 TERMS = {
+    "budget": r"قیمت|ارزان|اقتصادی|budget|price|afford",
+    "appearance": r"ظاهر|استایل|مینیمال|style|appearance|minimal|chunky",
     "brand": r"برند|brand|نایک|adidas|nike|asics",
     "category": r"دسته|دسته بندی|category|دویدن|کوه|پیاده",
     "weight": r"وزن|گرم|weight|grams?",
@@ -20,7 +22,7 @@ TERMS = {
     "flexibility": r"انعطاف|flexib",
     "cushioning": r"ضربه|cushion",
 }
-REMOVE = r"مهم نیست|اهمیت ندارد|فرقی نداره|فرقی ندارد|حذف|نمی.?خوام|بدون محدودیت|remove|clear|doesn.t matter|not important|no.{0,15}limit"
+REMOVE = r"مهم نیست|اهمیت ندارد|فرقی نداره|فرقی ندارد|حذف|نمی.?خوام|بدون محدودیت|remove|clear|doesn.t matter|not important|no.{0,15}limit|no longer|not minimalist anymore"
 REPLACE = r"به جای|بجای|عوض|تغییر|جایگزین|instead|replace|change"
 
 
@@ -32,7 +34,7 @@ def validate_removals(message, decision):
     quote = literal(decision.clear_quote)
     if not quote or quote not in literal(message):
         raise ValueError("ungrounded_requirement_removal")
-    for key in [*decision.clear_hard, *decision.clear_preferences]:
+    for key in [*decision.clear_hard, *decision.clear_preferences, *decision.clear_semantic]:
         field = key.split("_")[0]
         relevant = [c for c in clauses(quote) if re.search(TERMS[field], c, re.I)]
         if not relevant:
@@ -46,6 +48,9 @@ def validate_removals(message, decision):
 
 def removal_only(message, intent):
     """Only complete, unambiguous commands qualify for a free deterministic delta."""
+    semantic_match = re.fullmatch(r"(?:remove|clear)(?: the)? (brand|budget|appearance) preference", message.strip(), re.I)
+    if semantic_match:
+        return FollowupDecision.model_validate(dict(kind="refine", clear_semantic=[semantic_match[1].lower()], clear_quote=message))
     fields = []
     for clause in clauses(message):
         match = re.fullmatch(

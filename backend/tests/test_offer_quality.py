@@ -6,7 +6,6 @@ from app.core.offer_quality import extract_quality
 from app.importers.offer_quality import export_queue, import_captures
 from app.models.catalog import ExchangeRate, Offer, OfferQualityEvidence, Shoe
 from app.repositories.offer_quality import latest_evidence
-from app.schemas.offer_quality import PriceProposal
 from app.schemas.offers import OfferInput
 from app.services.offer_quality import estimate_price_quality, present_quality
 from app.services.offers import map_product, refresh_offers
@@ -117,8 +116,8 @@ def test_price_estimate_abstains_without_charging_and_bounds_model(store, monkey
     calls = []
     def fake(schema, instructions, payload):
         calls.append(payload)
-        return PriceProposal(category="unknown")
-    monkeypatch.setattr("app.services.offer_quality.structured", fake)
+        raise AssertionError("deterministic price analysis called a provider")
+    monkeypatch.setattr("app.services.llm.structured", fake)
     # Missing FX never calls provider.
     assert estimate_price_quality(session, offer, shoe).status == "insufficient_data"
     assert not calls
@@ -132,22 +131,21 @@ def test_price_estimate_abstains_without_charging_and_bounds_model(store, monkey
         offer.key: dict(status="available", listing_price_toman=3000000, reference_median_toman=15000000)
     })
     result = estimate_price_quality(session, offer, shoe)
-    assert result.status == "estimated" and result.category == "unknown" and len(calls) == 1
+    assert result.status == "estimated" and result.category == "unknown" and len(calls) == 0
     assert "country" not in result.model_dump() and "confidence" not in result.model_dump()
     def broken(*args):
         raise RuntimeError("provider_unavailable")
-    monkeypatch.setattr("app.services.offer_quality.structured", broken)
-    assert estimate_price_quality(session, offer, shoe).status == "unavailable"
+    monkeypatch.setattr("app.services.llm.structured", broken)
+    assert estimate_price_quality(session, offer, shoe).status == "estimated"
     from app.services.ai_runtime import AIQuotaExceeded
     def quota(*args):
         raise AIQuotaExceeded("quota")
-    monkeypatch.setattr("app.services.offer_quality.structured", quota)
-    with pytest.raises(AIQuotaExceeded):
-        estimate_price_quality(session, offer, shoe)
+    monkeypatch.setattr("app.services.llm.structured", quota)
+    assert estimate_price_quality(session, offer, shoe).status == "estimated"
     offer.checked_at = now - timedelta(days=2)
     monkeypatch.setattr("app.services.price_comparison.price_comparisons", lambda *a, **kw: {})
     assert estimate_price_quality(session, offer, shoe).status == "insufficient_data"
-    assert len(calls) == 1
+    assert len(calls) == 0
 
 
 def test_price_declared_never_overwrites_and_failure_preserves_offer(store, monkeypatch):
@@ -162,10 +160,10 @@ def test_price_declared_never_overwrites_and_failure_preserves_offer(store, monk
     calls = []
     def fake(schema, instructions, payload):
         calls.append(payload)
-        return PriceProposal(category="unknown")
-    monkeypatch.setattr("app.services.offer_quality.structured", fake)
+        raise AssertionError("deterministic price analysis called a provider")
+    monkeypatch.setattr("app.services.llm.structured", fake)
     assert estimate_price_quality(session, offer, shoe).status == "estimated"
-    assert len(calls) == 1
+    assert len(calls) == 0
     declared = present_quality(latest_evidence(session, [offer.key])[offer.key], offer.payload["url"])
     assert declared.category == "high_copy" and declared.country == "VN"
     assert offer.price == 3000000

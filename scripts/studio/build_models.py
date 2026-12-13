@@ -23,7 +23,12 @@ MANIFEST = ROOT / "frontend/src/components/shoe-studio/photos.json"
 # Rotate the plan views so the longitudinal axis always runs heel to toe.
 # The floor guides are measured on a 400px reference of the uncropped source.
 CALIBRATION = {
-    "40586": {"top_rotation": -90, "heel_oblique": True, "side_projections": True},
+    "40586": {
+        "top_rotation": -90,
+        "heel_oblique": True,
+        "side_projections": True,
+        "top_center_width": 0.62,
+    },
     "40390": {"top_rotation": 90, "top_crop": "left", "heel_crop": "left", "sole_flip": True},
     "41349": {
         "top_rotation": 90,
@@ -452,6 +457,10 @@ def atlas(views, cfg, vertices, triangles, front):
         ]:
             weight = weight[..., None]
             plan_x = x
+            if view == "top":
+                # The EVO SL overhead photo also sees the white side stripes.
+                # Sample its central laces and mesh here; the side owns the stripes.
+                depth = 0.5 + (depth - 0.5) * cfg.get("top_center_width", 1)
             if view == "top" and cfg.get("side_projections"):
                 # Register the visible tongue against the top photo; the raised
                 # tongue otherwise inherits lettering from the recessed insole.
@@ -482,10 +491,12 @@ def atlas(views, cfg, vertices, triangles, front):
             floor = np.interp(column, columns, groundline)
             depth = (1 - pixels[:, :, 1] - roof) / np.maximum(floor - roof, 1 / 512)
             front_color = views["front"].sample(column, depth)
-            visibility = ease(-0.16, 0.20, normal @ forward)
-            # Carry the continuous forefoot markings from the same photograph
-            # across the outer vamp, before they reach the toe bumper.
-            weight = (ease(0.25, 0.46, x) * visibility)[..., None]
+            visibility = ease(0.08, 0.42, normal @ forward)
+            # Keep side markings on one photograph throughout the orbit.
+            # Use the angled reference on the rounded toe, where sampling
+            # from a side profile stretches its last few columns.
+            toe_facing = ease(0.04, 0.58, normal[:, :, 0])
+            weight = (ease(0.70, 0.94, x) * toe_facing * visibility)[..., None]
             color += weight * (front_color - color)
         else:
             # The Pegasus set has no toe-facing photo. Wrap the photographed
@@ -504,7 +515,7 @@ def atlas(views, cfg, vertices, triangles, front):
             color += weight * (toe_color - color)
         rows.append(np.clip(color, 0, 255).astype(np.uint8))
     projection = None
-    if cfg.get("side_projections"):
+    if cfg.get("side_projections") and front is None:
         # The viewer can sample the original sides through the moving geometry.
         # Leave the baked UV island valid for ordinary, unmodified glTF viewers.
         photo_rows = 624
@@ -607,8 +618,14 @@ def export_glb(path, views, cfg, front):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("originals", type=Path)
+    parser.add_argument(
+        "--model-only", action="append", choices=CALIBRATION,
+        help="Rebuild the GLB for this shoe ID without rewriting its poster; may be repeated.",
+    )
     args = parser.parse_args()
     for key, entry in json.loads(MANIFEST.read_text()).items():
+        if args.model_only and key not in args.model_only:
+            continue
         folder = Path(entry["shots"][0]["src"]).parent
         source = args.originals / folder.name
         cfg = CALIBRATION[key]
@@ -629,7 +646,8 @@ def main():
                 next(source.glob("front.*")), flip=front.get("flip", False), outline=front.get("outline")
             )
         target = PUBLIC / folder.relative_to("/")
-        views["lateral"].poster(target / "lateral.webp")
+        if not args.model_only:
+            views["lateral"].poster(target / "lateral.webp")
         export_glb(target / "shoe.glb", views, cfg, front)
         print(folder.name, (target / "shoe.glb").stat().st_size)
 

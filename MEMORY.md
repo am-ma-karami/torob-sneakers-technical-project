@@ -40,6 +40,12 @@ single services/llm.py adapter. All provider clients belong there.
   Current featured IDs in services/catalog.py are40586/41349/40830 (adidas EVO SL,
   ASICS Novablast6, Saucony Endorphin Speed5). Nike Pegasus41/40390 was removed from
   featured selection at the user's request; it remains in the catalog with its assets.
+  December13 orbit quality: rebuilt the three featured GLBs from existing reference
+  photos. A fixed surface texture keeps side markings coherent throughout rotation;
+  the angled photo contributes near the toe and the EVO SL overhead image provides
+  central detail. orbit.ts enables anisotropic texture filtering when supported.
+  Rebuild individual GLBs with scripts/studio/build_models.py --model-only ID.
+  These are photo-based approximations, with residual distortion at steep angles.
   Homepage comparison follows the first2 featured items (now EVO SL/Novablast6).
   December13: its feature CTA is now رفتن به بخش مقایسه and links to /compare,
   which opens /compare/select without injecting those preview IDs. Existing user
@@ -81,6 +87,11 @@ single services/llm.py adapter. All provider clients belong there.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
 ## Git and collaboration
+
+- Orbit-quality publication: user explicitly authorized committing/pushing the
+  completed six-file GLB/builder/renderer/memory batch on the existing design branch.
+  Fresh fetch confirms0/0 at a30ba38; index initially empty and only owned edits
+  present. Preserve established primary/co-author attribution and backup refs.
 
 - Current home-activity follow-up starts from published17c29f7, fresh fetch0/0 and
   clean worktree/index. User requested four more homepage category links and then
@@ -444,6 +455,16 @@ dependencies or migrations; head011. Current report: docs/commerce-data-2026-12-
   estimated public-tariff cost is not actual wallet debit. No LangSmith/Langfuse enabled.
 
 ## Evaluations and fresh evidence
+
+December13 orbit quality: frontend lint, TypeScript/Vite build, architecture,
+credential scan and whitespace checks passed. Compared before/after captures at
+eight angles per model and inspected all three comparisons. Local Chromium landing
+checks at1440/390 with a featured API fixture passed selection, keyboard rotation,
+reset and reduced-motion fallback for each model, plus desktop drag. Three GLBs
+shrank from3.70 MB to2.71 MB total; existing Vite chunk-size warning remains.
+No live API, database or provider calls ran. Fresh publication fetch showed0/0 at
+a30ba38. Architecture/secrets/whitespace checks are repeated for publication;
+the visual and frontend results above belong to the completed implementation.
 
 December13 eight home categories: frontend lint/TypeScript/Vite build and architecture/
 worktree secrets/whitespace pass. Scoped intro route3/3/10.1s passes across desktop/

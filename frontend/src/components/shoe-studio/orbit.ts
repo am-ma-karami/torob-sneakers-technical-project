@@ -101,6 +101,16 @@ export function createOrbit(canvas: HTMLCanvasElement) {
     let model = models.get(url);
     if (!model) {
       model = loader.loadAsync(url).then(({ scene: group }) => {
+        const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        group.traverse((object) => {
+          if (object instanceof Mesh && object.material instanceof MeshStandardMaterial) {
+            const map = object.material.map;
+            if (map) {
+              map.anisotropy = anisotropy;
+              map.needsUpdate = true;
+            }
+          }
+        });
         const strength = fitSidePhotographs(group);
         if (strength) projectionStrength.set(group, strength);
         return group;

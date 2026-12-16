@@ -1,3 +1,8 @@
+import { useState, type CSSProperties } from "react";
+import expanded from "../lib/catalogStudio.json";
+import { mirrorShoeImage, photoFingerprint } from "../lib/imageOrientation";
+import pilotPhotos from "../lib/catalogPilot.json";
+import "./catalogPilot.css";
 import { Link } from "react-router-dom";
 import { Check, Plus, ScanLine } from "lucide-react";
 import { motion } from "motion/react";
@@ -6,18 +11,48 @@ import { ProductImage } from "./Shared";
 import { useComparison } from "../lib/comparison";
 import { formatNumber, label, value } from "../lib/format";
 import { QualityEvidenceSummary } from "./QualityEvidenceSummary";
+
+const pilotEnabled = import.meta.env.VITE_CATALOG_PILOT !== "false";
+const photos: Partial<
+  Record<number, (typeof pilotPhotos)[keyof typeof pilotPhotos]>
+> = pilotPhotos;
+
+const expansionEnabled = import.meta.env.VITE_CATALOG_EXPANSION !== "false";
+const studio: Partial<Record<number, (string | number)[]>> = expanded;
+
+function catalogPhoto(id: number, source: string | null | undefined) {
+  if (!source || !pilotEnabled) return;
+  const pilot = photos[id];
+  if (pilot) return pilot.source === source ? pilot : undefined;
+  const item = expansionEnabled && studio[id];
+  if (!item || item[0] !== photoFingerprint(source)) return;
+  const [, digest, width, height] = item;
+  return {
+    url: `/catalog-studio/${id}-${digest}.webp`,
+    width: Number(width),
+    height: Number(height),
+  };
+}
+
 export function ShoeCard({
   shoe: s,
   index = 0,
+  catalog = false,
 }: {
   shoe: Summary;
   index?: number;
+  catalog?: boolean;
 }) {
+  const [failedPhoto, setFailedPhoto] = useState<string>();
+  const source = s.catalog_image_url || s.image_url;
+  const candidate = catalog ? catalogPhoto(s.shoe_id, source) : undefined;
+  const photo = candidate?.url === failedPhoto ? undefined : candidate;
   const { items, toggle } = useComparison();
   const selected = items.some((x) => x.shoe_id === s.shoe_id);
   return (
     <motion.article
       className={`shoe-card ${selected ? "is-selected" : ""}`}
+      data-catalog-studio={photo ? "" : undefined}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25, delay: Math.min(index, 8) * 0.025 }}
@@ -30,11 +65,34 @@ export function ShoeCard({
         >
           <div className="card-image-wrap">
             <div className="card-photo">
-              <ProductImage
-                src={s.catalog_image_url || s.image_url}
-                fallbacks={[s.image_url]}
-                name={s.name}
-              />
+              {photo ? (
+                <div
+                  className="studio-cutout"
+                  style={
+                    {
+                      "--photo-ratio": photo.width / photo.height,
+                      "--top-space": photos[s.shoe_id] ? undefined : "56px",
+                    } as CSSProperties
+                  }
+                >
+                  <img
+                    src={photo.url}
+                    alt={s.name}
+                    width={photo.width}
+                    height={photo.height}
+                    data-shoe-mirrored={mirrorShoeImage(source)}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setFailedPhoto(photo.url)}
+                  />
+                </div>
+              ) : (
+                <ProductImage
+                  src={source}
+                  fallbacks={[s.image_url]}
+                  name={s.name}
+                />
+              )}
             </div>
             {s.runrepeat_score != null && (
               <span className="card-score" title="امتیاز کلی از 100" dir="ltr">

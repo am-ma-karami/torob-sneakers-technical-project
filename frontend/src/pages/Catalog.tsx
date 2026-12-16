@@ -276,7 +276,7 @@ export function Catalog() {
               <>
                 <div className="product-grid">
                   {results.data.items.map((s, i) => (
-                    <ShoeCard key={s.shoe_id} shoe={s} index={i} />
+                    <ShoeCard catalog key={s.shoe_id} shoe={s} index={i} />
                   ))}
                 </div>
                 {results.data.pages > 1 && (

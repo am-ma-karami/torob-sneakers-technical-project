@@ -6,6 +6,13 @@
 :root {
   --model-font: "Manrope Variable", "Vazirmatn Variable", sans-serif;
   --site-header-height: 88px;
+  --shoe-studio-background: radial-gradient(
+    ellipse at 50% 54%,
+    #999da0,
+    #898d91 32%,
+    #707579 65%,
+    #52575b 100%
+  );
 }
 /* A short async route must not expose a footer that jumps away when it resolves. */
 #main {
@@ -361,6 +368,13 @@
 .home-compare-products .comparison-photo {
   height: clamp(130px, 18vw, 190px);
   width: 100%;
+}
+.home-compare-products .comparison-photo.is-cutout {
+  background: var(--shoe-studio-background);
+}
+.home-compare-products .comparison-photo.is-cutout img {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 32%));
 }
 .home-compare-products a > span {
   font-size: 15px;

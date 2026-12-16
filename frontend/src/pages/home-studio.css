@@ -216,7 +216,8 @@
 .home-shoe-info {
   position: absolute;
   bottom: 0;
-  inset-inline-start: 22px;
+  inset-inline: 0;
+  margin-inline: auto;
   width: min(350px, calc(100% - 44px));
   padding: 18px 22px 14px;
   border-radius: 18px;
@@ -270,7 +271,7 @@
   padding: 16px 22px 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
 }
 .home-model-toolbar > span {
@@ -673,7 +674,6 @@
     gap: 10px;
   }
   .home-shoe-info {
-    inset-inline-start: 10px;
     width: calc(100% - 20px);
     padding: 15px 17px 12px;
   }
@@ -737,7 +737,6 @@
     bottom: 84px;
   }
   .home-shoe-info {
-    inset-inline-start: 14px;
     width: min(340px, calc(100% - 28px));
   }
   .home-model-toolbar {

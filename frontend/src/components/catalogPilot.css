@@ -1,0 +1,109 @@
+.shoe-card[data-catalog-studio] .card-image-wrap {
+  background: var(--shoe-studio-background);
+  border-color: rgb(255 255 255 / 14%);
+}
+.shoe-card[data-catalog-studio] .card-photo {
+  container-type: size;
+  position: relative;
+  padding: 0;
+}
+.studio-cutout {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  translate: -50% 0;
+  --top-space: 36px;
+  aspect-ratio: var(--photo-ratio);
+  width: min(89%, calc((89cqh - var(--top-space)) * var(--photo-ratio)));
+}
+.studio-cutout::before {
+  content: "";
+  position: absolute;
+  inset: auto 7% -5%;
+  height: 13%;
+  background: radial-gradient(ellipse, #0009, #0005 46%, transparent 72%);
+  filter: blur(2px);
+}
+.shoe-card[data-catalog-studio] .studio-cutout img {
+  position: relative;
+  display: block;
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: normal;
+}
+.shoe-card[data-catalog-studio] .compare-add,
+.shoe-card[data-catalog-studio] .card-score {
+  top: 10px;
+  background: rgb(25 29 32 / 85%);
+  color: #f3f4ef;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 11px;
+  box-shadow: none;
+}
+.shoe-card[data-catalog-studio] .compare-add {
+  right: 10px;
+  min-height: 44px;
+}
+.shoe-card[data-catalog-studio] .card-score {
+  color: #b8e3cf;
+  padding: 4px 9px;
+  font-size: 18px;
+  border-color: rgb(255 255 255 / 16%);
+}
+.shoe-card[data-catalog-studio] .card-score small {
+  color: inherit;
+  font-size: 12px;
+}
+@supports (backdrop-filter: blur(10px)) {
+  .shoe-card[data-catalog-studio] .compare-add {
+    background: rgb(25 29 32 / 68%);
+    backdrop-filter: blur(12px);
+  }
+  .shoe-card[data-catalog-studio] .card-score {
+    background: rgb(25 29 32 / 60%);
+    backdrop-filter: blur(10px);
+  }
+}
+.shoe-card[data-catalog-studio] .compare-add:hover {
+  background: #23292b;
+  border-color: #b8e3cf;
+}
+.shoe-card[data-catalog-studio] .compare-add.active {
+  background: #203d34;
+  color: #b8e3cf;
+  border-color: #b8e3cf;
+}
+.shoe-card[data-catalog-studio] .compare-add:active {
+  background: #111315;
+}
+.shoe-card[data-catalog-studio] .compare-add:focus-visible {
+  outline: 3px solid #b8e3cf;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #111315;
+}
+.shoe-card[data-catalog-studio] .compare-add:disabled {
+  color: #bac0c2;
+  background: #393d40;
+  border-color: transparent;
+  cursor: not-allowed;
+}
+@container (max-width: 264px) {
+  .studio-cutout {
+    --top-space: 55px;
+  }
+}
+@media (max-width: 600px) {
+  .shoe-card[data-catalog-studio] .card-score {
+    left: 6px;
+    font-size: 14px;
+    padding: 4px 5px;
+    gap: 3px;
+  }
+  .shoe-card[data-catalog-studio] .card-score small {
+    font-size: 10px;
+  }
+  .shoe-card[data-catalog-studio] .compare-add {
+    right: 6px;
+    padding-inline: 6px;
+  }
+}

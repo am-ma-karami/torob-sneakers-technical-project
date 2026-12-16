@@ -32,9 +32,33 @@ single services/llm.py adapter. All provider clients belong there.
   consume them too. Brand-directory native scrolling/no-blur performance exception
   is retained. Real photos, official logos, product color swatches, SVG construction
   legend colors and semantic success/error colors remain distinct.
+- Dec16 approved catalog studio expansion (base e3de662).
+  Only Catalog.tsx opts ShoeCard into catalogPilot.css. Original 10 WebPs and
+  catalogPilot.json preserved. 1,157 more lossless WebPs under public/catalog-studio
+  use lib/catalogStudio.json [source FNV64 via imageOrientation.ts, content digest,
+  width, height] per ID. ProductImage fallback on changed URL/missing derivative.
+  VITE_CATALOG_EXPANSION=false restores ten only, VITE_CATALOG_PILOT=false
+  disables both after Vite restart/rebuild. No backend/runtime dependency changes.
+  scripts/catalog-pilot/build.cjs for pilot, masks.cjs (offline macOS Vision +
+  SlimSAM via ONNX, consolidated helper syntax checked; original stages run
+  separately), render.cjs + review.json, publish.cjs for expansion. Use fresh
+  workdir per source snapshot. Some on-foot cutouts may retain sock/edge traces;
+  review changes visually. Backups and Chrome samples under .local/studio-all/
+  and .local/pilot-e3de662/. Read-only DB matched 1167/1167 cached IDs + URLs.
+  Verified 1167 distinct matching dist files after build (orbit size warning),
+  71 frontend tests, lint, typecheck, architecture, worktree credential scan,
+  git diff --check passed. Chrome page 2 sample at eight widths 360–1920
+  with no overlap, overflow or console errors. No paid calls.
 - Homepage anatomy-promotion card stays removed. Home.tsx/home-studio.css now compose
   first-view copy/actions beside the existing photographic3D shoe, live taxonomy/count/
   search, an honest static finder preview and lazy HomeComparison using real metrics.
+  HomeComparison cutouts share --shoe-studio-background in ui-polish.css
+  with catalogPilot.css; normal blending and soft shadow only in homepage
+  preview. Chrome verified at 390/1440, 71 frontend tests, build (chunk size
+  warning), architecture and credential scans passed.
+  Dec16 home-studio.css centers the hero info below the shoe and stacks the hint,
+  rotation controls and picker. Chrome verified alignment at 360/390/680/1024/1440,
+  FeaturedShowcase 3/3, architecture and credential checks passed.
   FeaturedShowcase cycles every 2500ms with a 500ms slide left (reverse for
   previous). orbit.ts preloads the next mesh and slides both in one canvas,
   compensating for mirrored display. Motion handles the photo fallback.

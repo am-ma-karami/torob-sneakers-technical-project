@@ -7,7 +7,7 @@ type Props = {
   poster: string;
   name: string;
   angle: number;
-  handoff: number;
+  direction: number;
   onFailure: () => void;
   tilt?: { x: number; y: number };
 };
@@ -18,7 +18,7 @@ export function OrbitStage({
   poster,
   name,
   angle,
-  handoff,
+  direction,
   onFailure,
   tilt,
 }: Props) {
@@ -58,7 +58,7 @@ export function OrbitStage({
     if (!engine) return;
     let current = true;
     engine
-      .show(model, next)
+      .show(model, next, mirrored ? -direction : direction)
       .then(() => {
         if (current) setReady(model);
       })
@@ -68,19 +68,18 @@ export function OrbitStage({
     return () => {
       current = false;
     };
-  }, [engine, model, next, onFailure]);
+  }, [engine, model, next, onFailure, direction, mirrored]);
 
   useLayoutEffect(() => {
     engine?.pose(
       mirrored ? -angle : angle,
-      handoff,
       tilt?.x ?? 0,
       (mirrored ? -1 : 1) * (tilt?.y ?? 0),
     );
-  }, [engine, angle, handoff, tilt?.x, tilt?.y, mirrored]);
+  }, [engine, angle, tilt?.x, tilt?.y, mirrored]);
 
   return (
-    <div className="intro-orbit" data-ready={ready === model}>
+    <div className="intro-orbit" data-ready={ready === model} data-has-model={Boolean(ready)}>
       <img
         src={poster}
         alt=""

@@ -91,9 +91,11 @@ export function createOrbit(canvas: HTMLCanvasElement) {
   let active: Group | null = null;
   let requested = "";
   let disposed = false;
-  let incoming: Group | null = null;
+  let outgoing: Group | null = null;
+  let frame = 0;
+  let direction = 1;
   let angle = 0;
-  let handoff = 0;
+  let progress = 1;
   let tiltX = 0;
   let tiltY = 0;
 
@@ -124,7 +126,7 @@ export function createOrbit(canvas: HTMLCanvasElement) {
   function draw() {
     if (!active) return;
     const phase = 2 * Math.PI * angle;
-    const mix = incoming ? handoff * handoff * (3 - 2 * handoff) : 0;
+    const mix = progress * progress * (3 - 2 * progress);
     active.rotation.set(
       0.065 +
         tiltX +
@@ -142,16 +144,10 @@ export function createOrbit(canvas: HTMLCanvasElement) {
         Math.sign(broadside) *
         MathUtils.smoothstep(Math.abs(broadside), 0.42, 0.94);
     }
-    // Two meshes share one camera. Their positions are derived solely from input.
-    const travel = camera.right + 0.57;
-    active.position.x = -travel * mix;
-    if (incoming) {
-      incoming.visible = mix > 0;
-      const strength = projectionStrength.get(incoming);
-      if (strength) strength.value = 1;
-      incoming.rotation.set(0.065, -0.065, -0.009);
-      incoming.position.x = travel * (1 - mix);
-    }
+    // Move both meshes by one viewport width with the same easing.
+    const travel = direction * 2 * camera.right;
+    active.position.x = travel * (1 - mix);
+    if (outgoing) outgoing.position.x = -travel * mix;
     renderer.render(scene, camera);
   }
 
@@ -172,38 +168,45 @@ export function createOrbit(canvas: HTMLCanvasElement) {
   resize();
 
   return {
-    async show(url: string, next?: string) {
+    async show(url: string, next: string | undefined, step: number) {
       requested = url;
       const model = await load(url);
       if (disposed || requested !== url) return;
-      if (active) scene.remove(active);
-      if (incoming) scene.remove(incoming);
+      if (next && next !== url) void load(next).catch(() => {
+        // Retry on selection, keeping the current model usable.
+      });
+      if (model === active) return;
+      cancelAnimationFrame(frame);
+      if (outgoing) scene.remove(outgoing);
+      outgoing = active;
       active = model;
-      active.visible = true;
-      incoming = null;
       scene.add(model);
+      direction = step;
+      progress = outgoing ? 0 : 1;
       draw();
-      if (next)
-        void load(next)
-          .then((neighbor) => {
-            if (disposed || requested !== url) return;
-            incoming = neighbor;
-            scene.add(neighbor);
-            draw();
-          })
-          .catch(() => {
-            /* The active chapter retries and handles its own load failure. */
-          });
+      if (!outgoing) return;
+
+      const start = performance.now();
+      function slide(now: number) {
+        progress = MathUtils.clamp((now - start) / 500, 0, 1);
+        if (progress === 1 && outgoing) {
+          scene.remove(outgoing);
+          outgoing = null;
+        }
+        draw();
+        if (progress < 1) frame = requestAnimationFrame(slide);
+      }
+      frame = requestAnimationFrame(slide);
     },
-    pose(turn: number, transition: number, pitch = 0, yaw = 0) {
+    pose(turn: number, pitch = 0, yaw = 0) {
       angle = turn;
-      handoff = transition;
       tiltX = MathUtils.clamp(pitch, -0.04, 0.04);
       tiltY = MathUtils.clamp(yaw, -0.04, 0.04);
       draw();
     },
     dispose() {
       disposed = true;
+      cancelAnimationFrame(frame);
       observer.disconnect();
       // Release pending loads as well as groups already held in the cache.
       for (const promise of models.values()) {

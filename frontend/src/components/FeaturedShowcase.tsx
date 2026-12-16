@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpLeft,
@@ -8,6 +9,8 @@ import {
   RotateCw,
   Undo2,
   MoveHorizontal,
+  Pause,
+  Play,
 } from "lucide-react";
 import { OrbitStage } from "./shoe-studio/OrbitStage";
 import { allowStudio } from "./shoe-studio/eligibility";
@@ -31,6 +34,13 @@ export function FeaturedShowcase({
   retry: () => void;
 }) {
   const [selected, setSelected] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [reading, setReading] = useState(false);
+  const autoplay = shoes.length > 1 && !paused && !reduced && !reading;
   const [allowed, setAllowed] = useState(allowStudio);
   const [turn, setTurn] = useState(0);
   const [scrollTurn, setScrollTurn] = useState(0);
@@ -40,12 +50,14 @@ export function FeaturedShowcase({
   const drag = useRef<{ id: number; x: number; turn: number } | null>(null);
   const shoe = shoes[Math.min(selected, Math.max(0, shoes.length - 1))];
   const album = shoe && albums[shoe.shoe_id];
+  const nextShoe = shoes[(selected + 1) % shoes.length];
   const live = allowed && Boolean(album);
   const fallback = useCallback(() => setAllowed(false), []);
 
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     const changed = () => {
+      setReduced(query.matches);
       setAllowed(allowStudio());
       setTilt({ x: 0, y: 0 });
       setScrollTurn(0);
@@ -72,14 +84,28 @@ export function FeaturedShowcase({
     };
   }, [live]);
 
-  function choose(index: number) {
+  const show = useCallback((index: number, step = 1) => {
+    setDirection(step);
     setSelected((index + shoes.length) % shoes.length);
     setTurn(0);
     setScrollTurn(0);
     setTilt({ x: 0, y: 0 });
     drag.current = null;
     setDragging(false);
+  }, [shoes.length]);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = window.setTimeout(() => show(selected + 1), 2500);
+    return () => window.clearTimeout(timer);
+  }, [autoplay, selected, show]);
+
+  function choose(index: number) {
+    setPaused(true);
+    show(index, index < selected ? -1 : 1);
   }
+
+  const toggleLabel = paused ? "پخش خودکار کفش‌ها" : "توقف پخش خودکار کفش‌ها";
   const poster =
     album?.shots[0]?.src ?? shoe?.catalog_image_url ?? shoe?.image_url;
   const variant = shoe && media[shoe.shoe_id]?.variant_key;
@@ -101,6 +127,7 @@ export function FeaturedShowcase({
             if (!live || !event.isPrimary || event.button !== 0) return;
             drag.current = { id: event.pointerId, x: event.clientX, turn };
             event.currentTarget.setPointerCapture(event.pointerId);
+            setPaused(true);
             setDragging(true);
             setTilt({ x: 0, y: 0 });
           }}
@@ -137,23 +164,41 @@ export function FeaturedShowcase({
           {shoe && poster ? (
             live && album ? (
               <OrbitStage
-                key={shoe.shoe_id}
                 model={album.model}
                 angle={turn + scrollTurn}
-                handoff={0}
+                next={nextShoe && albums[nextShoe.shoe_id]?.model}
+                direction={direction}
                 tilt={tilt}
                 poster={poster}
                 name={shoe.name}
                 onFailure={fallback}
               />
             ) : (
-              <img
-                className="home-shoe-poster"
-                src={poster}
-                data-shoe-mirrored={mirrorShoeImage(poster)}
-                alt={shoe.name}
-                fetchPriority="high"
-              />
+              <div className="home-photo-track">
+                <AnimatePresence initial={false} custom={direction}>
+                  <motion.div
+                    key={shoe.shoe_id}
+                    className="home-photo-slide"
+                    variants={{
+                      enter: (step: number) => ({ x: `${step * 100}%` }),
+                      leave: (step: number) => ({ x: `${-step * 100}%` }),
+                    }}
+                    custom={direction}
+                    initial={reduced ? false : "enter"}
+                    animate={{ x: "0%" }}
+                    exit={reduced ? undefined : "leave"}
+                    transition={{ duration: reduced ? 0 : 0.5, ease: "easeInOut" }}
+                  >
+                    <img
+                      className="home-shoe-poster"
+                      src={poster}
+                      data-shoe-mirrored={mirrorShoeImage(poster)}
+                      alt={shoe.name}
+                      fetchPriority="high"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             )
           ) : (
             <div className="home-model-status" role="status">
@@ -173,8 +218,12 @@ export function FeaturedShowcase({
         {shoe && (
           <div
             className="home-shoe-info studio-glass"
-            key={shoe.shoe_id}
-            aria-live="polite"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setReading(true);
+            }}
+            onPointerLeave={() => setReading(false)}
+            onFocus={() => setPaused(true)}
+            aria-live={autoplay ? "off" : "polite"}
             aria-atomic="true"
           >
             <span className="home-micro-label">از مدل‌های منتخب</span>
@@ -220,14 +269,27 @@ export function FeaturedShowcase({
             <div
               className="home-model-rotation studio-glass"
               role="group"
-              aria-label="چرخش کفش"
+              aria-label="کنترل نمایش کفش"
             >
+              {!reduced && shoes.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={toggleLabel}
+                  title={toggleLabel}
+                  onClick={() => setPaused((value) => !value)}
+                >
+                  {paused ? <Play size={17} /> : <Pause size={17} />}
+                </button>
+              )}
               <button
                 type="button"
                 aria-label="چرخش کفش به راست"
                 title="چرخش کفش به راست"
                 disabled={!live}
-                onClick={() => setTurn(turn - 0.125)}
+                onClick={() => {
+                  setPaused(true);
+                  setTurn(turn - 0.125);
+                }}
               >
                 <RotateCw size={17} />
               </button>
@@ -237,6 +299,7 @@ export function FeaturedShowcase({
                 title="بازنشانی زاویهٔ کفش"
                 disabled={!live}
                 onClick={() => {
+                  setPaused(true);
                   setTurn(0);
                   setScrollTurn(0);
                   setTilt({ x: 0, y: 0 });
@@ -250,7 +313,10 @@ export function FeaturedShowcase({
                 aria-label="چرخش کفش به چپ"
                 title="چرخش کفش به چپ"
                 disabled={!live}
-                onClick={() => setTurn(turn + 0.125)}
+                onClick={() => {
+                  setPaused(true);
+                  setTurn(turn + 0.125);
+                }}
               >
                 <RotateCcw size={17} />
               </button>

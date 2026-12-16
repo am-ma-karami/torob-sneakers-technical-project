@@ -142,6 +142,11 @@
 .is-dragging .home-shoe-surface {
   cursor: grabbing;
 }
+.home-photo-track {
+  overflow: clip;
+}
+.home-photo-track,
+.home-photo-slide,
 .home-shoe-surface .intro-orbit {
   position: absolute;
   inset: 0;
@@ -162,10 +167,10 @@
   opacity: 0;
   display: block;
 }
-.home-shoe-surface .intro-orbit[data-ready="true"] img {
+.home-shoe-surface .intro-orbit[data-has-model="true"] img {
   opacity: 0;
 }
-.home-shoe-surface .intro-orbit[data-ready="true"] canvas {
+.home-shoe-surface .intro-orbit[data-has-model="true"] canvas {
   opacity: 1;
 }
 .home-shoe-surface img {

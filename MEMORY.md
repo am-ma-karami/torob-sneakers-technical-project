@@ -35,8 +35,17 @@ single services/llm.py adapter. All provider clients belong there.
 - Homepage anatomy-promotion card stays removed. Home.tsx/home-studio.css now compose
   first-view copy/actions beside the existing photographic3D shoe, live taxonomy/count/
   search, an honest static finder preview and lazy HomeComparison using real metrics.
-  FeaturedShowcase uses native free scroll, explicit selection and drag/keyboard angle
-  controls; no chapter gate/inertia. Reduced-motion/model failure uses selected photo.
+  FeaturedShowcase cycles every 2500ms with a 500ms slide left (reverse for
+  previous). orbit.ts preloads the next mesh and slides both in one canvas,
+  compensating for mirrored display. Motion handles the photo fallback.
+  Hovering details temporarily holds playback. Manual selection, rotation and
+  details focus pause until Play. Native scroll remains free. Reduced motion keeps
+  manual photos only. Model failure falls back to photos.
+  Dec16 hero checks passed: 3 FeaturedShowcase Vitest tests (mocked OrbitStage),
+  typecheck, lint, diff check and both Python architecture and worktree secrets
+  scripts run directly (make unavailable without Xcode tools). Local Chrome
+  verified the previous 2s loop, leftward slide and reduced-motion selection.
+  The 2.5s interval is covered by the updated fake-timer tests.
   Current featured IDs in services/catalog.py are40586/41349/40830 (adidas EVO SL,
   ASICS Novablast6, Saucony Endorphin Speed5). Nike Pegasus41/40390 was removed from
   featured selection at the user's request; it remains in the catalog with its assets.

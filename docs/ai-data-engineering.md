@@ -1,5 +1,10 @@
 # AI, memory and Iranian-source engineering — 2026-12-05
 
+> Dated delivery checkpoint, not a current release certificate. Current architecture,
+> bounded-agent behavior and development workflow: [agentic engineering](agentic-engineering.md).
+> Current counts: [generated eval reference](eval-current.md). Latest recorded local
+> results and open live-model/human/deployment gates: [verification](verification-2026-12-17.md).
+
 This delivery improves the existing architecture. No dependency, migration, catalog/
 offer import, vector replacement, paid inference, publication or deployment was
 performed. Earlier local commerce/security edits are preserved.

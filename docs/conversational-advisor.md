@@ -1,11 +1,15 @@
-# Conversational shoe advisor — implementation plan and contract
+# Conversational shoe advisor — historical initial delivery
 
-> Current reliability/embedding/deferred delivery supersedes implementation details below: [five-stage delivery](ai-reliability.md). State schema3, migrations007–008, E5 text + CLIP image, one provider adapter and production controls are current. Older measurements below remain historical.
+> Current behavior and source map: [agentic engineering](agentic-engineering.md)
+> and [architecture](architecture.md), reviewed 2026-12-17. State is schema3;
+> guided discovery can search without confirmation and caps clarification at three
+> questions. The extended graph, native search-tool proposal, typed semantic memory
+> and E5/CLIP policy supersede the initial contracts below. Legacy confirmation
+> remains supported. The following plan/results describe the November28 delivery,
+> not current schema, release quality, retention or transaction implementation.
 
-Current extension: [agentic RAG report](agentic-rag.md) adds grounded product Q&A,
-comparison and refinements after results. The sections below record the initial
-guided-advisor delivery and historical verification; the RAG report is authoritative
-for the extended graph, schema_version2 and current behavior.
+The later [RAG report](agentic-rag.md) is another dated implementation checkpoint;
+use current source and the current guides above when describing present behavior.
 
 Scope of the initial delivery: feature1, a guided multi-turn advisor in /finder. Advanced and hybrid searches
 continue using the existing endpoint. GPT-6 Luna/Metis interprets text through

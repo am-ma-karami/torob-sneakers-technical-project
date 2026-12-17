@@ -1,22 +1,34 @@
 # راد · RAD — footwear, understood
 
-Current AI implementation and checks: [five-stage reliability delivery](docs/ai-reliability.md), including E5 text retrieval, CLIP appearance, deferred explanations and AI budgets.
+Current architecture and agentic development: [architecture](docs/architecture.md),
+[engineering process and source map](docs/agentic-engineering.md),
+[eval definitions](docs/eval-current.md) and [latest local verification/open gates](docs/verification-2026-12-17.md).
+Dated delivery reports describe their original checkpoints, not current release quality.
 
 A working Persian/RTL footwear discovery and comparison application, now using the Glass Studio dark glass interface. React 19 + TypeScript + Vite + TanStack Query + Motion; FastAPI + PostgreSQL + SQLAlchemy + Alembic + Pydantic Settings. No account is needed to browse or compare.
 
 **Local application:** <http://127.0.0.1:5173> · **API readiness:** <http://127.0.0.1:8000/api/ready> · **Development API docs:** <http://127.0.0.1:8000/api/docs>
 
-The catalog contains all **1167** original models, **27048** measurements and **3845** verified colorway records. Retailer storage keeps **13070** listings: **4824** dated catalog offers, **7551** accepted original CSV store links, **641** reviewed domestic crawl links and **54** reviewed Iranian discovery links. The original CSV includes **277** explicitly unpriced entries. Imported data is in PostgreSQL; the browser never downloads the raw archive. Exact generations and variants retain their identity.
+The December17 verified local snapshot contains **1167** models, **27048** measurements,
+**3845** colorway records and **13134** dated retailer offers/links. Of these models,
+**379** have domestic links and **41** had eligible fresh domestic buying snapshots at
+capture time. These populations change with source refresh/expiry; links are not
+live stock. PostgreSQL owns the data; the browser never downloads the raw archive.
+Exact generations/variants and measurement provenance remain distinct.
 
 - Debounced Persian/English search with aliases, server pagination, disjunctive multi-select facets, numeric ranges and shareable URLs.
-- Category and brand directories, real product photography, verified color galleries, with stale retailer offers retained internally and removed from the interface.
+- Category and brand directories, real product photography, verified color galleries, with dated offers and explicit freshness/stock limitations.
 - Custom parameterized SVG anatomy: assembled, exploded, side profile and internal fit; mouse/touch/keyboard layer selection, internal provenance and data-based mode availability.
 - Up to four shoes in a persistent comparison tray; shareable comparison, color selection, differences-only and expandable technical groups.
 - Preference discovery with transparent activity/width/weight/cushion rules; source scores and measurement methods stay separate.
-- A focused home with four real featured shoes; dedicated `/shoes`, `/shoes/:slug`, `/compare`, `/finder`, `/brands`, `/categories` and `/about` pages.
+- A focused home with three real featured shoes; dedicated `/shoes`, `/shoes/:slug`, `/compare`, `/finder`, `/brands`, `/categories` and `/about` pages.
 - Native scroll, Motion and CSS interactions with reduced-motion support, responsive filters and horizontally contained mobile comparison.
 
-The opening rotates four photo-textured GLBs. Wheel distance or finger travel directly controls the angle. After a full revolution, continued input slides the next model into view. The shapes are reconstructed from catalog silhouettes and use photographs of the same colorway for surface detail. The [photo manifest](frontend/src/components/shoe-studio/photos.json) records the exact assets and their sources. The [previous 3D prototype](docs/3d-intro/delivery.md) is documented separately.
+The opening shows three photo-textured GLB approximations, cycling every 2.5 seconds
+with a leftward slide. Drag/manual controls, pause and reduced-motion static photos
+remain. These are reconstructions from catalog photography, not scanned factory CAD.
+The [photo manifest](frontend/src/components/shoe-studio/photos.json) records source
+assets; the [architecture](docs/architecture.md) describes fallbacks and tradeoffs.
 
 ## Run locally
 
@@ -30,7 +42,14 @@ python3 -m venv .venv
 npm --prefix frontend ci
 ```
 
-Keep the existing ignored `.env`. On another machine, copy `.env.example` to `.env`, choose private database credentials, and point `DATABASE_URL` at a PostgreSQL database. `DATA_DIR=.` resolves against this repository root. Supply the ignored raw dataset files in the root; see [setup](docs/setup.md) and [data contract](docs/data-contract.md).
+Keep the existing ignored `.env`. On another machine, copy `.env.example` to `.env`,
+choose private credentials and follow [database transfer](docs/database-operations.md)
+to restore a full private snapshot into an empty PostgreSQL database. Git pull does
+not transfer collected data, vectors or eval history. Use the same source/destination
+checkout for restoration; then apply any explicitly reviewed forward migrations.
+Local semantic query encoders also need their pinned runtime weights; see
+[setup](docs/setup.md) and [embedding setup](docs/embeddings.md). Importing raw data is
+only for an intentionally new catalog, not the normal collected-data transfer path.
 
 The project-local PostgreSQL cluster prepared on this machine is under `.local/postgres`, on port **55432**. If it is stopped:
 
@@ -38,7 +57,7 @@ The project-local PostgreSQL cluster prepared on this machine is under `.local/p
 pg_ctl -D .local/postgres -l .local/postgres.log -o '-p 55432 -h 127.0.0.1 -k /tmp' start
 ```
 
-Apply migrations and import:
+For an intentionally new catalog only, apply migrations and import:
 
 Migration 005 requires the pgvector server extension to be installed first; see [embedding setup](docs/embeddings.md).
 
@@ -47,7 +66,7 @@ Migration 005 requires the pgvector server extension to be installed first; see 
 .venv/bin/python -m app.importers.catalog
 ```
 
-In two terminals, run `make backend` and `make frontend`. Open <http://127.0.0.1:5173>. The services started for this implementation are already serving that URL while the local development environment remains running. Stop a foreground dev server with Ctrl+C. Stop only the project cluster using `pg_ctl -D .local/postgres stop`.
+In two terminals, run `make backend` and `make frontend`. Open <http://127.0.0.1:5173>. The URL is available while those local development servers are running; a Git checkout does not start them. Stop a foreground dev server with Ctrl+C. Stop only the project cluster using `pg_ctl -D .local/postgres stop`.
 
 ## Docker
 
@@ -80,19 +99,19 @@ Use `make doctor`, `make architecture`, `make secrets` and `make eval-offline` f
 
 Backend tests use explicitly created temporary PostgreSQL schemas and four small, credited fixtures; no raw archive is needed in CI. PostgreSQL must allow schema creation and have `pg_trgm` and `vector` available. `TEST_DATABASE_URL` can target a dedicated test database. The test suite checks its schema before inserting fixture data.
 
-[Verification results](docs/verification.md) · [Screenshots](docs/screenshots.md) · [Design system](docs/design-system.md) · [Tool status](docs/tooling.md) · [Security and tradeoffs](docs/architecture.md)
+[Latest recorded local verification](docs/verification-2026-12-17.md) · [Screenshots](docs/screenshots.md) · [Design system](docs/design-system.md) · [Tool status](docs/tooling.md) · [Security and tradeoffs](docs/architecture.md)
 
 ## Sources
 
 RunRepeat laboratory measurements, supplied review excerpts and externally hosted product photography are credited on the discreet About/credits page; per-record provenance remains internal. ShoeGeometry (2026), Running-shoe geometry dataset, version 2026-11-14, [CC BY 4.0](https://shoegeometry.com/data). [SoleHunt public data](https://solehunt.app/data), CC BY 4.0. Diagram adaptations are schematic, not factory CAD. Font redistribution notices ship at `/font-licenses.txt`.
 
-Development branch: check `git branch --show-current` and its configured upstream before working. Commits preserve the existing primary author and include the requested co-author. No push, public deployment or merge is part of this delivery.
+Development branch: check `git branch --show-current` and its configured upstream before working. Commits preserve the existing primary author and include the requested co-author. Publication requires explicit task authorization; Git publication does not establish deployment readiness.
 
-Retailer ingestion, stock freshness, source mappings and paginated offer API: [commerce backend contract](docs/commerce-backend.md). New retailer data and storefront UI remain a separate step.
+Retailer ingestion, stock freshness, source mappings and paginated offer API: [commerce backend contract](docs/commerce-backend.md). Current pilot, seller feed and product-outcome work: [business pilot](docs/business-pilot.md).
 
 Domestic/foreign store links and sourced toman conversion: [store prices and refresh instructions](docs/store-links.md). Product pages show the supplied CSV listings with their original price, converted amount and rate source/time.
 
-Nine domestic crawl packages and reviewed exact-model imports: [domestic crawl workflow](docs/domestic-crawls.md). [Iranian coverage review](docs/iran-coverage.md) added 54 links for 52 previously uncovered models. There are now **871** domestic listings covering **348** models. The Allsport package remains pending because stock and product identity/originality are unresolved; its 6727 rows are not purchase offers.
+Nine domestic crawl packages and reviewed exact-model imports: [domestic crawl workflow](docs/domestic-crawls.md). [Iranian coverage review](docs/iran-coverage.md) added 54 links for 52 previously uncovered models. These are historical source deliveries; current observed coverage is recorded in [the dated verification](docs/verification-2026-12-17.md). The Allsport package remains pending because stock and product identity/originality are unresolved; its 6727 rows are not purchase offers.
 
 Admin store view/click analytics and private account setup: [admin panel](docs/admin-panel.md). Open `/admin`; counts start when tracking is enabled and are unique by browser, shoe and store.
 
@@ -103,11 +122,12 @@ Offline [CLIP embeddings](docs/embeddings.md): all **1167** canonical products n
 [My shoe](http://127.0.0.1:5173/finder) uses the [shared recommendation engine](docs/hybrid-search.md): typed hard filters, soft preferences and validated text intent produce up to 9 comparable cards through one submit. Manual-only search needs no AI call.
 
 
-[Conversational shoe advisor](docs/conversational-advisor.md): the middle advisor
-card on `/finder` clarifies needs, preserves constraints, asks for confirmation and
-returns nine comparable products. LangChain/Metis GPT-6 Luna and a LangGraph workflow
-reuse the existing deterministic search. Apply migration006 after installing updated
-`requirements.lock`; anonymous conversations expire after24h.
+[Conversational shoe advisor](docs/agentic-engineering.md): `/finder` preserves typed
+needs and scoped result references, asks at most three clarifications in guided mode
+and searches directly when actionable. LangChain/Metis proposes a validated native
+search-tool plan; bounded LangGraph reuses deterministic eligibility/ranking and
+source-grounded explanations. Legacy confirmation paths remain supported. Anonymous
+sessions expire after24h; inspect the full current Alembic chain before migration.
 
 [Evidence-grounded conversational RAG](docs/agentic-rag.md): the advisor now answers
 questions and comparisons about current/previous results, supports scoped refinements

@@ -936,6 +936,31 @@ The following December5 results are retained evidence, not fresh December7 tests
 
 ## Running, commands and next work
 
+December17 documentation/presentation audit: source-reviewed README/architecture/index
+now identify the3-model/2500ms hero, schema3/direct guided search/3-question cap,
+native read-only CatalogSearchTool proposal, E5/CLIP roles, conservative deterministic
+ranking and separate evidence authority. New docs/agentic-engineering.md distinguishes
+the coding-agent feedback loop from the runtime agent, with source map/tradeoffs and
+honest eval/product/deployment limits. Initial advisor/RAG/reliability/data/language
+reports are explicitly historical; llmops guide matches full free CI scope, lease
+recovery and result-integrity guards. Restore guidance distinguishes collected-data
+transfer from raw re-import; local restore evidence is separate from off-host DR.
+Fresh fetch0/0 at5d30bf9; unrelated generated_images/ and empty index preserved.
+Fresh12 evaluator-integrity/prompt-boundary/scanner/architecture negative-control tests
+pass/0.72s, eval-reference check,144 local doc-link targets, architecture0violations
+(5named debt exceptions), worktree secrets and diff check pass. make wrapper still
+blocked by missing Xcode tools; equivalent Python scripts pass. doctor and read-only
+doctor-db pass:013/1167/vector0.8.7, encoders present; no paid calls/live quality claim.
+Fresh loopback API readiness200/semantic required+ready and frontend200. Full904backend/
+74frontend/195browser/208free results remain prior dated evidence, not rerun here.
+Documentation-only edits; no runtime/data/vector/schema change. User explicitly
+authorized committing/pushing this completed documentation+memory batch on the
+existing design branch; preserve exact attribution, unrelated images and all data.
+Presentation speech stays in chat, not a project file. Publication result/SHAs are
+reported after fresh remote verification, not inferred from staging. Current full
+live-model quality, independent human gold/buyer review,
+fresh domestic coverage and real public hosting/off-host recovery remain open.
+
 December17 final local verification complete within tested scope; release gates remain
 open. docs/verification-2026-12-17.md, private .local/final-audit-20261217/ receipts.
 Reproduced/fixed false-green eval trial/check integrity, numeric boolean equality,

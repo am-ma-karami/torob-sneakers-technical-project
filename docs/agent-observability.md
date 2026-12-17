@@ -96,10 +96,12 @@ Small charges retain up to ten decimal places.
    by a model. The admin can inspect both sides, run the deterministic grader, see
    actual output per criterion and retain immutable historical snapshots/hashes.
    A score of 100 means these67 telemetry contracts passed, **not model accuracy**.
-2. **Does the shoe advisor understand and recommend correctly?** The existing
-   v6.1 shoe suite remains 227 cases: 116 free contracts and 111 live cases. This
-   task did not rewrite its gold, consume another paid budget or relabel historical
-   live results. The model-quality card accepts only the latest full, all-target,
+2. **Does the shoe advisor understand and recommend correctly?** Current suite
+   definitions are generated in [eval-current.md](eval-current.md); the v6.1 suite
+   at this panel's December4 delivery had227 cases (116 free/111 live). Those
+   historical results/gold are retained. The [latest verification](verification-2026-12-17.md)
+   does not establish a fresh full live-model pass. The model-quality card accepts
+   only the latest full, all-target,
    all-profile run with exactly the selected case IDs and completed coverage. A
    focused pass cannot hide a full failure; a newer incomplete full run supersedes
    the older full success. Code, evaluator, suite, model, options, prompt, score

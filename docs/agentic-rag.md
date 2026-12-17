@@ -1,6 +1,11 @@
 # گزارش پیاده‌سازی RAG و مشاور مکالمه‌ای راد
 
-> Current reliability/embedding/deferred delivery supersedes implementation details below: [five-stage delivery](ai-reliability.md). State schema3, migrations007–008, E5 text + CLIP image, one provider adapter and production controls are current. Older measurements below remain historical.
+> Historical November28 delivery, preserved below. Current behavior/source map:
+> [agentic engineering](agentic-engineering.md) and [architecture](architecture.md),
+> reviewed 2026-12-17. Guided search, native CatalogSearchTool proposals, schema3
+> memory, E5 text retrieval and deterministic factual answers supersede the old
+> confirmation/schema2/CLIP-only descriptions. Current eval definitions and actual
+> results are separate: [metadata](eval-current.md), [verification](verification-2026-12-17.md).
 
 بررسی: 2026-11-28. تغییرات محلی‌اند؛ کامیت یا پوش انجام نشده است. مسیرهای فایل‌ها
 در این سند نسبت به ریشهٔ ریپو هستند. شرح قدیمیِ پایان مشاور در نمایش نتیجه، با این

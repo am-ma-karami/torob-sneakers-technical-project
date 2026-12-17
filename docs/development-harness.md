@@ -97,10 +97,12 @@ Production startup requires a private AI hash secret, secure session cookies and
 explicit CORS origins. Compose defaults remain production, with secure cookies by
 default; for HTTP-only loopback previews explicitly choose development mode and
 insecure cookies. Public production requires HTTPS and reviewed origins. Docker
-execution, HTTPS/proxy deployment, branch protection, real backup restoration and
-production load remain external checks, not inferred from local tests.
+execution, HTTPS/proxy deployment, branch protection and production load remain
+external checks, not inferred from local tests. See [agentic engineering](agentic-engineering.md)
+for the distinction between the coding-agent process and the product's bounded agent.
 
-For backups use an operator-controlled `pg_dump` of the intended DB, private storage,
-and restore into a separate empty test DB before upgrades. Never print passwords in
-commands or use destructive restore flags against the live DB. No real backup/restore
-or production migration was performed by this harness task.
+For backups use the full private snapshot and explicit empty-target restore workflow
+in [database operations](database-operations.md). The December17 native PostgreSQL
+restore drill matched all35 tables/content digests at migration013; this is local
+recovery evidence, not proof of encrypted off-host or production disaster recovery.
+Never print passwords or use destructive restore flags against the live database.

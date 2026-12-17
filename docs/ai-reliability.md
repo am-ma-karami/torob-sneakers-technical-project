@@ -1,5 +1,10 @@
 # Five-stage reliability delivery (2026-11-28–29)
 
+> Dated delivery checkpoint, not a current release certificate. Current architecture,
+> bounded-agent behavior and development workflow: [agentic engineering](agentic-engineering.md).
+> Current counts: [generated eval reference](eval-current.md). Latest recorded local
+> results and open live-model/human/deployment gates: [verification](verification-2026-12-17.md).
+
 Local verification completed2026-11-29 (Asia/Tehran).
 
 This extends the existing FastAPI/SQLAlchemy/PostgreSQL, LangGraph and React app.

@@ -1,7 +1,9 @@
-Current default is **v6.6:274 cases,162 free/112 live**. Current implementation,
-manual golds, failed full runs and focused repairs are described in
-[shopping readiness](shopping-readiness-2026-12-05.md). The sections below preserve
-earlier checkpoints; they do not prove full passing current-model quality.
+Current version/counts are generated from runtime selection in
+[eval-current.md](eval-current.md). Latest recorded local checks and open live-model
+and human-review gates: [verification](verification-2026-12-17.md). The v6.6
+[shopping readiness](shopping-readiness-2026-12-05.md) and sections below preserve
+earlier checkpoints, including then-current version statements; they are not current
+release results. See [agentic engineering](agentic-engineering.md) for present behavior.
 
 # ارزیابی فهم جمله و نیاز کاربر در RAD
 

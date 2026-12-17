@@ -266,18 +266,26 @@ start live Metis calls. An existing attempt for that source prevents a restart l
 from silently repeating failures; retry through the panel after investigation.
 Workers are disabled in test clients; test DB schemas isolate run/review fixtures.
 
-Operator/CI free check, from repository root with the existing environment:
+Operator/CI full free check, from repository root with the existing environment:
 
 ```sh
-PYTHONPATH=backend .venv/bin/python -m app.evaluations --profile regression --output .local/evals/contract.json
+PYTHONPATH=backend .venv/bin/python -m app.evaluations --profile all --output .local/evals/contract-all.json
 ```
 
+`make eval-offline-all` uses this scope; `make eval-offline` runs regression only.
 The CLI deliberately exposes no live switch. It persists results and exits nonzero
-when the gate does not pass. CI migrates a private fixture DB, imports the four
-public test products, runs this contract suite and uploads a report artifact. CI
-fixture corpus hashes differ from the full local catalog; do not compare them as
-if they were the same retrieval corpus. The GitHub workflow has been edited locally;
-execution on GitHub still requires an authorized commit/push.
+when the gate does not pass. It recovers expired leases as interrupted before
+creating its own free run; it never resumes old paid work and refuses active queues.
+CI migrates a private fixture DB, imports the four public test products, runs all
+free cases and uploads a report artifact. CI fixture corpus hashes differ from the
+full local catalog; do not compare them as if they were the same retrieval corpus.
+Workflow configuration is not proof of a successful remote CI execution.
+
+Current result-integrity checks also reject duplicate/out-of-range trial identities,
+unknown selected IDs, missing/non-boolean rubric checks and pass/check contradictions.
+Corrupt results have no final quality score. Current version metadata is generated
+from runtime selection; latest actual local results and remaining live/human gates
+are in [December17 verification](verification-2026-12-17.md).
 
 ## Implementation map and verification
 
@@ -293,10 +301,11 @@ execution on GitHub still requires an authorized commit/push.
 - `frontend/e2e/evaluations.spec.ts`: synthetic browser API fixtures; verifies panel
   behavior/budgets/reviews/cancel and responsive width, not model performance.
 
-Fresh local contract experiments passed all 72 cases with zero provider calls.
-Final command results and outstanding limitations are recorded in `MEMORY.md`.
-Real-model quality, human relevance labels, private future holdout, provider alias
-stability, large-scale load and public deployment remain unverified by this task.
+The initial November29 delivery passed72 free contracts; that is historical
+implementation evidence. Use [the latest dated verification](verification-2026-12-17.md)
+for executed results and [eval-current.md](eval-current.md) for current definitions.
+Free contracts do not establish actual-model quality, independent human relevance,
+provider availability, production load or public deployment readiness.
 
 Design follows task-specific checks, representative edge/adversarial examples,
 component-level evaluation, frozen datasets and human calibration described in

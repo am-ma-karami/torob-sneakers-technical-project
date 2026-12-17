@@ -142,8 +142,8 @@ def test_soft_preference_scoring_and_missing_coverage_are_separate():
     heavy = score_product(doc(350), prefs, {}, 0, False)
     unknown = score_product(doc(), prefs, {}, 0, False)
     assert light["ranking_score"] > heavy["ranking_score"]
-    assert light["data_coverage"] < 1 and light["match_score"] < 100
-    assert unknown["match_score"] == 0 and unknown["data_coverage"] == 0
+    assert light["data_coverage"] < 1 and light["match_score"] == 100
+    assert unknown["match_score"] is None and unknown["data_coverage"] == 0
     assert score_product(doc(), Preferences(), {}, 0, False)["match_score"] is None
 
 

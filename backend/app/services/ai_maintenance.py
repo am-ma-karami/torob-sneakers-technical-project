@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.config import ROOT, get_settings
 from app.db.session import SessionLocal
 from app.embeddings.images import primary_photo
-from app.models.admin import AdminSession, LoginThrottle
+from app.models.admin import AdminSession, LoginThrottle, ProductFeedback, ProductOutcome
 from app.models.advisor import AdvisorSession
 from app.models.ai import AIBudget, AIJob, AIMetric, ProductImageVersion
 from app.models.catalog import Shoe
@@ -25,6 +25,8 @@ def cleanup(factory=SessionLocal, now=None, batch=100):
         if not session.scalar(text("SELECT pg_try_advisory_xact_lock(73921841)")):
             return deleted
         for model, key, condition in [
+            (ProductFeedback, ProductFeedback.id, ProductFeedback.created_at < now - timedelta(days=30)),
+            (ProductOutcome, ProductOutcome.id, ProductOutcome.created_at < now - timedelta(days=30)),
             (AdminSession, AdminSession.token_hash, AdminSession.expires_at <= now),
             (LoginThrottle, LoginThrottle.key, LoginThrottle.window_start <= now - timedelta(minutes=15)),
             (AdvisorSession, AdvisorSession.token_hash, AdvisorSession.expires_at <= now),

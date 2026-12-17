@@ -62,9 +62,11 @@ it("keeps a manually selected model until playback resumes", () => {
 it("respects reduced motion while leaving navigation enabled", () => {
   const media = window.matchMedia("test");
   vi.spyOn(window, "matchMedia").mockReturnValue({ ...media, matches: true });
-  mount();
+  const {container} = mount();
   tick(2500);
   expect(heading()).toBe("Model 0");
   fireEvent.click(screen.getByLabelText("کفش منتخب قبلی"));
   expect(heading()).toBe("Model 2");
+  expect(container.querySelectorAll(".home-shoe-poster")).toHaveLength(1);
+  expect(container.querySelector(".home-shoe-poster")).toHaveAttribute("alt", "Model 2");
 });

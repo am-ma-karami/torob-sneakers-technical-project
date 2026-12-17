@@ -11,6 +11,7 @@ from app.evaluations.grading import compare, compatibility
 from app.evaluations.schema import SCORE_VERSION
 from app.models.evaluations import EvaluationResult, EvaluationReview, EvaluationRun
 from app.repositories import evaluations as repository
+from app.services.buyer_reviews import summarize
 
 
 class EvalConflict(ValueError):
@@ -99,6 +100,7 @@ def detail(session, identifier, baseline_id=None):
         dict(case_id=r.case_id, trial=r.trial, scores=r.scores, note=r.note, updated_at=r.updated_at)
         for r in session.scalars(select(EvaluationReview).where(EvaluationReview.run_id == identifier))
     ]
+    data["buyer_review"] = summarize(data["reviews"], data["results"])
     candidates = list(
         session.scalars(
             select(EvaluationRun)

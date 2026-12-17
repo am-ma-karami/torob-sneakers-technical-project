@@ -237,17 +237,30 @@ def present_offer(offer: Offer, now: datetime | None = None, rates=None, quality
     from app.services.source_quality import source_quality
 
     seller_quality = present_quality(quality, offer.payload["url"], now)
-    fresh = bool(offer.checked_at and offer.expires_at and offer.expires_at > now)
+    fresh = bool(offer.checked_at and offer.expires_at and offer.checked_at <= now < offer.expires_at)
+    money = converted_price(offer.price, offer.currency, rates or {}, now)
+    shipping_at = offer.payload.get('shipping_checked_at')
+    try:
+        shipping_at = datetime.fromisoformat(shipping_at) if isinstance(shipping_at, str) else shipping_at
+        shipping_fresh = bool(shipping_at and now - timedelta(hours=24) <= shipping_at <= now)
+    except (ValueError,TypeError):
+        shipping_fresh = False
+    shipping = offer.payload.get('shipping_cost_toman')
+    total = (money['price_toman'] + shipping if fresh and shipping_fresh
+             and offer.payload.get('shipping_scope') == 'nationwide'
+             and money['price_toman'] is not None and not (money.get('conversion') or {}).get('stale')
+             and type(shipping) is int else None)
     return OfferResponse.model_validate(
         dict(
             offer.payload,
             availability=offer.availability if fresh else "unknown",
             observed_availability=offer.availability,
-            freshness="fresh" if fresh else "expired" if offer.checked_at else "unknown",
+            freshness="fresh" if fresh else "expired" if offer.checked_at and offer.checked_at <= now else "unknown",
             checked_at=offer.checked_at,
             expires_at=offer.expires_at,
             quality=seller_quality,
             source_quality=source_quality(offer, brand, seller_quality, today=now.date()),
-            **converted_price(offer.price, offer.currency, rates or {}, now),
+            total_price_toman=total,
+            **money,
         )
     ).model_dump(mode="json")

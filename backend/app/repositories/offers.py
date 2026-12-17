@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import and_, case, func, not_, or_, select
 
 from app.core.config import get_settings
+from app.core.offer_quality import reviewed_declaration
 from app.models.catalog import Offer, Shoe
 from app.repositories.offer_quality import latest_evidence
 from app.schemas.offers import OffersQuery
@@ -14,7 +15,8 @@ from app.services.offers import present_offer
 
 def offer_conditions(query: OffersQuery, now: datetime | None = None):
     now = now or datetime.now(timezone.utc)
-    fresh = and_(Offer.checked_at.is_not(None), Offer.expires_at.is_not(None), Offer.expires_at > now)
+    fresh = and_(Offer.checked_at.is_not(None), Offer.expires_at.is_not(None),
+                 Offer.checked_at <= now, Offer.expires_at > now)
     clauses: list[Any] = []
     for name in ("currency", "country", "retailer_id", "source", "variant_key", "market"):
         if (value := getattr(query, name)) is not None:
@@ -44,6 +46,18 @@ def offer_conditions(query: OffersQuery, now: datetime | None = None):
 def list_offers(session, shoe_id: int, query: OffersQuery):
     now = datetime.now(timezone.utc)
     where = [Offer.shoe_id == shoe_id, *offer_conditions(query, now)]
+    if query.seller_quality is not None:
+        # Classification is the existing deterministic source-evidence parser;
+        # only validated exact listing keys become the final SQL filter.
+        candidates=list(session.scalars(select(Offer).where(*where)))
+        evidence=latest_evidence(session,[o.key for o in candidates])
+        matching=[]
+        for offer in candidates:
+            claim=reviewed_declaration(evidence.get(offer.key),offer.payload.get('url',''),now)
+            category='unknown' if claim.get('stale') else claim['category']
+            if category==query.seller_quality:
+                matching.append(offer.key)
+        where.append(Offer.key.in_(matching))
     total = session.scalar(select(func.count()).select_from(Offer).where(*where)) or 0
     rates = rates_from_session(session)
     toman_price = case(

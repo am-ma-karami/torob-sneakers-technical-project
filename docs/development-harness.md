@@ -11,6 +11,9 @@ Run from the checkout root; no machine-specific absolute paths are required.
 | --- | --- |
 | `make setup` | Create missing venv, install locked Python/frontend dependencies; network required, never overwrites `.env` |
 | `make doctor` | Read-only configuration/dependency/asset diagnostics, zero AI/network requests |
+| `make db-start`, `make db-stop` | Database-only Docker preview with persistent volume and loopback port; native PG users keep their existing cluster |
+| `make db-backup`, `make db-verify`, `make db-restore` | Private full snapshots and explicit empty-target recovery; see [database operations](database-operations.md) |
+| `make test-database-tools` | Isolated backup/restore guard tests, no DB/provider needed; also collected by default pytest |
 | `make doctor-db` | Additionally read the configured DB/head/catalog; no migration/import |
 | `make dataset-quality` | Read-only Iranian source populations/refresh priorities/model counts; no source fetch, model call, import or embedding write |
 | `make refresh-store-prices ARGS='...'` | Bounded existing-listing source fetch; dry run by default, explicit `--apply`; new private `.local` output required; `--repeat-hours` optionally runs a local due-only process; see [commerce operations](commerce-data-2026-12-07.md) |
@@ -24,7 +27,8 @@ Run from the checkout root; no machine-specific absolute paths are required.
 | `make test` | Backend/service/unit tests and frontend unit tests; no browser/live model dependency |
 | `make test-e2e ARGS='--project=desktop --project=mobile --trace=off'` | Separate loopback browser tests; requires local fixture services; `@live` excluded |
 | `make build` | TypeScript/Vite production assets |
-| `make eval-offline` | Free persisted contract eval; refuses occupied queue, executes only its own contract run |
+| `make eval-offline` | Free regression contract eval; recovers expired leases without resuming paid work, refuses active queues, executes only its own contract run |
+| `make eval-offline-all` | All current free contracts, including development/holdout; no paid targets. CI runs this full scope. |
 | `make eval-live` | Prints protected admin URL; creates no run. Operator selects live/cap/profile in panel |
 | `make check` | Architecture, secrets, lint, unit/service tests and build; browser/eval kept explicit |
 

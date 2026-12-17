@@ -12,6 +12,15 @@ from app.services import evaluations
 from sqlalchemy.orm import sessionmaker
 
 
+def summary_row(case, *, status="pass", trial=1, **values):
+    checks = {criterion.id: True for criterion in case.rubric.criteria}
+    checks["rubric_integrity"] = True
+    if status == "fail":
+        checks[case.rubric.criteria[0].id] = False
+    return dict(case_id=case.id, trial=trial, status=status, elapsed_ms=values.pop("elapsed_ms", 1),
+                usage=values.pop("usage", {}), checks=checks if status != "error" else {}, **values)
+
+
 @pytest.fixture
 def operator(client, store):
     create_user(store[0], "eval-admin", "synthetic-test-password")
@@ -106,11 +115,11 @@ def test_public_cannot_read_evaluations(client):
 
 def test_skips_and_critical_failures_cannot_be_averaged_away():
     cases = select_cases(load_suite(), "contract", "smoke")[:2]
-    result = summarize([dict(case_id=cases[0].id, status="pass", elapsed_ms=1, usage={})], cases, 1)
+    result = summarize([summary_row(cases[0])], cases, 1)
     assert result["gate"] == "incomplete" and result["coverage"] == 0.5
     result = summarize(
         [
-            dict(case_id=c.id, status="fail" if i == 0 else "pass", elapsed_ms=1, usage={})
+            summary_row(c, status="fail" if i == 0 else "pass")
             for i, c in enumerate(cases)
         ],
         cases,
@@ -217,11 +226,13 @@ def test_human_review_is_separate_from_automatic_grade(operator, store):
     data = evaluations.detail(store[0], created["id"])
     result = data["results"][0]
     path = f"/api/admin/evaluations/runs/{created['id']}/reviews/{result['case_id']}/1"
-    body = dict(verdict="reject", relevance=1, faithfulness=2, helpfulness=1, note="Synthetic test review")
+    body = dict(verdict="reject", relevance=1, faithfulness=2, helpfulness=1, note="Synthetic test review", top3_relevant=False, buyable=None, within_three_questions=True)
     assert client.post(path, json=body).status_code == 403
     assert client.post(path, json=body, headers={"X-CSRF-Token": csrf}).status_code == 204
     updated = client.get("/api/admin/evaluations/runs/" + created["id"]).json()
     assert updated["reviews"][0]["scores"]["verdict"] == "reject"
+    assert updated["buyer_review"]["metrics"]["top3_relevant"]["rate"] == 0
+    assert updated["buyer_review"]["metrics"]["buyable"]["rate"] is None
     assert updated["summary"]["gate"] == data["summary"]["gate"]
 
 
@@ -320,8 +331,8 @@ def test_primary_score_is_task_balanced_and_never_green_when_incomplete():
     cases = [c for c in load_suite().cases if c.task == "intent"][:2]
     cases += [next(c for c in load_suite().cases if c.task == "pipeline")]
     rows = [
-        dict(
-            case_id=c.id,
+        summary_row(
+            c,
             status="pass" if c.task == "intent" else "fail",
             elapsed_ms=100,
             actual={"timing": {"target_ms": 90, "grading_ms": 10}},
@@ -529,7 +540,7 @@ def test_only_declared_exact_preference_alternatives_are_accepted():
 
 def test_a_single_target_error_blocks_an_otherwise_high_quality_run():
     cases = select_cases(load_suite(), 'live', 'all')
-    rows = [dict(case_id=c.id, trial=1, status='error' if c.id == 'intent_hiking_size' else 'pass',
+    rows = [summary_row(c, trial=1, status='error' if c.id == 'intent_hiking_size' else 'pass',
                  elapsed_ms=1, actual={}, usage={}) for c in cases]
     result = summarize(rows, cases, 1)
     assert result['quality_score'] > 90
@@ -544,7 +555,7 @@ def test_paraphrases_do_not_dilute_a_failing_semantic_family():
         c.id = f'synthetic_case_{i}'
         c.family = 'many_easy_phrasings' if i < 20 else 'different_difficult_meaning'
         c.severity = 'quality'
-    rows = [dict(case_id=c.id, trial=1, status='pass' if i < 20 else 'fail',
+    rows = [summary_row(c, trial=1, status='pass' if i < 20 else 'fail',
                  elapsed_ms=1, actual={}, usage={}) for i,c in enumerate(cases)]
     result = summarize(rows, cases, 1)
     assert result['quality_score'] == 50
@@ -566,7 +577,7 @@ def test_soft_brand_gold_rejects_mandatory_brand_and_dropped_meaning():
 def test_v6_has_language_controls_and_a_full_run_fits_the_explicit_budget():
     from collections import defaultdict
     suite = load_suite()
-    assert suite.version == 'rad-shoe-eval-v6.9'
+    assert suite.version == 'rad-shoe-eval-v6.10'
     live = select_cases(suite,'live','all')
     assert len(live) > 84 and sum(c.max_calls for c in live) <= 160
     assert {'inverse_weight','orthography','soft_brand','numeric_boundary','purchase_size','followup'} <= {
@@ -583,7 +594,7 @@ def test_repeated_case_needs_all_trials_and_family_gate_is_not_rounded():
     from copy import deepcopy
     c = deepcopy(next(c for c in load_suite().cases if c.task=='intent'))
     c.severity = 'quality'
-    rows = [dict(case_id=c.id, trial=i, status=status, elapsed_ms=1, actual={},usage={})
+    rows = [summary_row(c, trial=i, status=status, elapsed_ms=1, actual={},usage={})
             for i,status in enumerate(['pass','fail','pass'],1)]
     result = summarize(rows,[c],3)
     assert result['quality_score'] == 0 and result['gate'] == 'fail'

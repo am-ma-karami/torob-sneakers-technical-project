@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.admin_auth import validate_origin
 from app.core.config import get_settings
 from app.db.session import get_session
+from app.models.advisor import AdvisorSession
 from app.schemas.advisor import AdvisorTurn
 from app.services import advisor
 from app.services.advisor_graph import InvalidTurn
@@ -36,7 +37,17 @@ def advance(body: AdvisorTurn, request: Request, response: Response, session: Da
     try:
         from app.services.ai_runtime import request_scope
         with request_scope(session, request):
-            return advisor.turn(session, request.cookies.get(advisor.COOKIE), body)
+            from time import monotonic
+
+            from app.services.product_metrics import record
+            started=monotonic()
+            result=advisor.turn(session, request.cookies.get(advisor.COOKIE), body)
+            state=session.get(AdvisorSession,advisor.token_hash(request.cookies.get(advisor.COOKIE)))
+            record(session,request,response,(result.get('result') or {}).get('items',[]),kind='advisor',
+                   duration_ms=(monotonic()-started)*1000,operation=str(body.request_id)+str(advisor.token_hash(request.cookies.get(advisor.COOKIE))),
+                   outcome='result' if result.get('phase')=='results' else 'clarification',
+                   clarification_count=state.state.get('clarification_count') if state else None)
+            return result
     except advisor.AdvisorRecovery as error:
         session.rollback()
         return JSONResponse({"error": {"code": "advisor_operation_" + error.status,

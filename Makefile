@@ -1,6 +1,6 @@
 PYTHON := .venv/bin/python
 export PYTHONPATH := backend
-.PHONY: setup migrate import backend frontend test test-backend test-frontend test-e2e lint build architecture secrets doctor doctor-db health eval-offline eval-live check rates import-stores embeddings embeddings-status
+.PHONY: setup migrate import backend frontend test test-backend test-frontend test-e2e lint build architecture secrets doctor doctor-db health eval-offline eval-offline-all eval-live check rates import-stores embeddings embeddings-status
 .PHONY: dataset-quality verify-retrieval
 verify-retrieval:
 	HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 $(PYTHON) scripts/verify_retrieval.py --encoders
@@ -47,6 +47,8 @@ build:
 	npm --prefix frontend run build
 eval-offline:
 	$(PYTHON) -m app.evaluations --profile regression --output .local/evals/contract.json
+eval-offline-all:
+	$(PYTHON) -m app.evaluations --profile all --output .local/evals/contract-all.json
 eval-live:
 	@echo 'Open http://127.0.0.1:5173/admin?section=evals and explicitly choose live mode and a call cap. No API called by this command.'
 check: architecture secrets lint test build
@@ -73,3 +75,28 @@ semantic-export:
 # Read-only verified HTTPS checks, never login or model inference.
 release-smoke:
 	$(PYTHON) scripts/release_smoke.py $(ARGS)
+
+.PHONY: db-start db-stop db-backup db-verify db-restore test-database-tools
+db-start:
+	docker compose -f compose.database.yaml up -d --wait db
+db-stop:
+	docker compose -f compose.database.yaml stop db
+db-backup:
+	$(PYTHON) scripts/database.py backup $(ARGS)
+db-verify:
+	$(PYTHON) scripts/database.py verify "$(BUNDLE)"
+# Explicit private target file and --confirm-empty are required by the CLI.
+db-restore:
+	$(PYTHON) scripts/database.py restore "$(BUNDLE)" --target-env-file "$(TARGET_ENV)" --confirm-empty
+test-database-tools:
+	$(PYTHON) -m pytest -q scripts/tests/test_database.py
+
+.PHONY: operations-run operations-status operations-install-macos eval-reference
+operations-run:
+	$(PYTHON) scripts/operations.py run
+operations-status:
+	$(PYTHON) scripts/operations.py status
+operations-install-macos:
+	$(PYTHON) scripts/operations.py install-macos
+eval-reference:
+	$(PYTHON) scripts/eval_reference.py --check

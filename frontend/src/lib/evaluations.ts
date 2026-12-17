@@ -146,6 +146,19 @@ export type EvalRun = {
   finished_at: string | null;
 };
 export type EvalDetail = EvalRun & {
+  buyer_review?: {
+    reviewed_trials: number;
+    completed_trials: number;
+    metrics: Record<
+      string,
+      {
+        success: number;
+        reviewed: number;
+        rate: number | null;
+        disagreements: number;
+      }
+    >;
+  };
   suite_snapshot: EvalCase[];
   results: EvalResult[];
   reviews: {

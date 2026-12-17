@@ -4,8 +4,8 @@ from copy import deepcopy
 
 from sqlalchemy import select
 
-from app.evaluations.grading import equal_fields, field_metrics, grounded_checks, intent_checks
-from app.models.catalog import Measurement, Shoe
+from app.evaluations.grading import equal_fields, equivalent, field_metrics, grounded_checks, intent_checks
+from app.models.catalog import Measurement, Offer, Shoe
 from app.repositories import recommendations as repository
 from app.schemas.rag import FollowupDecision
 from app.schemas.search import HardFilters, SearchIntent, SearchRequest
@@ -108,7 +108,7 @@ def _execute(case, session):
     if case.task in {"quality_evidence", "quality_hypothesis"}:
         from app.evaluations.quality import evaluate
         actual = evaluate(case.task, inp)
-        return {key: actual[key] == value for key, value in expected.items()}, actual
+        return {key: equivalent(actual[key], value) for key, value in expected.items()}, actual
     if case.task == "guidance":
         c = advisor_graph.initial_state(guided=True)
         c.update(deepcopy(inp["state"]))
@@ -117,7 +117,7 @@ def _execute(case, session):
             c = advisor_graph.decide(dict(conversation=c))["conversation"]
         actual = dict(phase=c["phase"], question_count=c["clarification_count"],
                       question_present=c["question"] is not None, requirements_preserved=c["intent"] == before)
-        return {key: actual[key] == value for key, value in expected.items()}, actual
+        return {key: equivalent(actual[key], value) for key, value in expected.items()}, actual
     if case.task == "price_context":
         from datetime import datetime
         from decimal import Decimal
@@ -135,7 +135,7 @@ def _execute(case, session):
             for currency, data in inp['rates'].items()}
         actual = compare_prices(price_row(inp['target']), [price_row(r) for r in inp['references']], rates,
                                 datetime.fromisoformat(inp['now']))
-        return {key: actual[key] == value for key, value in expected.items()}, actual
+        return {key: equivalent(actual[key], value) for key, value in expected.items()}, actual
     if case.task == "source":
         from datetime import datetime
         from decimal import Decimal
@@ -146,7 +146,13 @@ def _execute(case, session):
         values["price"] = Decimal(values["price"]) if values["price"] is not None else None
         for key in ("checked_at", "expires_at"):
             values[key] = datetime.fromisoformat(values[key]) if values[key] else None
-        actual = assess(SimpleNamespace(**values), datetime.fromisoformat(inp["now"]))
+        offer = SimpleNamespace(**values)
+        now = datetime.fromisoformat(inp["now"])
+        if inp.get("execution") == "presentation":
+            from app.services.offers import present_offer
+            actual = present_offer(Offer(**values), now)
+            return {key: equivalent(actual[key], value) for key, value in expected.items()}, actual
+        actual = assess(offer, now)
         return {key: type(actual[key]) is type(value) and actual[key] == value for key, value in expected.items()}, actual
     brands = tuple(repository.known_brands(session))
     task = case.task

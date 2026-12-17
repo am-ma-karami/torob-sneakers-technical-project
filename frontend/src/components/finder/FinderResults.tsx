@@ -1,3 +1,4 @@
+import { ProductFeedback } from "../ProductFeedback";
 import type { Summary } from "../../lib/types";
 import { formatNumber } from "../../lib/format";
 import { ShoeCard } from "../ShoeCard";
@@ -194,12 +195,19 @@ export function FinderResults({
                           shoe.match_score >= 0 &&
                           shoe.match_score <= 100 && (
                             <strong>
-                              امتیاز ترجیح‌ها{" "}
+                              تطبیق با معیارهای دارای داده{" "}
                               <bdi dir="ltr">
                                 {formatNumber(shoe.match_score)} / 100
                               </bdi>
                             </strong>
                           )}
+                        {typeof shoe.data_coverage === "number" && (
+                          <small>
+                            پوشش اطلاعات{" "}
+                            {formatNumber(Math.round(shoe.data_coverage * 100))}{" "}
+                            درصد · امتیاز بالا با پوشش کم، نتیجهٔ قطعی نیست.
+                          </small>
+                        )}
                       </div>
                       {data.mode !== "advanced" && (
                         <>
@@ -222,9 +230,14 @@ export function FinderResults({
               ))}
             </div>
             {!!data.items.length && (
+              <ProductFeedback
+                key={data.items.map((s) => s.shoe_id).join(":")}
+              />
+            )}
+            {!!data.items.length && (
               <p className="fine-print">
-                امتیاز ترجیح‌ها بر پایهٔ داده‌هاست؛ احتمال راحتی یا تناسب پا
-                نیست.
+                تطبیق با معیارهای دارای داده بر پایهٔ داده‌هاست؛ احتمال راحتی یا
+                تناسب پا نیست.
               </p>
             )}
             {data.status === "no_matches" && (

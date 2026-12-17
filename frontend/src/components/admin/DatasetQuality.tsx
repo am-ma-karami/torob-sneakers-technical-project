@@ -1,3 +1,4 @@
+import { BuyingPilot, type Pilot } from "./BuyingPilot";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Database, RefreshCw } from "lucide-react";
@@ -37,6 +38,19 @@ type DatasetReport = {
     semantic_text: { model: string };
     appearance_and_text_fallback: { model: string };
   };
+  buying_health?: {
+    priority_models: number;
+    priority_fresh: number;
+    target_ratio: number;
+    alerts: { code: string; severity: string; message: string }[];
+  };
+  maintenance?: {
+    status: string;
+    backup_status: string;
+    backup_verified_at?: string;
+    updated_observations?: number;
+  };
+  buying_pilot?: Pilot;
   catalog_health?: CatalogHealth;
 };
 
@@ -74,6 +88,25 @@ export function DatasetQuality() {
       ) : (
         data && (
           <>
+            {data.buying_health && (
+              <div className="admin-definition">
+                <strong>
+                  مدل‌های اولویت‌دار با مشاهدهٔ تازه{" "}
+                  {n(data.buying_health.priority_fresh)} /{" "}
+                  {n(data.buying_health.priority_models)}
+                </strong>
+                <p>
+                  هدف عملیاتی اولیه، پوشش 80 درصد از 20 مدل دارای بالاترین
+                  امتیاز کاتالوگ است. این انتخاب، آمار تقاضای واقعی نیست.
+                </p>
+                {data.buying_health.alerts.map((a) => (
+                  <p role="alert" key={a.code}>
+                    {a.message}
+                  </p>
+                ))}
+              </div>
+            )}
+            {data.buying_pilot && <BuyingPilot pilot={data.buying_pilot} />}
             <div className="admin-stats" aria-label="پوشش مدل‌ها">
               {[
                 ["مدل‌های کاتالوگ", data.totals.catalog_models],
@@ -91,6 +124,29 @@ export function DatasetQuality() {
                 </div>
               ))}
             </div>
+            {data.maintenance && (
+              <p className="admin-definition">
+                نگهداری محلی{" "}
+                {(
+                  {
+                    completed: "موفق",
+                    degraded: "نیازمند بررسی",
+                    overdue: "عقب‌افتاده",
+                    not_run: "هنوز اجرا نشده",
+                    invalid_status: "وضعیت قابل خواندن نیست",
+                  } as Record<string, string>
+                )[data.maintenance.status] ?? "در حال بررسی"}{" "}
+                · بررسی بکاپ{" "}
+                {(
+                  {
+                    fresh: "تازه",
+                    stale: "قدیمی",
+                    unknown: "نامشخص",
+                  } as Record<string, string>
+                )[data.maintenance.backup_status] ?? "نامشخص"}{" "}
+                · این وضعیت فقط متعلق به همین میزبان است.
+              </p>
+            )}
             <p className="admin-definition">
               «مشاهدهٔ معتبر خرید» یعنی لینک مجازِ محصول مشخص، هویت بررسی‌شده،
               قیمت مثبت به ریال یا تومان و گزارش موجودیِ منقضی‌نشده. این عدد

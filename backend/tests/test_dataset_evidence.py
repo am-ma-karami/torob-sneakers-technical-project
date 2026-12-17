@@ -107,7 +107,7 @@ def test_new_suite_preserves_historical_gold_exactly():
     new=json.loads((root/'shoe-v6.2.json').read_text())['cases']
     assert new[:len(old)]==old and len(new)==len(old)+20
     current=load_suite()
-    assert len(current.cases)==len(new)+70
+    assert len(current.cases)==len(new)+73
 
 
 def test_dataset_admin_endpoint_requires_auth_and_does_not_bill(client, store):

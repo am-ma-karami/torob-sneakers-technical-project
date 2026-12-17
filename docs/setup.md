@@ -2,6 +2,15 @@
 
 Use Python 3.11+, Node 22.12+ and PostgreSQL with `pg_trgm` and `vector` (pgvector). Install the server extension before migration 005; the Python pgvector package alone is insufficient. Keep all development inside this repository. Dependency versions are locked in `requirements.lock` and `frontend/package-lock.json`; optional local CLIP inference uses `requirements-embeddings.lock`. Native/system libraries and container image minor tags can still change; pin image digests for release-grade reproducibility. See [embedding setup and refresh](embeddings.md).
 
+## Existing collected database on another computer
+
+For the current catalog, collected seller evidence/history, evaluations and stored
+embeddings, follow [database persistence and transfer](database-operations.md).
+Git pull contains no live database. Use a private full backup/restore or a shared
+private PostgreSQL server. Do not re-import raw JSON to reconstruct collected data.
+A fresh database-only Docker preview is available with `make db-start`;
+`make db-backup` and `make db-restore` handle safe transfer.
+
 ## Data provision
 
 Obtain the prepared dataset from its provider. The raw dataset is intentionally not in Git. All 13 original filenames are specifically ignored, including archives, compact CSV, JSON and audit files. Copy files without modifying the originals:

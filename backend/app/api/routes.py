@@ -69,10 +69,16 @@ def hybrid_search(request_body: "SearchRequest", repo: Repo, response: Response,
     validate_origin(request)
     require_safe_context(request_body.q)
     response.headers["Cache-Control"] = "no-store"
+    from time import monotonic
+
     from app.services.ai_identity import search_owner
     from app.services.ai_runtime import request_scope
+    from app.services.product_metrics import record
+    started=monotonic()
     with request_scope(repo.session, request):
-        return search(repo.session, request_body, owner=search_owner(request, response))
+        result=search(repo.session, request_body, owner=search_owner(request, response))
+    record(repo.session,request,response,result.get('items',[]),kind='search',duration_ms=(monotonic()-started)*1000)
+    return result
 
 
 @router.get("/taxonomy")

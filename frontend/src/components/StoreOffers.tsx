@@ -1,3 +1,4 @@
+import { ProductFeedback } from "./ProductFeedback";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpLeft, Globe2, Store } from "lucide-react";
@@ -40,6 +41,7 @@ export function StoreOffers({
   initialMarket = "all",
   initialPage = 1,
   focusOfferKey,
+  variants = [],
 }: {
   slug: string;
   qualitySummary?: QualitySummary;
@@ -47,13 +49,27 @@ export function StoreOffers({
   initialMarket?: "all" | "iran" | "foreign";
   initialPage?: number;
   focusOfferKey?: string;
+  variants?: { key: string; name: string }[];
 }) {
   const [market, setMarket] = useState<"all" | "iran" | "foreign">(
     initialMarket,
   );
+  const [quality, setQuality] = useState("");
+  const [size, setSize] = useState("");
+  const [variant, setVariant] = useState("");
+  const [onlyFresh, setOnlyFresh] = useState(false);
   const [page, setPage] = useState(initialPage);
   const query = useQuery({
-    queryKey: ["store-offers", slug, market, page],
+    queryKey: [
+      "store-offers",
+      slug,
+      market,
+      page,
+      size,
+      variant,
+      onlyFresh,
+      quality,
+    ],
     queryFn: ({ signal }) => {
       const params = new URLSearchParams({
         source: "ShoeStoreLinks",
@@ -62,6 +78,16 @@ export function StoreOffers({
         page: String(page),
       });
       if (market !== "all") params.set("market", market);
+      if (size) {
+        params.set("size", size);
+        params.set("size_system", "EU");
+      }
+      if (variant) params.set("variant_key", variant);
+      if (quality) params.set("seller_quality", quality);
+      if (onlyFresh) {
+        params.set("fresh_only", "true");
+        params.set("availability", "in_stock");
+      }
       return api<StoreOffersResult>(`/shoes/${slug}/offers?${params}`, signal);
     },
   });
@@ -99,10 +125,80 @@ export function StoreOffers({
           </span>
           <h2 id="stores-title">قیمت و فروشگاه‌ها</h2>
           <p className="fine-print">
-            همهٔ قیمت‌ها به تومان هستند. رنگ و سایز را در فروشگاه بررسی کن.
+            قیمت‌ها به تومان و بدون هزینهٔ ارسال‌اند، مگر جمع با ارسال صریحاً
+            نوشته شده باشد. رنگ و سایز را با فروشگاه تطبیق بده.
+          </p>
+          <p className="fine-print">
+            در ترتیب خرید، تازگی اطلاعات و قیمت ملاک‌اند؛ جایگاه پولی در این
+            فهرست تعریف نشده است.
           </p>
         </div>
         <span className="store-price-unit">تومان</span>
+      </div>
+      <p className="fine-print">
+        اندازه‌ها و آزمایش‌های فنی مربوط به مدل مرجع‌اند؛ عملکرد نسخهٔ مستر یا
+        های‌کپی همان فروشگاه تأیید نشده است.
+      </p>
+      <div className="store-purchase-filters">
+        <label>
+          کیفیت به گفتهٔ فروشنده
+          <select
+            value={quality}
+            onChange={(e) => {
+              setQuality(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">همه</option>
+            <option value="original">اصل، به گفتهٔ فروشنده</option>
+            <option value="master_quality">مستر، به گفتهٔ فروشنده</option>
+            <option value="high_copy">های‌کپی، به گفتهٔ فروشنده</option>
+            <option value="unknown">نامشخص</option>
+          </select>
+        </label>
+        <label>
+          سایز اروپایی
+          <input
+            aria-label="سایز اروپایی"
+            value={size}
+            maxLength={8}
+            placeholder="مثلاً 42"
+            onChange={(e) => {
+              setSize(latinDigits(e.target.value.trim()));
+              setPage(1);
+            }}
+          />
+        </label>
+        {variants.length > 0 && (
+          <label>
+            رنگ و نسخه
+            <select
+              value={variant}
+              onChange={(e) => {
+                setVariant(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">همهٔ نسخه‌ها</option>
+              {variants.map((v) => (
+                <option key={v.key} value={v.key}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          <input
+            type="checkbox"
+            checked={onlyFresh}
+            onChange={(e) => {
+              setOnlyFresh(e.target.checked);
+              setPage(1);
+            }}
+          />
+          فقط موجودی تازه
+        </label>
       </div>
       {!evidence && qualitySummary && (
         <QualityEvidenceSummary
@@ -268,6 +364,16 @@ export function StoreOffers({
                     : "مشاهده در فروشگاه"}
                   <ArrowUpLeft size={16} aria-hidden="true" />
                 </a>
+                {offer.total_price_toman != null && (
+                  <p className="fine-print">
+                    قیمت با ارسال سراسری {formatNumber(offer.total_price_toman)}{" "}
+                    تومان
+                  </p>
+                )}
+                <ProductFeedback
+                  shoeId={data.shoe_id ?? undefined}
+                  offerKey={offer.key}
+                />
                 {evidence ? (
                   <OfferQuality
                     key={`${offer.key}:${offer.checked_at || ""}`}

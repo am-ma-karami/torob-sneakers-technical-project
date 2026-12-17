@@ -74,7 +74,17 @@ class PriceQualityHypothesis(BaseModel):
     message: str = "برآورد احتمالی از اختلاف قیمت است؛ تخفیف یا تفاوت کالا هم ممکن است. مستر و های‌کپی از قیمت قابل تفکیک نیستند."
 
 
+class PriceCalibration(BaseModel):
+    status: Literal["uncalibrated"] = "uncalibrated"
+    labeled_samples: Literal[0] = 0
+    low_ratio: float = 0.5
+    high_ratio: float = 1.5
+    policy: Literal["price-discrepancy-engineering-v1"] = "price-discrepancy-engineering-v1"
+    interpretation: str = "آستانهٔ مهندسی اختلاف قیمت؛ دقت تشخیص اصالت اندازه‌گیری نشده است."
+
+
 class PriceComparison(BaseModel):
+    calibration: PriceCalibration = Field(default_factory=PriceCalibration)
     quality_hypothesis: PriceQualityHypothesis | None = None
     status: Literal["available", "insufficient_data"]
     basis: Literal["observed-foreign-price-median-v1", "observed-foreign-price-median-v2"]

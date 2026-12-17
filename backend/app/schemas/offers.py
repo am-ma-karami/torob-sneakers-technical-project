@@ -57,6 +57,12 @@ class VariantResponse(BaseModel):
 
 class OfferInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    shipping_cost_toman: int | None = Field(default=None, ge=0, le=1000000000)
+    shipping_checked_at: AwareDatetime | None = None
+    shipping_scope: Literal["nationwide", "destination_specific", "unknown"] = "unknown"
+    return_policy_url: str | None = Field(default=None, max_length=8192)
+    return_window_days: int | None = Field(default=None, ge=0, le=365)
+    delivery_days_max: int | None = Field(default=None, ge=0, le=365)
     source: str = Field(min_length=1, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
     external_id: str = Field(min_length=1, max_length=2048)
     source_product_id: str = Field(min_length=1, max_length=240)
@@ -104,6 +110,10 @@ class OfferInput(BaseModel):
     def validate_offer(self):
         json.dumps([self.sizes_available_raw, self.available_widths_raw], allow_nan=False)
         retailer_url(self.url, self.source, self.retailer_id)
+        if self.return_policy_url:
+            retailer_url(self.return_policy_url, self.source, self.retailer_id)
+        if self.shipping_checked_at and self.shipping_checked_at > datetime.now(timezone.utc) + timedelta(minutes=5):
+            raise ValueError("Shipping observation cannot be in the future")
         inventory: dict[tuple[str, str, str], StockItem] = {}
         for item in self.inventory:
             identity = (item.size_system, item.size, item.width or "")
@@ -164,6 +174,8 @@ class ConversionResponse(BaseModel):
 
 
 class OfferResponse(OfferInput):
+    total_price_toman: int | None = None
+    specification_scope: Literal["reference_model_not_listing_verified"] = "reference_model_not_listing_verified"
     source_quality: SourceQuality = Field(default_factory=SourceQuality)
     quality: SellerQuality = Field(default_factory=SellerQuality)
     price_comparison: PriceComparison | None = None
@@ -175,6 +187,7 @@ class OfferResponse(OfferInput):
 
 
 class OffersQuery(BaseModel):
+    seller_quality: Literal["original", "master_quality", "high_copy", "unknown"] | None = None
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     currency: Currency | None = None
     country: Country | None = None
@@ -210,6 +223,7 @@ class OffersQuery(BaseModel):
 
 
 class OffersResponse(BaseModel):
+    commercial_policy: Literal["organic_no_paid_placement_v1"] = "organic_no_paid_placement_v1"
     shoe_id: int | None = None
     items: list[OfferResponse]
     total: int

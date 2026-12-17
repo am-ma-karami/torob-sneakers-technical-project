@@ -280,15 +280,22 @@ test("late product data keeps hero geometry and missing measurements remain unkn
         delete shoe.metrics[key];
     await route.fulfill({ response, json: data });
   });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  const before = (await page.locator(".home-quick-start").boundingBox())!.y;
-  release();
-  await expect(page.locator(".home-shoe-info h2")).toHaveText(names[0]);
-  const after = (await page.locator(".home-quick-start").boundingBox())!.y;
-  expect(Math.abs(after - before)).toBeLessThan(2);
-  await page.locator(".home-comparison-slot").scrollIntoViewIfNeeded();
-  await expect(page.locator(".home-compare-table tbody td")).toHaveText(
-    Array(6).fill("ثبت نشده"),
-  );
+  try {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const before = (await page.locator(".home-quick-start").boundingBox())!.y;
+    release();
+    await expect(page.locator(".home-shoe-info h2")).toHaveText(names[0]);
+    const after = (await page.locator(".home-quick-start").boundingBox())!.y;
+    expect(Math.abs(after - before)).toBeLessThan(2);
+    await page.locator(".home-comparison-slot").scrollIntoViewIfNeeded();
+    await expect(page.locator(".home-compare-table tbody td")).toHaveText(
+      Array(6).fill("ثبت نشده"),
+    );
+  } finally {
+    release();
+    // Drain both StrictMode fetches before closing the page; a late route callback
+    // must not fail the next test or skip an unrelated file.
+    await page.unrouteAll({ behavior: "wait" });
+  }
 });

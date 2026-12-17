@@ -1,0 +1,23 @@
+# Database-only local development. Same project/service/volume identity as compose.yaml.
+# Usage: docker compose -f compose.database.yaml up -d --wait db
+# Does not require frontend secrets or model weights. Never reinitialize an existing volume.
+name: rad-shoes
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_DB: rad
+      POSTGRES_USER: rad
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a private POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${RAD_DATABASE_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U rad -d rad"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+volumes:
+  postgres_data:

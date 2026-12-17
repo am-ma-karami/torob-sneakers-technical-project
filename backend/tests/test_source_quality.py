@@ -1,5 +1,5 @@
 """Manually authored source-quality decisions; geography never proves authenticity."""
-from datetime import date
+from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -58,7 +58,7 @@ def test_review_expiry_and_model_listing_abstain():
 
 def test_api_uses_canonical_brand_and_keeps_source_estimate_separate(client, store, monkeypatch):
     # Keep this API fixture fresh independently of calendar time; expiry has its own fixed-date gold.
-    monkeypatch.setattr("app.services.source_quality.REVIEWED", date.today())
+    monkeypatch.setattr("app.services.source_quality.REVIEWED", datetime.now(timezone.utc).date())
     session = store[0]
     from app.schemas.offers import OfferInput
     from app.services.offers import map_product, refresh_offers

@@ -6,10 +6,11 @@ from math import isfinite
 from statistics import median
 from urllib.parse import urlsplit
 
-from app.schemas.offer_quality import PriceQualityHypothesis
+from app.schemas.offer_quality import PriceCalibration, PriceQualityHypothesis
 from app.services.exchange_rates import converted_price, rates_from_session
 
 VERSION = "observed-foreign-price-median-v2"
+PRICE_POLICY = PriceCalibration()
 
 
 def store_group(row):
@@ -65,6 +66,7 @@ def price_comparisons(session, offers, *, now, rates):
 
 def compare_prices(target, references, rates, now, *, convert=converted_price):
     result: dict = dict(
+        calibration=PRICE_POLICY.model_dump(),
         status="insufficient_data",
         basis=VERSION,
         quality_category="unknown",
@@ -152,9 +154,9 @@ def compare_prices(target, references, rates, now, *, convert=converted_price):
     ratio = local / center
     signal = (
         "far_below_reference"
-        if ratio < 0.5
+        if ratio < PRICE_POLICY.low_ratio
         else "above_reference_range"
-        if ratio > 1.5
+        if ratio > PRICE_POLICY.high_ratio
         else "within_reference_range"
     )
     message = {

@@ -1,0 +1,10 @@
+{
+  "version": "walking-everyday-pilot-v1",
+  "title": "پایلوت روزمره و پیاده‌روی",
+  "status": "hypothesis_not_demand_validated",
+  "categories": ["walking-shoes", "sneakers"],
+  "target_fresh_ratio": 0.9,
+  "target_fresh_retailers": 3,
+  "minimum_price_samples": 10,
+  "shoe_ids": [39564,40518,38614,40706,38618,40324,39362,40519,39906,40136,40747,35442,37629,40238,30842,40044,32423,37505,40731,24758,25437,25218,26610,24625,38176,25202,37293,24862,25004,35671]
+}

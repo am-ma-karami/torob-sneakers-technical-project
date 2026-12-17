@@ -119,6 +119,11 @@ export type Variant = {
   source_id: number;
 };
 export type Offer = {
+  total_price_toman?:number|null;
+  shipping_cost_toman?:number|null;
+  return_policy_url?:string|null;
+  return_window_days?:number|null;
+  delivery_days_max?:number|null;
   key: string;
   variant_key: string | null;
   retailer: string;

@@ -857,3 +857,16 @@
 .card-primary-link:hover .card-title {
   color: var(--accent);
 }
+
+.store-purchase-filters {display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-block:16px;}
+.store-purchase-filters label {display:flex;flex-direction:column;gap:6px;max-width:100%;font-size:12px;}
+.store-purchase-filters input:not([type=checkbox]), .store-purchase-filters select {min-height:44px;max-width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);}
+.store-purchase-filters label:has(input[type=checkbox]) {flex-direction:row;align-items:center;min-height:44px;}
+@media (max-width:600px) {.store-purchase-filters label {flex:1 1 140px;}.store-purchase-filters select {width:100%;}}
+
+.product-feedback {margin-block:10px;}
+.product-feedback [role=group] {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.product-feedback button,.product-feedback select {min-height:44px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);}
+.product-feedback summary {cursor:pointer;min-height:32px;}
+
+.buying-pilot {padding:16px;}

@@ -229,7 +229,7 @@ test("observability separates missing data, demo and handwritten gold; zero paid
   await availability.getByText("تعریف و معیار").click();
   await expect(availability.getByText("موفق ÷ معتبر")).toBeVisible();
   await page.getByRole("button", { name: "پیش‌نمایش با دادهٔ نمایشی" }).click();
-  await expect(page.getByRole("status")).toContainText("دادهٔ نمایشی و ساختگی");
+  await expect(page.locator(".obs-notice[role=status]")).toContainText("دادهٔ نمایشی و ساختگی");
   await expect(availability.getByText("نمونه ناکافی برای قضاوت")).toBeVisible();
   await page
     .getByRole("button", { name: `جزئیات مسیر ${traceId.slice(0, 12)}` })

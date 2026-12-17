@@ -196,3 +196,37 @@ describe("store prices in toman", () => {
     expect(screen.queryByText("0 تومان")).not.toBeInTheDocument();
   });
 });
+
+it("applies explicit EU size and fresh-stock constraints to store requests", async () => {
+  const fetcher = vi.fn(async (url: string) => ({
+    ok: !!url,
+    json: async () => result([domestic]),
+  }));
+  vi.stubGlobal("fetch", fetcher);
+  show();
+  await screen.findByText("فروشگاه ایرانی");
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "سایز اروپایی" }),
+    "۴۲",
+  );
+  await waitFor(() =>
+    expect(fetcher.mock.calls.at(-1)?.[0]).toContain("size=42"),
+  );
+  expect(fetcher.mock.calls.at(-1)?.[0]).toContain("size_system=EU");
+  await userEvent.click(
+    screen.getByRole("checkbox", { name: "فقط موجودی تازه" }),
+  );
+  await waitFor(() =>
+    expect(fetcher.mock.calls.at(-1)?.[0]).toContain("fresh_only=true"),
+  );
+  expect(fetcher.mock.calls.at(-1)?.[0]).toContain("availability=in_stock");
+  await userEvent.selectOptions(
+    screen.getByRole("combobox", { name: /کیفیت به گفتهٔ فروشنده/ }),
+    "master_quality",
+  );
+  await waitFor(() =>
+    expect(fetcher.mock.calls.at(-1)?.[0]).toContain(
+      "seller_quality=master_quality",
+    ),
+  );
+});

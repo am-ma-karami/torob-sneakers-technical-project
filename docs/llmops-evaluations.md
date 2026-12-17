@@ -1,15 +1,8 @@
 # RAD evaluation experiments
 
-Current default **v6.6 (2026-12-05)**:274 cases,162 free contracts and112 live
-cases (full predicted maximum121 provider calls). Evaluatorv6-outcome-contracts;
-score formula remains task-family-exact-v3. All consumed v6.1–v6.5 cases/splits are
-preserved. New golds explicitly check normalized retained fields/unsupported clauses,
-shopping language, the3-question budget and price-evidence boundaries. The panel
-includes a dataset card with input/gold examples and pending independent review.
-See [current shopping/verification delivery](shopping-readiness-2026-12-05.md):
-162/162 free; latest full live111/112 gateFAIL before final repair, then12/12
-focused v6.6 trials. There is no full passing v6.6 live run. Prior full/focused
-runs are retained individually, never stitched into a fictional full pass.
+The authoritative current version and counts are generated from the runtime dataset
+selector in [current eval reference](eval-current.md). CI checks this file for drift.
+Older version results below are historical evidence, not current release gates.
 
 The protected admin module is `/admin?section=evals`.
 This is a task-specific evaluation harness around the existing SQL/retrieval,
@@ -31,7 +24,7 @@ accuracy. Source/reference freezing and pending independent human review are exp
 Automatic evaluations are **contract-only and send no provider requests**. A live
 Metis run must be started by an authenticated admin using the panel's live mode
 and an explicit limit of 1–160 provider admissions. The panel defaults to the live
-regression suite; case/call counts are calculated from the selected version in the panel. The current v6.6 full all-profile run has112 cases and at most121 calls for one repetition. The live smoke
+regression suite; case/call counts are calculated from the selected version in the panel. Exact current full-run counts and maximum admissions are in [the generated reference](eval-current.md). The live smoke
 suite has 8 cases and a maximum prediction of 10 calls. Repetitions are 1–3; the
 budget applies to the entire run, not each case. A budget below the predicted
 maximum is allowed and visibly warns that coverage may be incomplete.
@@ -99,7 +92,7 @@ make coverage incomplete instead of falsely grading the model as wrong. A forged
 cannot pass the pipeline's independent claim/unit/identity/coverage checks. Source
 or corpus drift before/during a run invalidates its completed-quality claim.
 
-## Historical v5.1 dataset card (preserved; v6 is current)
+## Historical v5.1 dataset card (preserved)
 
 `backend/app/content/evals/shoe-v5.json` contains 160 authored examples. Earlier
 files and historical run snapshots are retained; old scores are not reinterpreted. Labels are

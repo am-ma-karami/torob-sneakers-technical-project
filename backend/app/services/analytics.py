@@ -20,6 +20,9 @@ def opted_out(request):
 def visitor_cookie(request, response):
     if opted_out(request):
         return None
+    cached = getattr(request.state, 'rad_visitor_hash', None)
+    if cached:
+        return cached
     token = request.cookies.get(VISITOR_COOKIE, "")
     if not TOKEN.fullmatch(token):
         token = secrets.token_urlsafe(32)
@@ -32,7 +35,9 @@ def visitor_cookie(request, response):
             max_age=180 * 86400,
             path="/api",
         )
-    return digest(token)
+    value=digest(token)
+    request.state.rad_visitor_hash=value
+    return value
 
 
 def record_traffic(session, request, response, offers, kind="impression"):

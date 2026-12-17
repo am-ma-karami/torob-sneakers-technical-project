@@ -44,3 +44,35 @@ class StoreTrafficDay(Base):
         CheckConstraint("event_kind IN ('impression', 'click')", name="ck_traffic_kind"),
         Index("ix_traffic_day_source_pair", "event_day", "source", "shoe_id", "retailer_id"),
     )
+
+
+class ProductOutcome(Base):
+    """Server-observed funnel events,30-day retention; no prompt/IP/agent strings."""
+
+    __tablename__ = 'product_outcomes'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    visitor_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(String(12), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(16), nullable=False)
+    candidate_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    buyable_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    duration_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    clarification_count: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    __table_args__ = (
+        CheckConstraint("kind IN ('search','advisor','click')",name='ck_product_outcome_kind'),
+        CheckConstraint("outcome IN ('result','clarification','click')",name='ck_product_outcome_state'),
+        CheckConstraint('candidate_count >= 0 AND buyable_count >= 0 AND buyable_count <= candidate_count',name='ck_product_outcome_counts'),
+        CheckConstraint('duration_ms >= 0',name='ck_product_outcome_duration'),
+    )
+
+
+class ProductFeedback(Base):
+    __tablename__='product_feedback'
+    id: Mapped[str]=mapped_column(String(64),primary_key=True)
+    visitor_hash: Mapped[str]=mapped_column(String(64),nullable=False)
+    category: Mapped[str]=mapped_column(String(24),nullable=False)
+    shoe_id: Mapped[int|None]=mapped_column(ForeignKey('shoes.id'))
+    offer_key: Mapped[str|None]=mapped_column(String(100))
+    created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),nullable=False,index=True)
+    __table_args__=(CheckConstraint("category IN ('helpful','not_helpful','price_wrong','out_of_stock','wrong_product')",name='ck_product_feedback_category'),)

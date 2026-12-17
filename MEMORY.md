@@ -1,6 +1,6 @@
 # RAD — shared project memory
 
-Verified checkpoint: **2026-12-13, Asia/Tehran**. Repository-local context only.
+Current notes: **2026-12-17, Asia/Tehran**. Verification is scoped to the checks recorded below. Repository-local context only.
 Read AGENTS.md too. Source, current migrations and fresh checks override docs.
 Use docs/index.md for focused context; do not read the entire historical archive.
 
@@ -120,6 +120,18 @@ single services/llm.py adapter. All provider clients belong there.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
 ## Git and collaboration
+
+- December17 publication is now explicitly authorized for all completed database,
+  business/pilot/analytics and final verification changes since6414aef. Fresh fetch
+  confirms0/0 on design/ui-polish-20261208-040055; index initially empty. Review/stage
+  only the completed source/tests/config/docs, retaining generated_images/ and all
+  private artifacts outside Git. Preserve established attribution from recent Git.
+  Fresh architecture/worktree secrets/eval-reference/whitespace checks pass; backend
+  code matches the verified208-case full contract run. The prior904backend/74frontend/
+  195browser checks are implementation evidence, not rerun for publication. Normal
+  push and independent remote verification are required; no deployment or future
+  automatic publication permission. Database transfer quick steps now include direct
+  Python commands for hosts without make.
 
 - December13 publication follow-up: user now explicitly authorizes committing and
   pushing the completed six-fix and compound-refinement batches, superseding their
@@ -790,12 +802,16 @@ No live-model eval/public-server pentest/full production verification was perfor
 The original commit-only limit was superseded by the user's later publication
 authorization above; no deployment or automatic future push permission. See Git for IDs.
 
-Current **v6.9**:317 cases =205 free contracts +112 live cases. v6.8's304 cases and all
-earlier suite files/gold/consumed splits remain unchanged.13 new compound-refinement
-regressions are known failures, not holdout. Six existing price-only cases retain
-deterministic execution; four prior semantic regressions remain intact. Evaluator
-rad-evaluator-v6.9-compound-semantic-contracts and source/schema fingerprints changed;
-task-family-exact-v3 score unchanged.
+Current **v6.10**:320 cases =208 free contracts +112 live cases/max121 provider
+admissions. v6.9's317 cases and every earlier gold/split remain unchanged. Three
+critical regression cases manually specify public offer presentation for current,
+future and expired observations, including delivered price/stock. The 13 compound
+refinement regressions remain consumed regression cases. Evaluator
+rad-evaluator-v6.10-result-integrity rejects duplicate/out-of-range/non-int trial IDs,
+unselected rows and missing/non-bool/status-inconsistent graded checks; corrupt
+results have no final quality score. Empty selections cannot pass. Type-aware
+quality/guidance/price comparisons reject numeric booleans. Score formula remains
+task-family-exact-v3. CI now runs all208 free cases; make eval-offline-all mirrors it.
 All prior consumed gold/splits retained. New quality cases specify seller categories,
 country, unknown/conflict/stale counts and independent-authentication abstention;
 price-only deterministic gold requires unknown/no country/no confidence. Admin labels expose
@@ -914,6 +930,143 @@ The following December5 results are retained evidence, not fresh December7 tests
   docs/system-verification-2026-12-05.md/json; no perpetual accuracy/security claim.
 
 ## Running, commands and next work
+
+December17 final local verification complete within tested scope; release gates remain
+open. docs/verification-2026-12-17.md, private .local/final-audit-20261217/ receipts.
+Reproduced/fixed false-green eval trial/check integrity, numeric boolean equality,
+future-dated commerce freshness in service+SQL, reduced-motion duplicate hero photos,
+and CLI deadlock after expired leases. CLI preserves old results and never resumes
+old paid work; active live queues remain blocked. Browser test late route callbacks
+now drain before teardown; old quality/button/stock assertions aligned with actual
+contracts, no weakened gold/guards. Full904 backend/tool tests113.42s,74frontend unit,
+195Chrome cases(one full paced run,9.5min,no skips/retries), stable full208free contracts
+on restored snapshot AND original1167-product catalog/gatePASS/score100/0calls; original
+run is persisted in admin history. Suite display title corrected tov6.10; all prior
+case values/splits preserved and11focused preservation checks passed after metadata change. All317 v6.9 cases retained;
+3new handwritten temporal presentation cases ->320total/208free/112live/max121calls.
+Read-only source fidelity1167cards/details+13134offer responses passed;932domestic,
+379linked/41eligible/788gaps at capture. Real retrieval1167products,2334CLIP+1167E5
+vectors/1167cached images and pinned encoders passed; no vector/catalog writes.
+Restore drill35tables/013/content-identical passed; post-recovery original counts
+unchanged/zero invalid public indexes. Ruff/mypy139/TS/ESLint/build/architecture/
+worktree secrets/whitespace/pip check pass. make wrappers blocked by missing macOS
+developer tools; direct underlying checks pass. Existing JS chunk warnings remain.
+npm production audit0advisories; OSV71Python pins HTTP403/unverified, not clean bill.
+Metis non-inference HTTPS probe timeout/0paid calls this audit; no fresh live-quality
+claim or independent human gold approval. Fresh135-call permission unanswered.
+Disk-full/recovery runs retained as failed/incomplete, not passes. User requested
+lower resource use instead of freeing files: heavy phases ran sequentially, browser
+traffic paced below unchanged240/min guard, separate16MB-buffer/64MB-WAL-target unit
+cluster with fsync/full-page writes ON. All test schemas removed; test clone, small
+cluster/copies of access files/owned pytest temp deleted after receipts; no original
+data/backups/personal files removed. Unit cluster final clean size139636736bytes;
+remaining audit helpers/receipts ~9MiB. Optional handler probe unusable with FastAPI
+included routers; no line/branch/handler-coverage percentage claimed.
+Normal original site restarted8000/5173:1167shoes,semantic required=true/ready,
+frontend200. Process-only pinned .local/semantic-runtime, offline query encoders,
+auto eval creation=false, admin eval worker=true, FX refresh=true; .env unchanged.
+Supervisor .local/final-audit-20261217/serve_site.py, pids/ready/log receipts there.
+Independent human/buyer labels,788domestic gaps, real-model connectivity/fresh live
+budget, Python advisories, actual hosting/TLS/container/off-host backup remain open.
+Implementation was initially local-only; the subsequent explicit December17
+publication instruction above authorizes this completed batch. generated_images/
+and private source data/backups remain outside publication.
+
+December17 business pilot: app/content/buying-pilot.json defines30 exact models
+(15walking/15everyday) as an unvalidated segment hypothesis. buying_pilot.py/admin
+BuyingPilot show actual source/size gaps, target90% fresh/3retailers, sample-only
+lower-third price after10fresh models. Native maintenance now prioritizes these IDs.
+Actual60source captures ->47validated observations; pilot fresh5->17/30,0models
+meet3fresh retailers; catalog fresh41,linked379/gaps788. No invented stock/quality.
+partner_feed.py JSONL + docs/partner-feed.schema.json validate source domains,
+canonical identities/variants, stock/explicit fees/quality; default dry-run, partial
+idempotent import preserves newer/history/other owners. No feed can buy ranking. Exact title/URL model marker required; ambiguous translated
+titles need independent mapping, not automatic inference. Final8importer tests and
+a fresh205-case free run followed that hardening; Persian EU۴۲->42 is covered.
+StoreOffers now exposes EU size/variant/fresh/seller-quality filters. Shared reviewed
+source facts live in core.offer_quality; SQL uses exact validated keys. No new
+repository inversion. Shipping totals require explicit fresh nationwide fees and
+fresh conversion; unknown notfree. Reference-model/copy specification scope visible.
+Forward migrations012product_outcomes/013product_feedback applied. Server-only
+outcomes/fresh-click checks, protected30day aggregate KPI panel, public structured
+helpfulness/price/stock/item reports; latest daily helpfulness vote replaces earlier
+vote, complaints don't mutate inventory. Admin/DNT/GPC excluded, no raw prompts/IP/UA;
+30day retention via existing maintenance. Request-local visitor hash prevents duplicate
+cookies/view counts. New metrics currently0real samples, no fabricated conversion.
+Merchant outreach draft, seller contract, customer interview plan, revenue/neutrality
+rules in docs/business-pilot.md; prospects notpartners, no external messages/agreement/
+commission. Shared hosting/offsite backup/customer validation need actual targets.
+Fresh891 backend/tool tests82.39s,74frontend,205free contracts/0calls gatepass; Ruff,
+mypy139,ESLint/TS/build/architecture/secrets/diff pass. Known545.20kmain/626.69korbit
+chunk warnings. Product Chrome390/1440 realAPI/DNT1 noerrors/overflow; admin uses
+controlled identity+real aggregates, not auth proof. Doctor-db013/1167/vector0.8.7;
+private backup .local/backups/20261216T223047Z-2e23a0fd. Local8000/5173 were retained
+at that previous checkpoint; the later reset stopped local services.
+No paid model call or new live-quality claim, no commit/push authorization this task.
+Prior database/product improvements and generated_images/ preserved unstaged.
+
+December17 prioritized improvements: buying_health.py adds top20-by-catalog-score
+fresh-buying objective80%/zero-fresh alarms in protected DatasetQuality panel. Actual
+80bounded source pages ->52validated updates, preserves observations; fresh eligible
+models0->29,priority8/20. Linked379/gaps788 unchanged, goal unmet. Added buyer_reviews.py
+per-run deduplicated output-review metrics/top3 relevance/buyability/three questions,
+nullable JSON scores via existing protected review endpoint; no migration/gold rewrite.
+24manually specified buyer scenarios/rubric in docs/buyer-review-protocol.md remain
+independently unlabelled. PriceCalibration metadata explicitly uncalibrated0labels;
+scripts/price_calibration.py measures private verified labels without changing policy.
+Scoringv5 displays known-criteria match/null for allunknown; retains v4 conservative
+ranking, measured4668 actual comparisons with0ranking differences/423display changes.
+Finder shows coverage separately. No vector or prompt changes.
+Explicit operations.py macOS user LaunchAgent com.rad.shoes.maintenance installed,
+6h/max40due sources, daily private backup check/create, no model calls/deletions;
+first run completed, status/backup age feed admin panel. Local PG must run; no new
+PG boot service. Global agent definition is only a schedule, no global project memory.
+Shared server/off-host backup not provisioned. docs/eval-current.md generated from
+runtime selector with CI drift check; at that stage317cases/205free/112live/max121calls. Full focused
+report docs/improvements-2026-12-17.md; private receipts .local/improvements-20261217/.
+Fresh883 backend/tool tests/79.36s and71 frontend pass; Ruff/mypy135/TS/lint/build and
+architecture/secrets/diff pass. An existing timezone-dependent source-quality fixture
+was corrected to API UTC before full rerun. Free205/205,0calls,gatepass,p50/p95=12.41/
+289.92ms. Controlled Chrome admin390/1440 no JS/overflow; auth proven by API tests,
+not the mocked browser identity. Real Metis7/121approved calls alltimedout, cancelled
+and retained with gateincomplete/noqualityscore/7unknown token+costrecords. A nonpaid
+models endpoint also ConnectTimeout. Do not retry/claim full livepass without fixing
+connectivity. No future automatic publication permission. Source/data backup refreshed
+at .local/backups/20261216T215410Z-a820a9af. At that previous checkpoint API8000/Vite5173 ran,
+ready1167/frontend200; main eval worker enabled, automatic contract creation disabled
+process-only, hourly FX refresh enabled. Semantic required=false/unchecked in that
+readiness response; no new query-encoder readiness claim is made in this task.
+
+December17 database persistence/transfer: scripts/database.py now exports a full
+private pg_dump custom archive plus SHA-256/version/extensions/migration/table counts
+and sorted row-content digests from the same exported repeatable-read snapshot.
+Explicit target env + empty database required for atomic restore; no clean/drop,
+owner/ACL copy, import or re-embedding. Session advisory lock serializes tool restores.
+compose.database.yaml starts only loopback PG18/pgvector with health/restart and the
+same rad-shoes_postgres_data volume as the existing full Compose. Make db-start/stop,
+db-backup/verify/restore/test-database-tools; .env.example/.gitignore updated.
+Tool tests are included in pyproject default pytest discovery.
+Guide: docs/database-operations.md (linked setup/index), with direct portable Python
+transfer steps. Fresh publication/transfer backup .local/backups/20261217T135621Z-a4aeaaa0
+(~39.06MiB): SHA/archive readability/owner-only permissions verified,35tables/migration013,
+1167shoes/2334CLIP/1167E5. Includes latest durable eval history; no destination transfer
+or new restore claimed. Prior35-table restore drill remains distinct verification.
+Git pull carries no live DB;
+shared private authoritative PG recommended for team collection. Local snapshots do
+not merge. Off-host encrypted copy, scheduler/PITR remain operator setup, not active.
+Fresh native-PG restore drill: 33 table counts AND content digests matched, 67 indexes,
+1167 shoes,2334 CLIP+1167 E5 rows, migration011, pg_trgm1.6/vector0.8.7; final repeat9.4s.
+Second restore rejected occupied DB; only the drill-created database/env were removed.
+Final private bundle .local/backups/20261216T210331Z-7921140e (~39MB), receipt
+.local/database-transfer/verified.json. First intermediate bundle lacks content
+fingerprints and is superseded. No source data/vector changes or paid calls.
+14 independent tooling tests, Ruff, architecture and credential scans passed.
+Default discovery collected875 tests including these14; full875 not executed.
+Native doctor-db passed after restarting existing PG; initial sandbox connection
+failed. make unavailable (Xcode tools missing), equivalent Python checks run.
+Docker not installed, so Compose execution on another host remains unverified.
+Task starts6414aef, fresh fetch0/0, only pre-existing generated_images/ untracked;
+no automatic commit/push authorized for this new task.
 
 Local PG: existing .local/postgres on loopback55432. Check before starting; never
 reinitialize it. Backend loopback8000, Vite5173; main backend restarted with final verified code,

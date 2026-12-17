@@ -14,7 +14,7 @@ from app.services.llm import effective_options
 
 APP_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ROOT if (ROOT / "requirements.lock").is_file() else Path.cwd()
-DATASET = APP_DIR / "content/evals/shoe-v6.9.json"
+DATASET = APP_DIR / "content/evals/shoe-v6.10.json"
 
 
 def digest(value):

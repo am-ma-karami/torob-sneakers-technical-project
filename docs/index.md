@@ -5,6 +5,8 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 | Task | Read | Code map |
 | --- | --- | --- |
+| Business pilot / seller feeds / product outcomes | [business-pilot.md](business-pilot.md) | 30-model hypothesis, comparable offers, private funnel and feedback, prospect package; no signed partners/revenue claims |
+| December17 prioritized product improvements | [implementation and checks](improvements-2026-12-17.md), [buyer review protocol](buyer-review-protocol.md) | buying freshness, human output review, uncertainty, scheduled local maintenance and generated eval metadata |
 | Reviewed replica claims / price hypotheses | [replica-evidence-2026-12-12.md](replica-evidence-2026-12-12.md) | four master listings + one high-copy claim; scoped description/attribute extraction and separate uncalibrated price hypothesis; local commit only |
 | Card click area / foreign-source quality | [card-navigation-quality-2026-12-12.md](card-navigation-quality-2026-12-12.md) | one product link above divider; separate qualified source estimates and source evidence; local commit only |
 | December8 audit remediation / verified local release | [release-fixes-2026-12-08.md](release-fixes-2026-12-08.md), [receipt](release-fixes-2026-12-08.json) | model serving/preflight, real HTML status/SEO, CLS/CI/security patch,65 fresh IR-buying models;776 backend/174 browser; final live112/112 PASS,258/265 calls; local-only/no publication |
@@ -19,11 +21,14 @@ relevant row. Source, migrations and fresh checks override historical reports.
 | Push / CI / actual-model validation | [publication-validation-2026-12-01.json](publication-validation-2026-12-01.json) | CI pass after browser-path fix; live83/84, focused2/3; remaining defect explicit |
 | Harness audit / current gaps | [harness-engineering.md](harness-engineering.md) | core/observability, services/llm, tests/test_harness |
 | Safe development / Definition of Done | [development-harness.md](development-harness.md), root AGENTS.md | Makefile, scripts/doctor, check_architecture, check_staged_secrets |
+| Database persistence / transfer / backups | [database-operations.md](database-operations.md) | scripts/database.py, compose.database.yaml; full snapshot, empty-target recovery, private artifacts |
 | Fresh checkout / database | [setup.md](setup.md), [embeddings.md](embeddings.md) | config.py, db/session.py, alembic/versions |
 | Search / SQL / ranking | [hybrid-search.md](hybrid-search.md), [finder-experience.md](finder-experience.md) | services/recommendations, recommendation_scoring, search_intent |
 | Advisor / graph / state | [conversational-advisor.md](conversational-advisor.md) | services/advisor_graph, advisor_followup, requirement_changes, schemas/advisor_state |
 | RAG / evidence / historical answers | [agentic-rag.md](agentic-rag.md) | services/rag_context, rag_generation, core/ai_errors |
 | Persian understanding coverage / current release policy | [eval-language-coverage.md](eval-language-coverage.md), [system verification](system-verification-2026-12-05.md) | v6.6:274 cases; previous versions preserved;162 free/112 live; full and focused results remain separate |
+| Current end-to-end verification | [verification-2026-12-17.md](verification-2026-12-17.md) | false-green evaluator fixes, temporal commerce, real retrieval and scoped release blockers |
+| Current eval version / exact counts | [eval-current.md](eval-current.md) | generated from runtime selector; CI drift check |
 | Eval workflow / gold / metrics | [llmops-evaluations.md](llmops-evaluations.md) | app/evaluations, api/evaluations, components/admin |
 | Agent observability / manually authored metric gold | [agent-observability.md](agent-observability.md) | protected trace waterfall, version-isolated KPI populations,67 manual contracts, in-panel assessments, model-eval links |
 | Staged observability delivery | [observability-roadmap.md](observability-roadmap.md), [measured evidence](observability-validation-2026-12-04.json) | explicit goals, reproductions, acceptance gates and measured follow-up results |

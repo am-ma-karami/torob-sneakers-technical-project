@@ -175,7 +175,13 @@ export function FeaturedShowcase({
               />
             ) : (
               <div className="home-photo-track">
-                <AnimatePresence initial={false} custom={direction}>
+                {reduced ? (
+                  <div className="home-photo-slide">
+                    <img className="home-shoe-poster" src={poster}
+                      data-shoe-mirrored={mirrorShoeImage(poster)}
+                      alt={shoe.name} fetchPriority="high" />
+                  </div>
+                ) : <AnimatePresence initial={false} custom={direction}>
                   <motion.div
                     key={shoe.shoe_id}
                     className="home-photo-slide"
@@ -184,10 +190,10 @@ export function FeaturedShowcase({
                       leave: (step: number) => ({ x: `${-step * 100}%` }),
                     }}
                     custom={direction}
-                    initial={reduced ? false : "enter"}
+                    initial="enter"
                     animate={{ x: "0%" }}
-                    exit={reduced ? undefined : "leave"}
-                    transition={{ duration: reduced ? 0 : 0.5, ease: "easeInOut" }}
+                    exit="leave"
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
                   >
                     <img
                       className="home-shoe-poster"
@@ -197,7 +203,7 @@ export function FeaturedShowcase({
                       fetchPriority="high"
                     />
                   </motion.div>
-                </AnimatePresence>
+                </AnimatePresence>}
               </div>
             )
           ) : (

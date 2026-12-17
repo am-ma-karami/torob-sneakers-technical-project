@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 
-test("seller quality, country and price hypothesis stay visibly separate", async ({
+test("seller quality, country and price analysis stay visibly separate", async ({
   page,
 }, info) => {
   let guesses = 0;
@@ -76,16 +76,16 @@ test("seller quality, country and price hypothesis stay visibly separate", async
   await expect(stores.getByText(/مدل مرجع اصلی/)).toBeVisible();
   expect(guesses).toBe(0);
   // Both declared and unknown listings allow an independent price hypothesis.
-  await expect(stores.getByRole("button", { name: /حدس هوش مصنوعی/ })).toHaveCount(2);
+  await expect(stores.getByRole("button", { name: /مشاهدهٔ تحلیل قیمت/ })).toHaveCount(2);
   const declared = stores.locator(".store-offer").filter({ hasText: "کیفیت: های‌کپی" });
-  const guess = declared.getByRole("button", { name: /حدس هوش مصنوعی/ });
+  const guess = declared.getByRole("button", { name: /مشاهدهٔ تحلیل قیمت/ });
   expect((await guess.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await guess.click();
-  await expect(stores.getByText("حدس کم‌اطمینان: نامشخص")).toBeVisible();
+  await expect(stores.getByText("اصالت از قیمت: نامشخص")).toBeVisible();
   expect(guesses).toBe(1);
   await expect(declared.getByText("کیفیت: های‌کپی")).toBeVisible();
   await expect(declared.getByText("کشورِ ذکرشده: ویتنام")).toBeVisible();
-  await expect(stores.getByRole("button", { name: /حدس هوش مصنوعی/ })).toHaveCount(1);
+  await expect(stores.getByRole("button", { name: /مشاهدهٔ تحلیل قیمت/ })).toHaveCount(1);
   expect(await stores.textContent()).not.toMatch(/[۰-۹٠-٩]/);
   expect(
     await page.evaluate(

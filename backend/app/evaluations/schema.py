@@ -5,7 +5,7 @@ from pydantic import Field, StrictBool, model_validator
 
 from app.schemas.search import StrictModel
 
-EVALUATOR_VERSION = "rad-evaluator-v6.9-compound-semantic-contracts"
+EVALUATOR_VERSION = "rad-evaluator-v6.10-result-integrity"
 SCORE_VERSION = "task-family-exact-v3"
 
 
@@ -115,6 +115,9 @@ class RunInput(StrictModel):
 
 
 class AnnotationInput(StrictModel):
+    top3_relevant: bool | None = None
+    buyable: bool | None = None
+    within_three_questions: bool | None = None
     verdict: Literal["accept", "reject", "needs_review"]
     relevance: int = Field(ge=1, le=5)
     faithfulness: int = Field(ge=1, le=5)

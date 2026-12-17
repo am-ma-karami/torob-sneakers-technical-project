@@ -47,3 +47,18 @@ class TrafficQuery(BaseModel):
         if self.end_date > today:
             raise ValueError("تاریخ پایان نمی‌تواند در آینده باشد")
         return self
+
+
+class ProductFeedbackInput(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    category:Literal['helpful','not_helpful','price_wrong','out_of_stock','wrong_product']
+    shoe_id:int|None=Field(default=None,gt=0)
+    offer_key:str|None=Field(default=None,pattern=r'^[a-f0-9]{64}$')
+
+    @model_validator(mode='after')
+    def target(self):
+        if self.category in {'price_wrong','out_of_stock','wrong_product'} and (self.shoe_id is None or self.offer_key is None):
+            raise ValueError('Listing reports require exact shoe and offer')
+        if self.offer_key is not None and self.shoe_id is None:
+            raise ValueError('An offer requires a shoe identity')
+        return self

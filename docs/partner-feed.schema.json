@@ -1,0 +1,216 @@
+{
+  "$defs": {
+    "StockItem": {
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Size",
+          "type": "string"
+        },
+        "size_system": {
+          "enum": [
+            "EU",
+            "US_M",
+            "US_W",
+            "UK",
+            "CM",
+            "JP"
+          ],
+          "title": "Size System",
+          "type": "string"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "availability": {
+          "default": "unknown",
+          "enum": [
+            "in_stock",
+            "out_of_stock",
+            "unknown"
+          ],
+          "title": "Availability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "size",
+        "size_system"
+      ],
+      "title": "StockItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "shoe_id": {
+      "exclusiveMinimum": 0,
+      "title": "Shoe Id",
+      "type": "integer"
+    },
+    "shoe_name": {
+      "maxLength": 240,
+      "title": "Shoe Name",
+      "type": "string"
+    },
+    "brand": {
+      "maxLength": 120,
+      "title": "Brand",
+      "type": "string"
+    },
+    "retailer_id": {
+      "maxLength": 120,
+      "title": "Retailer Id",
+      "type": "string"
+    },
+    "retailer": {
+      "maxLength": 200,
+      "title": "Retailer",
+      "type": "string"
+    },
+    "url": {
+      "maxLength": 8192,
+      "title": "Url",
+      "type": "string"
+    },
+    "product_title": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Product Title",
+      "type": "string"
+    },
+    "variant_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Variant Key"
+    },
+    "price_toman": {
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000,
+      "title": "Price Toman",
+      "type": "integer"
+    },
+    "checked_at": {
+      "format": "date-time",
+      "title": "Checked At",
+      "type": "string"
+    },
+    "availability": {
+      "title": "Availability",
+      "type": "string"
+    },
+    "inventory": {
+      "items": {
+        "$ref": "#/$defs/StockItem"
+      },
+      "maxItems": 500,
+      "title": "Inventory",
+      "type": "array"
+    },
+    "seller_quality_statement": {
+      "anyOf": [
+        {
+          "maxLength": 12000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seller Quality Statement"
+    },
+    "shipping_cost_toman": {
+      "anyOf": [
+        {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Shipping Cost Toman"
+    },
+    "shipping_scope": {
+      "default": "unknown",
+      "title": "Shipping Scope",
+      "type": "string"
+    },
+    "return_policy_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return Policy Url"
+    },
+    "return_window_days": {
+      "anyOf": [
+        {
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return Window Days"
+    },
+    "delivery_days_max": {
+      "anyOf": [
+        {
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Delivery Days Max"
+    }
+  },
+  "required": [
+    "shoe_id",
+    "shoe_name",
+    "brand",
+    "retailer_id",
+    "retailer",
+    "url",
+    "product_title",
+    "price_toman",
+    "checked_at",
+    "availability"
+  ],
+  "title": "PartnerRow",
+  "type": "object"
+}

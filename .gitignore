@@ -37,3 +37,9 @@ playwright-report/
 /.agents/
 
 *.tsbuildinfo
+
+# Private database transfer archives and receipts, even outside .local/
+*.dump
+*.dump.*
+*.backup
+/db-backups/

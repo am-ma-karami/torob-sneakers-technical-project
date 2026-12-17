@@ -96,7 +96,7 @@ test("mapped galleries, fullscreen keyboard, focus, swipe and Persian reviews", 
   expect(visible).not.toMatch(/[۰-۹٠-٩]/);
   // Quality evidence must explicitly retain unknowns, outside the quiet lab presentation.
   const qualitySections = await page
-    .locator(".quality-summary,.offer-quality")
+    .locator(".quality-summary,.offer-quality,.store-offers")
     .allInnerTexts();
   const labPresentation = qualitySections.reduce(
     (text, evidence) => text.replace(evidence, ""),

@@ -1,5 +1,6 @@
 """Conservative product-scoped declaration extraction; price never proves origin."""
 import re
+from datetime import datetime, timedelta, timezone
 
 VERSION = "seller-quality-v2"
 
@@ -58,3 +59,14 @@ def extract_quality(product_text):
     category = next(iter(found)) if len(found) == 1 else "conflicting" if found else "unknown"
     return dict(category=category, country=next(iter(countries)) if len(countries) == 1 else None,
                 evidence=evidence[:8], basis="seller_product_statement" if found else "not_stated")
+
+
+def reviewed_declaration(row, offer_url, now=None):
+    """Shared source-fact eligibility for presentation and deterministic SQL key selection."""
+    now=now or datetime.now(timezone.utc)
+    if row is None or row.payload.get('source_url')!=offer_url:
+        return {'category':'unknown'}
+    if row.captured_at>now+timedelta(minutes=5) or row.payload.get('identity_reviewed') is not True:
+        return {'category':'unknown'}
+    return dict(**extract_quality(row.payload['product_text']),source_url=offer_url,
+                captured_at=row.captured_at,stale=row.captured_at<now-timedelta(days=7))

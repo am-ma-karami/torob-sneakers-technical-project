@@ -31,13 +31,14 @@ jobs:
           cache-dependency-path: requirements.lock
       - run: pip install -r requirements.lock && pip install --no-deps -e .
       - run: pip check
+      - run: python scripts/eval_reference.py --check
       - run: python scripts/check_architecture.py
       - run: python scripts/check_staged_secrets.py --worktree
       - run: ruff check backend scripts
       - run: mypy backend/app
       - run: alembic upgrade head
       - run: DATA_DIR=backend/tests/fixtures python -m app.importers.catalog
-      - run: python -m app.evaluations --profile regression --output .local/evals/ci-contract.json
+      - run: python -m app.evaluations --profile all --output .local/evals/ci-contract.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

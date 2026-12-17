@@ -8,12 +8,17 @@ from time import monotonic, sleep
 from app.db.session import SessionLocal
 from app.evaluations.runner import run_next
 from app.evaluations.schema import RunInput
+from app.repositories import evaluations as repository
 from app.services.evaluations import create, detail
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--profile", choices=["smoke", "regression", "holdout", "all"], default="regression")
 parser.add_argument("--output", type=Path)
 args = parser.parse_args()
+# Recover expired leases before insertion. Do not claim or resume another run,
+# especially a paid run; a non-expired queue still blocks creation as before.
+with SessionLocal.begin() as recovery:
+    repository.recover(recovery)
 with SessionLocal() as session:
     run = create(session, RunInput(mode="contract", profile=args.profile), origin="cli-ci")
 deadline = monotonic() + 180

@@ -513,6 +513,30 @@ export function Evaluations({ session }: { session: AdminSession }) {
             <h2 id="eval-selected-title">
               جزئیات اجرا · <bdi>{current.code_hash.slice(0, 10)}</bdi>
             </h2>
+            {current.buyer_review && (
+              <p className="fine-print">
+                بازبینی انسانی خروجی‌های این اجرا{" "}
+                {current.buyer_review.reviewed_trials} /{" "}
+                {current.buyer_review.completed_trials} · فقط زیرمجموعهٔ
+                بررسی‌شده، مستقل از نمرهٔ خودکار
+                {Object.entries(current.buyer_review.metrics).map(([k, v]) => (
+                  <span key={k}>
+                    {" "}
+                    ·{" "}
+                    {
+                      (
+                        {
+                          top3_relevant: "مناسب‌بودن سه پیشنهاد",
+                          buyable: "امکان خرید",
+                          within_three_questions: "حداکثر سه سؤال",
+                        } as Record<string, string>
+                      )[k]
+                    }{" "}
+                    {v.success} / {v.reviewed} · اختلاف نظر {v.disagreements}
+                  </span>
+                ))}
+              </p>
+            )}
             {active(current) && (
               <button
                 className="admin-refresh"
@@ -930,6 +954,12 @@ function CaseResult({
       faithfulness: Number(data.get("faithfulness")),
       helpfulness: Number(data.get("helpfulness")),
       note: data.get("note"),
+      ...Object.fromEntries(
+        ["top3_relevant", "buyable", "within_three_questions"].map((k) => [
+          k,
+          data.get(k) === "" ? null : data.get(k) === "yes",
+        ]),
+      ),
     });
   }
   return (
@@ -1033,6 +1063,23 @@ function CaseResult({
                     {n}
                   </option>
                 ))}
+              </select>
+            </label>
+          ))}
+          {[
+            ["top3_relevant", "سه پیشنهاد اول مناسب‌اند"],
+            ["buyable", "حداقل یک پیشنهاد قیمت و موجودی تازه دارد"],
+            [
+              "within_three_questions",
+              "با حداکثر سه سؤال به پیشنهاد قابل‌استفاده رسید",
+            ],
+          ].map(([key, title]) => (
+            <label key={key}>
+              {title}
+              <select name={key} defaultValue="">
+                <option value="">بررسی نشده / قابل‌اعمال نیست</option>
+                <option value="yes">بله</option>
+                <option value="no">خیر</option>
               </select>
             </label>
           ))}

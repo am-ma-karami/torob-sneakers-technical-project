@@ -468,3 +468,21 @@ def test_buying_sort_prefers_verified_fresh_inventory_over_a_cheaper_expired_pri
     result = list_offers(session, 40586, OffersQuery(sort="buying"))
     assert result["items"][0]["key"] == fresh.key
     assert result["items"][0]["price_toman"] == 200
+
+
+def test_clock_skew_observation_is_not_yet_current_stock(client, store, trusted):
+    now = datetime.now(timezone.utc)
+    raw = listing()
+    raw.update(checked_at=now + timedelta(minutes=2), snapshot=now,
+               shipping_checked_at=now, shipping_cost_toman=200000, shipping_scope='nationwide',
+               currency='IRT', market='iran', country='IR')
+    save(store[0], [raw])
+    path='/api/shoes/adidas-adizero-evo-sl/offers'
+    params={'source':'Partner'}
+    offer=client.get(path, params=params).json()['items'][0]
+    assert offer['availability']=='unknown'
+    assert offer['freshness']=='unknown'
+    assert offer['total_price_toman'] is None
+    for extra in ({'fresh_only':True},{'availability':'in_stock'},{'size':'42','size_system':'EU'}):
+        assert client.get(path,params={**params,**extra}).json()['total']==0
+    assert client.get(path,params={**params,'availability':'unknown'}).json()['total']==1

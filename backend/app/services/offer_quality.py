@@ -1,25 +1,14 @@
 """Seller statements and explicitly requested, low-confidence price hypotheses."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
-from app.core.offer_quality import extract_quality
+from app.core.offer_quality import reviewed_declaration
 from app.schemas.offer_quality import PriceEstimate, SellerQuality
 from app.services.exchange_rates import rates_from_session
 
 
 def present_quality(row, offer_url, now=None):
-    now = now or datetime.now(timezone.utc)
-    if row is None or row.payload.get("source_url") != offer_url:
-        return SellerQuality()
-    if row.captured_at > now + timedelta(minutes=5) or row.payload.get('identity_reviewed') is not True:
-        return SellerQuality()
-    result = extract_quality(row.payload["product_text"])
-    return SellerQuality(
-        **result,
-        source_url=offer_url,
-        captured_at=row.captured_at,
-        stale=row.captured_at < now - timedelta(days=7),
-    )
+    return SellerQuality(**reviewed_declaration(row,offer_url,now))
 
 
 def estimate_price_quality(session, offer, shoe):

@@ -14,7 +14,20 @@ test("reviewed master listings retain seller attribution and visible source pric
   await expect(row.locator(".store-offer-price strong")).toContainText(
     /12,095,000|12,295,000/,
   );
-  await expect(row.getByText("موجود در آخرین بررسی")).toBeVisible();
+  // Stock is time-bound evidence, not an evergreen fixture assertion.
+  const key = await row.getAttribute("data-offer-key");
+  const response = await page.request.get("/api/shoes/nike-v2k-run/offers?source=ShoeStoreLinks&market=iran&sort=buying&page_size=48");
+  expect(response.ok()).toBe(true);
+  const source = (await response.json()).items.find((offer: {key:string}) => offer.key === key);
+  expect(source).toBeTruthy();
+  const current = source.checked_at && source.expires_at &&
+    Date.parse(source.checked_at) <= Date.now() && Date.now() < Date.parse(source.expires_at);
+  const stock = current ? source.observed_availability : "unknown";
+  const label = stock === "in_stock" ? "موجود در آخرین بررسی" :
+    stock === "out_of_stock" ? "ناموجود در آخرین بررسی" : "موجودی را در فروشگاه بررسی کن";
+  await expect(row.getByText(label, {exact:true})).toBeVisible();
+  if (source.expires_at && Date.parse(source.expires_at) <= Date.now())
+    await expect(row.getByText("قیمت ثبت‌شده قدیمی است؛ پیش از خرید دوباره بررسی کن.")).toBeVisible();
   await row.getByRole("link", { name: "شواهد کیفیت" }).click();
   const evidence = page
     .locator(".store-offer")

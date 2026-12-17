@@ -1,7 +1,7 @@
 """Versioned engineering heuristics, not fit/comfort probabilities."""
 import re
 
-SCORING_VERSION = "rad-recommendations-v4-query-aware"
+SCORING_VERSION = "rad-recommendations-v5-observed-match-conservative-rank"
 CONFIG = {"preference_weight": .8, "semantic_weight": .15, "lexical_weight": .05,
           "no_preferences_semantic_weight": .7, "no_preferences_lexical_weight": .3,
           "image_weight": .2, "text_weight": .8}
@@ -101,7 +101,9 @@ def score_product(doc, preferences, semantic, lexical, has_query, *, focus="gene
     else:
         ranking = (CONFIG["no_preferences_semantic_weight"] * sem
                    + CONFIG["no_preferences_lexical_weight"] * lexical) if has_query else 0.
-    return dict(match_score=round(preference * 100, 2) if denominator else None,
+    # Display fit only over observed criteria. Ranking retains the previous
+    # evidence lower bound so deleting a measurement can never improve rank.
+    return dict(match_score=round(preference * denominator / covered * 100, 2) if covered else None,
                 data_coverage=round(covered / denominator, 4) if denominator else None,
                 ranking_score=round(ranking * 100, 6), criteria=breakdown,
                 missing_data=[r["key"] for r in breakdown if r["score"] is None], semantic_scores=semantic)

@@ -194,7 +194,11 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
           )}
         </div>
       </div>
-      <StoreOffers slug={shoe.slug} qualitySummary={s.quality_summary} />
+      <StoreOffers
+        variants={shoe.variants}
+        slug={shoe.slug}
+        qualitySummary={s.quality_summary}
+      />
       <ScorePanel shoe={shoe} />
       <AnatomyViewer shoe={shoe} />
       {charts.length > 0 && (
@@ -203,6 +207,10 @@ export function DetailContent({ shoe }: { shoe: Shoe }) {
           aria-labelledby="lab-charts-title"
         >
           <h2 id="lab-charts-title">نمودارهای آزمایشگاهی</h2>
+          <p className="fine-print">
+            این اندازه‌گیری‌ها عملکرد نسخهٔ مستر یا های‌کپی فروشگاه‌ها را تأیید
+            نمی‌کنند.
+          </p>
           <div className="lab-chart-grid">
             {charts.map(({ src, title }) => (
               <figure key={src} className="lab-chart">

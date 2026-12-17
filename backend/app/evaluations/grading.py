@@ -163,33 +163,58 @@ def wilson(passed, total):
 
 
 def summarize(results, cases, expected_trials):
+    if type(expected_trials) is not int or expected_trials < 1:
+        raise ValueError("expected_trials must be a positive integer")
     grouped = defaultdict(list)
+    selected = {case.id: case for case in cases}
+    integrity_errors = []
+    invalid_cases = set()
+    valid_passes = set()
     for row in results:
-        grouped[row["case_id"]].append(row)
+        identifier = row["case_id"]
+        grouped[identifier].append(row)
+        case = selected.get(identifier)
+        reason = None
+        if case is None:
+            reason = "unselected_case"
+        elif type(row.get("trial")) is not int or not 1 <= row["trial"] <= expected_trials:
+            reason = "invalid_trial"
+        elif row["status"] not in {"pass", "fail", "error", "skipped", "pending", "running"}:
+            reason = "invalid_status"
+        elif row["status"] in {"pass", "fail"}:
+            checks = row.get("checks")
+            required = {criterion.id for criterion in case.rubric.criteria} | {"rubric_integrity"}
+            if not isinstance(checks, dict) or set(checks) != required or any(
+                type(value) is not bool for value in checks.values()
+            ):
+                reason = "invalid_graded_checks"
+            elif (row["status"] == "pass") != all(checks.values()):
+                reason = "status_checks_disagree"
+        if reason:
+            integrity_errors.append(dict(case_id=identifier, reason=reason))
+            invalid_cases.add(identifier)
+        elif row["status"] == "pass":
+            valid_passes.add(id(row))
+    for case in cases:
+        trials = [row.get("trial") for row in grouped[case.id]]
+        if len(trials) != len(set(str(trial) for trial in trials)):
+            invalid_cases.add(case.id)
+            integrity_errors.append(dict(case_id=case.id, reason="duplicate_trial"))
     statuses = Counter(row["status"] for row in results)
     evaluated = [
-        case
-        for case in cases
-        if len(grouped[case.id]) == expected_trials
-        and all(row["status"] in ["pass", "fail", "error"] for row in grouped[case.id])
+        case for case in cases
+        if case.id not in invalid_cases
+        and len(grouped[case.id]) == expected_trials
+        and {row["trial"] for row in grouped[case.id]} == set(range(1, expected_trials + 1))
+        and all(row["status"] in {"pass", "fail", "error"} for row in grouped[case.id])
     ]
-    passed = [case for case in evaluated if all(row["status"] == "pass" for row in grouped[case.id])]
+    passed = [case for case in evaluated if all(id(row) in valid_passes for row in grouped[case.id])]
     critical_failed = [
-        case.id
-        for case in cases
-        if case.severity == "critical" and any(row["status"] in ["fail", "error"] for row in grouped[case.id])
+        case.id for case in cases
+        if case.severity == "critical" and any(row["status"] in {"fail", "error"} for row in grouped[case.id])
     ]
-    complete = len(evaluated) == len(cases)
+    complete = bool(cases) and len(evaluated) == len(cases) and not integrity_errors
     rate = len(passed) / len(evaluated) if evaluated else None
-    gate = (
-        "incomplete"
-        if not complete
-        else "fail"
-        if critical_failed or (rate is not None and rate < 0.9)
-        else "pass"
-    )
-    if critical_failed:
-        gate = "fail"
     latency = [r["elapsed_ms"] for r in results if r["status"] in ["pass", "fail", "error"]]
     usage = [r.get("usage", {}) for r in results]
     field_rows = [r["actual"]["field_metrics"] for r in results if "field_metrics" in r.get("actual", {})]
@@ -231,6 +256,8 @@ def summarize(results, cases, expected_trials):
     failing_families = [key for key, value in families.items()
                         if Fraction(int(value["passed"]), int(value["selected"])) < Fraction(9, 10)]
     reasons = []
+    if integrity_errors:
+        reasons.append("result_integrity_failure")
     if not complete:
         reasons.append("coverage_incomplete")
     if critical_failed:
@@ -241,8 +268,9 @@ def summarize(results, cases, expected_trials):
         reasons.append("family_below_threshold")
     if complete and score < 90:
         reasons.append("score_below_threshold")
-    gate = "fail" if (critical_failed or target_errors or complete and reasons) else "pass" if complete else "incomplete"
+    gate = "fail" if (integrity_errors or critical_failed or target_errors or complete and reasons) else "pass" if complete else "incomplete"
     return dict(
+        result_integrity_errors=integrity_errors,
         score_version=SCORE_VERSION,
         family_scores=families,
         failing_families=failing_families if complete else [],
@@ -281,14 +309,14 @@ def summarize(results, cases, expected_trials):
         slices={
             tag: dict(
                 total=len(subset),
-                passed=sum(r["status"] == "pass" for r in subset),
+                passed=sum(id(r) in valid_passes and r["case_id"] not in invalid_cases for r in subset),
                 failed=sum(r["status"] in ["fail", "error"] for r in subset),
             )
             for tag in sorted({tag for c in cases for tag in [c.task, *c.tags]})
             for subset in [[r for c in cases if tag in [c.task, *c.tags] for r in grouped[c.id]]]
         },
         stability={
-            key: dict(passed=sum(r["status"] == "pass" for r in rows), trials=len(rows))
+            key: dict(passed=sum(id(r) in valid_passes and key not in invalid_cases for r in rows), trials=len(rows))
             for key, rows in grouped.items()
         },
     )

@@ -4,13 +4,15 @@ import hashlib
 import json
 import math
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
 from app.core.retailer_evidence import VERSION, assess
 from app.core.taxonomy import CATEGORIES
 from app.repositories import dataset_evidence as repository
+from app.services.buying_health import buying_health
+from app.services.buying_pilot import report as pilot_report
 from app.services.model_policy import roles
 from app.services.offer_quality import present_quality
 
@@ -100,6 +102,23 @@ def store_summaries(session, identifiers, *, now=None):
     return output
 
 
+def maintenance_status(now):
+    from app.core.config import ROOT
+    path = ROOT / '.local/operations/status.json'
+    if not path.exists():
+        return dict(status='not_run', backup_status='unknown')
+    try:
+        state = json.loads(path.read_text())
+        verified = datetime.fromisoformat(state.get('backup_created_at', ''))
+        state['backup_status'] = 'fresh' if verified <= now <= verified + timedelta(hours=30) else 'stale'
+        finished = datetime.fromisoformat(state['finished_at'])
+        if now > finished + timedelta(hours=8):
+            state['status'] = 'overdue'
+        return state
+    except (ValueError, KeyError, TypeError, OSError):
+        return dict(status='invalid_status', backup_status='unknown')
+
+
 def report(session, *, now=None):
     now = now or datetime.now(timezone.utc)
     products = repository.products(session)
@@ -136,6 +155,9 @@ def report(session, *, now=None):
     return dict(version=VERSION, generated_at=now.isoformat(),
                 totals=dict(catalog_models=len(products), domestic_listings=len(rows), linked_models=len(linked),
                             eligible_snapshot_models=len(eligible), missing_domestic_models=len(missing)),
+                buying_health=buying_health(repository.catalog_facts(session)[0], linked, eligible),
+                maintenance=maintenance_status(now),
+                buying_pilot=pilot_report(session,now),
                 sources=sources_list, missing_examples=missing[:30], missing_examples_limit=30,
                 stored_vectors=repository.vector_counts(session), model_roles=roles(),
                 catalog_health=catalog_health(session, linked, eligible),

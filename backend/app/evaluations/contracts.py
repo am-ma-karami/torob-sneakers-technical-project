@@ -71,6 +71,12 @@ class IntentGuardExpected(AcceptanceExpected):
     unsupported_exact: list[str] | None = None
 
 
+class OfferPresentationExpected(StrictModel):
+    freshness: Literal["fresh", "expired", "unknown"]
+    availability: Literal["in_stock", "out_of_stock", "unknown"]
+    total_price_toman: StrictInt | None
+
+
 class SourceExpected(StrictModel):
     trusted_url: StrictBool
     eligible_snapshot: StrictBool
@@ -164,7 +170,7 @@ def validate_expected(task, value, inp):
         "conversation": ConversationExpected,
         "fault": FaultExpected,
         "pipeline": PipelineExpected,
-        "source": SourceExpected,
+        "source": OfferPresentationExpected if inp.get("execution") == "presentation" else SourceExpected,
     }
     models[task].model_validate(value)
     if task == 'guidance' and (type(inp.get('decisions')) is not int or not 1 <= inp['decisions'] <= 4):
@@ -234,6 +240,8 @@ def criterion_keys(task, inp, expected):
     if task == "price_context":
         return ["status", "retailers", "reference_median_toman", "ratio", "quality_category", "country"]
     if task == "source":
+        if inp.get("execution") == "presentation":
+            return list(OfferPresentationExpected.model_fields)
         return ["trusted_url", "eligible_snapshot", "freshness", "price_toman", "reasons"]
     if task == "intent":
         keys = ["hard_exact", "preferences_exact", "unsupported", "semantic_nonempty"]

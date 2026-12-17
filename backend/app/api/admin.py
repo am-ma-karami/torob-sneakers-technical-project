@@ -16,7 +16,7 @@ from app.core.commerce import retailer_url
 from app.db.session import get_session
 from app.models.catalog import Offer
 from app.repositories.analytics import store_metrics
-from app.schemas.analytics import ImpressionBatch, LoginInput, TrafficQuery
+from app.schemas.analytics import ImpressionBatch, LoginInput, ProductFeedbackInput, TrafficQuery
 from app.services.analytics import offers_for_references, record_traffic
 
 router = APIRouter(prefix="/api")
@@ -97,4 +97,21 @@ def store_click(
         and request.headers.get("sec-fetch-mode", "navigate") == "navigate"
     ):
         record_traffic(session, request, response, [offer], kind="click")
+        from app.services.product_metrics import record
+        record(session,request,response,[{'shoe_id':offer.shoe_id}],kind='click',outcome='click',offer_key=offer.key)
     return response
+
+
+@router.get("/admin/analytics/product")
+def product_analytics(request: Request, session: DB):
+    from app.repositories.product_metrics import summary
+    require_admin(session,request)
+    return summary(session)
+
+
+@router.post("/analytics/product-feedback", status_code=202)
+def product_feedback(body:ProductFeedbackInput,request:Request,response:Response,session:DB):
+    from app.services.product_metrics import feedback
+    validate_origin(request)
+    response.headers['Cache-Control']='no-store'
+    return feedback(session,request,response,body)

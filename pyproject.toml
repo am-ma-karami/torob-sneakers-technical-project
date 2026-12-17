@@ -20,7 +20,7 @@ embeddings = ["torch==2.15.0", "transformers==5.10.4", "Pillow==13.0.0"]
 where = ["backend"]
 include = ["app*"]
 [tool.pytest.ini_options]
-testpaths = ["backend/tests"]
+testpaths = ["backend/tests", "scripts/tests"]
 addopts = "--tb=short"
 [tool.ruff]
 line-length = 110

@@ -121,17 +121,22 @@ single services/llm.py adapter. All provider clients belong there.
 
 ## Git and collaboration
 
-- December17 publication is now explicitly authorized for all completed database,
+- December17 publication: user explicitly authorized all completed database,
   business/pilot/analytics and final verification changes since6414aef. Fresh fetch
-  confirms0/0 on design/ui-polish-20261208-040055; index initially empty. Review/stage
-  only the completed source/tests/config/docs, retaining generated_images/ and all
-  private artifacts outside Git. Preserve established attribution from recent Git.
-  Fresh architecture/worktree secrets/eval-reference/whitespace checks pass; backend
-  code matches the verified208-case full contract run. The prior904backend/74frontend/
-  195browser checks are implementation evidence, not rerun for publication. Normal
-  push and independent remote verification are required; no deployment or future
-  automatic publication permission. Database transfer quick steps now include direct
-  Python commands for hosts without make.
+  confirmed0/0 and empty index on design/ui-polish-20261208-040055. Normal push
+  published implementation b6e85ec97037c0b494499420faa98c9e121f539e (86 reviewed files);
+  independent ls-remote and post-push fetch confirmed matching SHA and0/0. Existing
+  primary/co-author attribution preserved from Git. generated_images/ remains
+  unrelated/untracked; raw databases, backups, weights, credentials and private
+  receipts were excluded. Fresh architecture/worktree+staged secrets/eval-reference/
+  whitespace checks pass; backend code matches verified208-case full contract run.
+  Prior904backend/74frontend/195browser checks remain implementation evidence, not
+  rerun for publication. Transfer guide now has direct Python commands and matching
+  source/destination checkout requirement. Fresh39.06MiB private35-table backup and
+  archive verification are recorded in the database section below. No target restore,
+  remote CI success, deployment or new live-model quality claimed. This memory-only
+  closure records verified implementation publication; its SHA is in Git history.
+  Authorization covers this completed batch/closure, not future automatic pushes.
 
 - December13 publication follow-up: user now explicitly authorizes committing and
   pushing the completed six-fix and compound-refinement batches, superseding their

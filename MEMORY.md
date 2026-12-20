@@ -131,8 +131,10 @@ single services/llm.py adapter. All provider clients belong there.
   (5named historical exceptions), worktree secrets, eval-reference and whitespace pass.
   Prior924backend/74frontend/208free and537listing HTTP checks remain dated evidence;
   no new full live quality, remote CI or deployment claim. Existing author/co-author
-  attribution retained from Git; canonical/backup refs unchanged. Verify the normal
-  push against the remote SHA; no future automatic publication authorization.
+  attribution retained from Git; canonical/backup refs unchanged. Normal push published
+  implementation aff8ec345f1be627509fa39180f03670c7aaeb62; independent ls-remote confirmed
+  that exact remote SHA. This memory-only closure records the verified implementation
+  publication; its own SHA is in Git history. No future automatic publication permission.
 
 - December17 publication: user explicitly authorized all completed database,
   business/pilot/analytics and final verification changes since6414aef. Fresh fetch

@@ -7,6 +7,7 @@ import socket
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -124,6 +125,7 @@ def audit_pages(offers, directory, fetch=None):
     directory.mkdir(parents=True, exist_ok=True)
     locks = {o["retailer_id"]: threading.Lock() for o in offers}
     failures = dict.fromkeys(locks, 0)
+    clients: dict[str, httpx.Client] = {}
 
     def download(offer):
         deadline = time.monotonic() + 30
@@ -133,18 +135,12 @@ def audit_pages(offers, directory, fetch=None):
         if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global for a in addresses):
             raise ValueError("non_public_source_address")
         # Trusted operator-managed domains only. No user URL/redirect/proxy authority.
-        with httpx.Client(
-            timeout=12,
-            follow_redirects=False,
-            trust_env=False,
-            headers={"User-Agent": "RAD/0.1 product-evidence-audit", "Accept-Encoding": "gzip, deflate"},
-        ) as client:
-            with client.stream("GET", url) as response:
-                response.raise_for_status()
-                if response.status_code != 200 or "html" not in response.headers.get("content-type", ""):
-                    raise ValueError("not_product_html")
-                body = read_source(response, limit=2_000_000, deadline=deadline)
-                return body.decode("utf-8", errors="replace")
+        with clients[offer["retailer_id"]].stream("GET", url) as response:
+            response.raise_for_status()
+            if response.status_code != 200 or "html" not in response.headers.get("content-type", ""):
+                raise ValueError("not_product_html")
+            body = read_source(response, limit=2_000_000, deadline=deadline)
+            return body.decode("utf-8", errors="replace")
 
     def inspect(offer):
         candidate = dict(
@@ -174,7 +170,15 @@ def audit_pages(offers, directory, fetch=None):
             # Never persist arbitrary HTTP exception strings (URLs can contain query secrets).
             return dict(capture=candidate, status="unreachable", error=type(error).__name__)
 
-    with (directory / "audit.jsonl").open("w") as handle, ThreadPoolExecutor(max_workers=4) as pool:
+    with ExitStack() as resources:
+        if fetch is None:
+            for retailer in locks:
+                clients[retailer] = resources.enter_context(httpx.Client(
+                    timeout=12, follow_redirects=False, trust_env=False,
+                    headers={"User-Agent": "RAD/0.1 product-evidence-audit", "Accept-Encoding": "gzip, deflate"},
+                ))
+        handle = resources.enter_context((directory / "audit.jsonl").open("w"))
+        pool = resources.enter_context(ThreadPoolExecutor(max_workers=4))
         counts = {"listed": 0, "needs_identity_review": 0, "unreachable": 0, "source_unavailable": 0}
         for result in pool.map(inspect, offers):
             handle.write(json.dumps(result, ensure_ascii=False) + "\n")

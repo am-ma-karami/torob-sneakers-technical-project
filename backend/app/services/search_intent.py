@@ -19,6 +19,7 @@ from app.services.intent_evidence import (
     literal,
     negated_quote,
     preserve_unsupported_lengths,
+    preserve_unsupported_prices,
     source_quote,
 )
 
@@ -220,6 +221,7 @@ def validate_intent(raw, query, brands):
             intent.hard_filters.category = ["training-shoes"]
             intent.evidence["hard_filters.category"] = hit[0]
     preserve_unsupported_lengths(query, intent)
+    preserve_unsupported_prices(query, intent)
     # High-confidence surface terms must not disappear from an otherwise valid JSON
     # response. Ambiguous/negative mentions are left for clarification/extraction.
     if intent.preferences.surface is None:

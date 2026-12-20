@@ -1,6 +1,6 @@
 # RAD — shared project memory
 
-Current notes: **2026-12-17, Asia/Tehran**. Verification is scoped to the checks recorded below. Repository-local context only.
+Current notes: **2026-12-20, Asia/Tehran**. Verification is scoped to the checks recorded below. Repository-local context only.
 Read AGENTS.md too. Source, current migrations and fresh checks override docs.
 Use docs/index.md for focused context; do not read the entire historical archive.
 
@@ -120,6 +120,19 @@ single services/llm.py adapter. All provider clients belong there.
   Do not read private credentials to fill documentation. No global memory/config edits.
 
 ## Git and collaboration
+
+- December20 publication: user explicitly authorizes committing and normally pushing
+  the completed advisor monetary-limit repair, source-maintenance implementation,
+  regression tests and their documentation/memory on the existing design branch.
+  Fresh fetch confirms0/0 at e69988d; index initially empty. Reviewed15 owned paths;
+  unrelated generated_images/ remains untracked. Source snapshots, database, backups,
+  credentials, local schedules/state and private receipts are excluded from Git.
+  Fresh20 focused regression/scheduler/client tests pass0.27s; architecture0violations
+  (5named historical exceptions), worktree secrets, eval-reference and whitespace pass.
+  Prior924backend/74frontend/208free and537listing HTTP checks remain dated evidence;
+  no new full live quality, remote CI or deployment claim. Existing author/co-author
+  attribution retained from Git; canonical/backup refs unchanged. Verify the normal
+  push against the remote SHA; no future automatic publication authorization.
 
 - December17 publication: user explicitly authorized all completed database,
   business/pilot/analytics and final verification changes since6414aef. Fresh fetch
@@ -936,6 +949,110 @@ The following December5 results are retained evidence, not fresh December7 tests
 
 ## Running, commands and next work
 
+December20 source-maintenance repair COMPLETE within recorded source scope (explicit
+user authorization: real IR/foreign price/stock, IR first, preserve unknowns).
+Subsequent December20 publication instruction above covers this completed batch.
+Baseline1167models,932IR rows/379linked/12fresh-buyable models;39freshIR observations/
+25eligible listings; foreign observations expired. Old job6h/RunAtLoadfalse/30models.
+Reproduced5ops regressions + bootstrap rollback failure. scripts/operations.py now:
+hourly calendar+run-at-load, exclusive lock,80IR then20foreign all-reviewed queues,
+pilot tie-break after attempt rotation, per-market degraded/next-calendar-due/disk
+status; owned-only plist backup/rollback. quality_pages.py pools1TLS-verified client
+per retailer (reproduced2clients, fixed1closed); existing URL/DNS/body/timeout/4global/
+1retailer/failure controls retained. No migration/dependency/prompt/vector changes.
+Private full backup verified .local/backups/20261220T124414Z-e7c65c95. Audit771 due
+reviewed IR URLs/19sources ->528unique listings updated (275in_stock/253out_of_stock),
+243held. Prefix271 updates included, not double-counted. One changed exact Duramo
+heading manually approved by current page hash; ambiguous Response Runner edition held.
+Foreign existing6 +100bounded pilot direct URLs (Amazon/eBay excluded) ->9unique
+updates (6in_stock/1out_of_stock/2unknown);5manual exact matches,2edition mismatches held,
+Motiva overlap counted once. Unknowns/prior records/history never replaced by guesses.
+Final166fresh-buyable IR models(up12),567freshIR observations/9foreign;932IR/379linked/
+788missing remain; priority9/20 below80% target. Private captures/before payloads/hash/
+manual review/applied receipts in .local/source-refresh-20261220. Queue attempts seeded
+from actual audits; no paid calls. All537 refreshed public listings match price/currency/
+stock/time/freshness across233model-market HTTP routes. Read-only pre-backup content
+fingerprints matched1167shoes/27048measurements/3845variants/3501vectors+model metadata;
+all13134listing identities retained. Main site restarted8000/5173, readiness200/1167/
+strict semantic ready, .env unchanged. LaunchAgent --replace installed and observed
+running/completing: first due-only cycle80IR+1foreign remaining unverified rows,0admitted,
+truthfully degraded/81review; fresh rows excluded. Calendar next due aligned to the hour;
+original first status saved privately. Laptop/network/localPG required; no24/7host or
+newPG boot service. Old plist rollback copy retained under .local/operations.
+Fresh FULL924backend/tool tests pass84.40s (disposableDB removed); final7scheduler
+contracts pass0.52s after exact-hour next-due adjustment. Final full208free contracts
+pass/gate100/calls0 (49cd3b27-2ee1-49be-a04f-7748e7b15c3c,22.20s) after real data refresh;
+prior cb44fc34 was pre-final-data and retained. Ruff/mypy139/eval-reference/architecture/
+worktree secrets/diff and doctor-db013/1167 pass. docs/source-maintenance.md and pilot/
+index/Makefile updated. Source included in the subsequently authorized publication;
+prior intent fixes retained and unrelated images excluded. Prior paid budget remains124/125; extra120 unanswered, no new live claim.
+
+December20 full model/chat verification IN PROGRESS; docs/verification-2026-12-20.md.
+Fresh fetch0/0 at e69988d, earlier MEMORY edits/generated_images preserved. Full208
+free contracts pass. Full live070b3d70 completed110/112,114calls,gateFAIL/score99.6:
+intent_unsupported_budget_toman and v6_unsupported_2 omitted numeric price limitations.
+Reproduced6failing assertions; intent_evidence.preserve_unsupported_prices + shared
+validate_intent now retain source monetary bounds as unsupported (no price eligibility
+invented), preserve existing limits/soft wishes and choose price clarification via
+currency anchors. New12regressions;33focused tests pass, gold/prompts/splits unchanged.
+Restarted the original site on corrected source;208/208 free pass again. Focused live
+166daca5:2cases×3trials=6/6pass,6calls, NOT a whole-suite corrected result.
+Real HTTP chat on temporary same-source8001 with hard4-admission wrapper passes all16
+checks: walking/soft Nike/affordability/durability ->9cards+real LLM explanation;
+soft-foam refinement preserves needs ->9+LLM; first/second weight facts matchSQL;
+reload/version/3-question cap pass.4calls; DNT/evaluation-tagged traces, server stopped.
+Total124/125 authorized calls consumed;1left. Requested120 more(total245) for a new
+full112-case/max121call corrected run; approval pending, DO NOT spend beyond125.
+Full916 backend/tools pass84.22s on a new disposable DB, removed; initial914pass/2fail
+was test harness DATABASE_URL vs TEST_DATABASE_URL mismatch, rerun with both aligned;
+receipts preserved.74frontend unit/4.10s,9eval-integrity controls, Ruff/mypy139,
+architecture/eval-reference/secrets/diff pass. No broad browser rerun or current full
+live pass claimed. Private helpers/receipts .local/full-verification-20261220/; no
+catalog/vector/migration/dependency change. Main8000/5173 remains up. The later
+publication request covers the completed repair/report; the full live gate stays open. Resume: await scoped budget answer, then if approved allow
+an isolated eval-only daily quota above200 (prior eval120 admissions), retain each
+run's hard cap and restore normal process settings afterward; run full live, inspect
+all failures, update this checkpoint/report with actual results and final budget.
+
+December20 run request: PostgreSQL55432 was already running; backend8000 and
+frontend5173 were stopped. Read-only DB check confirmed013/1167 and0active evals.
+Restarted both through .local/final-audit-20261217/serve_site.py using the existing
+strict offline semantic runtime and process-only overrides above; no new auto eval.
+Fresh API ready200/1167/semantic required+ready, frontend200 and Vite /api/ready
+proxy200 verified. Fresh fetch0/0 at e69988d; earlier MEMORY edit and unrelated images
+preserved. No inference, import, migration, key/env/source change, commit or push.
+
+December19 user-updated private API key / requested backend restart: fresh
+settings recognize a key; an authenticated HTTPX GET to Metis /openai/v1/models
+with normal TLS verification returned200 and included the configured model.
+No inference calls or secret output. This supersedes the earlier401/non-inference
+connectivity failure; generated answers and current full live quality remain untested.
+Both recorded dev processes and native PG were stopped. Started the existing
+.local/postgres cluster on loopback55432 without initialization/import/migration;
+started backend8000 with refreshed .env, strict pinned offline semantic runtime,
+auto-contract creation=false, normal admin worker/FX refresh enabled process-only.
+Fresh readiness200:1167shoes,semantic required=true/ready; no queued/running evals.
+Frontend5173 was not started in this backend-only request. Fresh fetch0/0 at e69988d;
+only unrelated generated_images/ was untracked before this memory update. No source,
+vector or credential edits by the agent, paid call, commit or push in that restart task.
+
+December19 separately authorized live smoke (hard cap5, now fully consumed): logged
+in through the existing protected admin HTTP endpoint/CSRF using the private access
+file without printing credentials; queued ef736c8a-c4f0-47d2-8005-33a557cc481d with
+max_calls5/repetitions1 and only3 existing v6.10 cases. All3 passed/selected gatePASS,
+exactly5 real admissions,25201input/2074output tokens,0unknown-usage records,24.09s
+worker wall. conversation_soft(2calls) preserved Nike/running/<250g while adding soft
+foam; pipeline_light(2) returned9 eligible cards with actual LLM GroundedDraft validated
+against facts/units/order, semantic retrieval available; shopping_walking_nike_budget_durable
+(1native CatalogSearchTool) retained walking/durability and soft Nike/affordability
+without unsupported clauses or an invented hard brand/budget. This is a focused
+3-case smoke, NOT a new whole-suite live pass, buyer relevance or complete real-price
+shopping validation. Original gold/splits/vectors/catalog unchanged; prior failures
+retained. Durable results/traces are in the admin history; private helper/report in
+.local/live-smoke-20261219/ (report owner-only), no credentials embedded. Admin test
+session logged out. No additional inference allowed under this exhausted budget.
+Backend8000 remains running; no code/schema/dependency change or publication requested.
+
 December17 documentation/presentation audit: source-reviewed README/architecture/index
 now identify the3-model/2500ms hero, schema3/direct guided search/3-question cap,
 native read-only CatalogSearchTool proposal, E5/CLIP roles, conservative deterministic
@@ -1101,10 +1218,9 @@ no automatic commit/push authorized for this new task.
 Local PG: existing .local/postgres on loopback55432. Check before starting; never
 reinitialize it. Backend loopback8000, Vite5173; main backend restarted with final verified code,
 normal eval worker and process-only hourly FX refresh enabled, no proxy headers.
-Four6h local due-only refresh workers:30-model Iranian cohort/max60 listings; EVO SL
-Shoebacca/Start Fitness/SportsShoes each max6. Initial wait enabled, alive verified;
-future cycles not yet verified and processes do not survive reboot. PID/log/cohort
-metadata: .local/commerce-2026-12-07/workers.json/priority.json. No paid AI in workers. Runtime PIDs are transient. Verification services5174/8001 are
+Current maintenance is the December20 hourly LaunchAgent described above; it requires
+this local PG/network. December7 process-worker metadata under .local/commerce-2026-12-07/
+is historical, not evidence those old workers remain alive. Runtime PIDs are transient. Verification services5174/8001 are
 stopped; their exact temporary schema and synthetic credential files were removed.
 No pending live run; protected admin retains durable evaluation records.
 Use make backend / make frontend after reboot; no data import is needed to restart.
@@ -1127,8 +1243,8 @@ Health/ready distinguish liveness/readiness. Environment stays private in .env.
   carries into future work. December12 v6.7 live quality remains incomplete after7
   timeouts; fix provider connectivity and obtain a fresh scoped budget before retrying.
   Never renew a budget or delete prior eval history.
-- Dataset enrichment next: expand beyond the30-model refreshed cohort; independently
-  review exact generation/edition/IR stock/currency/quality before approving new links.
+- Dataset enrichment next: resolve243 held current IR sources and788 no-link model gaps;
+  independently review exact generation/edition/IR stock/currency/quality before approving new links.
   Resolve24 initially rejected listings (9 quarantined,15 still source/review gaps). Do not
   infer absence from788 gaps or auto-approve the pending Allsport candidates.
 - Before public release: provision/verify restricted DB role, actual containers/Nginx,

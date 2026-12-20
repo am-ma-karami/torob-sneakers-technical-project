@@ -172,3 +172,27 @@ def test_refresh_queue_rotates_failures_behind_unattempted_listings(tmp_path):
     path.write_text(json.dumps({a: '9999-01-01T00:00:00+00:00'}))
     with pytest.raises(ValueError, match='time'):
         load_attempts(path)
+
+
+def test_source_audit_reuses_one_verified_client_per_retailer(tmp_path,monkeypatch):
+    from contextlib import contextmanager
+
+    import httpx
+    from app.importers import quality_pages
+    clients=[]
+    class Client:
+        def __init__(self,**options):
+            assert options['follow_redirects'] is False and options['trust_env'] is False
+            clients.append(self)
+            self.closed=False
+        def __enter__(self):return self
+        def __exit__(self,*_):self.closed=True
+        @contextmanager
+        def stream(self,method,url):
+            yield httpx.Response(200,headers={'content-type':'text/html'},content=b'<h1>Product</h1>',request=httpx.Request(method,url))
+    monkeypatch.setattr(quality_pages.httpx,'Client',Client)
+    monkeypatch.setattr(quality_pages.socket,'getaddrinfo',lambda *_a,**_k:[(2,1,6,'',('8.8.8.8',443))])
+    offers=[dict(shoe_id=1,key=key,source='ShoeStoreLinks',retailer_id='redkicks',url=URL) for key in ['a'*64,'b'*64]]
+    result=quality_pages.audit_pages(offers,tmp_path)
+    assert result['needs_identity_review']==2
+    assert len(clients)==1 and clients[0].closed

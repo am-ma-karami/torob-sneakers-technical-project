@@ -97,6 +97,6 @@ operations-run:
 operations-status:
 	$(PYTHON) scripts/operations.py status
 operations-install-macos:
-	$(PYTHON) scripts/operations.py install-macos
+	$(PYTHON) scripts/operations.py install-macos $(ARGS)
 eval-reference:
 	$(PYTHON) scripts/eval_reference.py --check

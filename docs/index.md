@@ -7,7 +7,7 @@ relevant row. Source, migrations and fresh checks override historical reports.
 
 Start with [architecture](architecture.md), [agentic engineering and development
 process](agentic-engineering.md), [development harness](development-harness.md),
-[generated eval metadata](eval-current.md) and [latest recorded verification](verification-2026-12-17.md).
+[generated eval metadata](eval-current.md) and [latest model/chat verification](verification-2026-12-20.md).
 The dated rows below are delivery snapshots: their then-current counts, publication
 status and model results must not be presented as the current state.
 
@@ -30,13 +30,14 @@ status and model results must not be presented as the current state.
 | Push / CI / actual-model validation | [publication-validation-2026-12-01.json](publication-validation-2026-12-01.json) | CI pass after browser-path fix; live83/84, focused2/3; remaining defect explicit |
 | Harness audit / current gaps | [harness-engineering.md](harness-engineering.md) | core/observability, services/llm, tests/test_harness |
 | Safe development / Definition of Done | [development-harness.md](development-harness.md), root AGENTS.md | Makefile, scripts/doctor, check_architecture, check_staged_secrets |
+| Scheduled source refresh / market freshness | [source-maintenance.md](source-maintenance.md) | Hourly calendar job, catch-up, single-run lock,80 Iranian then20 foreign reviewed listings, truthful per-market status |
 | Database persistence / transfer / backups | [database-operations.md](database-operations.md) | scripts/database.py, compose.database.yaml; full snapshot, empty-target recovery, private artifacts |
 | Fresh checkout / database | [setup.md](setup.md), [embeddings.md](embeddings.md) | config.py, db/session.py, alembic/versions |
 | Search / SQL / ranking | [hybrid-search.md](hybrid-search.md), [finder-experience.md](finder-experience.md) | services/recommendations, recommendation_scoring, search_intent |
 | Advisor / graph / state | [agentic-engineering.md](agentic-engineering.md), [initial delivery](conversational-advisor.md) | services/advisor_graph, advisor_followup, requirement_changes, schemas/advisor_state |
 | RAG / evidence / historical answers | [agentic-engineering.md](agentic-engineering.md), [initial delivery](agentic-rag.md) | services/rag_context, rag_generation, core/ai_errors |
 | Persian understanding coverage / historical releases | [eval-language-coverage.md](eval-language-coverage.md), [system verification](system-verification-2026-12-05.md) | v6.6:274 cases; previous versions preserved;162 free/112 live; full and focused results remain separate |
-| Current end-to-end verification | [verification-2026-12-17.md](verification-2026-12-17.md) | false-green evaluator fixes, temporal commerce, real retrieval and scoped release blockers |
+| Current model/chat verification | [verification-2026-12-20.md](verification-2026-12-20.md), [broader local audit](verification-2026-12-17.md) | Monetary-limit preservation; full pre-fix live fail versus focused corrected pass, free contracts, real HTTP chat and pending final full run |
 | Current eval version / exact counts | [eval-current.md](eval-current.md) | generated from runtime selector; CI drift check |
 | Eval workflow / gold / metrics | [llmops-evaluations.md](llmops-evaluations.md) | app/evaluations, api/evaluations, components/admin |
 | Agent observability / manually authored metric gold | [agent-observability.md](agent-observability.md) | protected trace waterfall, version-isolated KPI populations,67 manual contracts, in-panel assessments, model-eval links |

@@ -17,8 +17,9 @@ its population is this cohort, not all Iranian shoes or shoppers.
 
 ## Operating the priority queue
 
-The existing opt-in six-hour maintenance now targets the30-model cohort; at most40
-due listings per invocation, with failure rotation. Sources without links stay in
+The [current hourly maintenance](source-maintenance.md) rotates across all reviewed
+mappings, up to80 Iranian then20 foreign listings per cycle. The30-model cohort is
+a tie-break priority, not an exclusive filter. Sources without links stay in
 research queues. Do not infer missing stock from failed captures. The dataset panel
 shows per-model source/refresh/retailer/size gaps and actual price sample size.
 Manual source expansion still requires exact generation, edition and color review.

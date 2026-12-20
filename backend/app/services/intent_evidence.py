@@ -42,7 +42,8 @@ def price_only_requirement(clause):
     chooses a clearer question; consent is still needed before omitting any clause.
     """
     tokens = re.findall(r"[^\W_]+", literal(clause), re.UNICODE)
-    anchors = set("price prices cost budget cheap affordable inexpensive قیمت قیمتش قیمتشم بودجه ارزان ارزون اقتصادی".split())
+    anchors = set(("price prices cost budget cheap affordable inexpensive قیمت قیمتش قیمتشم بودجه ارزان ارزون اقتصادی "
+                   "toman tomans rial rials irr irt usd dollar dollars euro euros تومان تومن ریال دلار یورو").split())
     allowed = anchors | set((
         "a an the low lower high higher too not no more less than under below above over "
         "at most maximum max minimum min within limited to of is be should must reasonable "
@@ -168,6 +169,41 @@ def preserve_unsupported_lengths(message, intent):
             if len(intent.unsupported_requirements) >= 10:
                 raise ValueError("Too many unsupported requirements to preserve")
             intent.unsupported_requirements.append(clause)
+
+
+def preserve_unsupported_prices(message, intent):
+    """Retain literal monetary bounds when a provider omits their limitation.
+
+    This does not parse a price filter or infer a budget from affordability. Only
+    explicit numeric comparisons with currency are recovered; soft or withdrawn
+    wishes remain semantic preferences. Existing price limitations are preserved.
+    """
+    text = literal(message)
+    comparator = (
+        r"no more than|no less than|at most|at least|less than|more than|up to|"
+        r"maximum|minimum|under|below|above|over|حداکثر|حداقل|کمتر از|بیشتر از|زیر|بالای"
+    )
+    currency = r"تومان|تومن|ریال|دلار|یورو|tomans?|rials?|dollars?|euros?|irr|irt|usd"
+    pattern = (
+        r"(?:(?:قیمت(?:ش)?|بودجه|price|budget|cost)\s+)?(?:" + comparator + r")\s*"
+        r"\d+(?:[.,]\d+)?\s*(?:(?:میلیون|میلیارد|هزار|million|billion|thousand)\s*)?"
+        r"(?:" + currency + r")\b(?:\s+(?:نباشه|نباشد|نشه))?"
+    )
+    for match in re.finditer(pattern, text, re.I):
+        before = text[max(0, match.start() - 30):match.start()]
+        after = text[match.end():match.end() + 40]
+        if re.search(r"(?:ترجیحا|ترجیحاً|preferably)\s*$", before, re.I):
+            continue
+        if re.match(r"\s*(?:مهم نیست|اهمیت ندارد|لازم نیست|does not matter|is not required)", after, re.I):
+            continue
+        # A mixed unsupported clause may already contain the price limitation.
+        # Do not rewrite/split it or duplicate a translated monetary statement.
+        if any(re.search(currency, literal(clause), re.I) and re.search(r"\d", literal(clause))
+               for clause in intent.unsupported_requirements):
+            continue
+        if len(intent.unsupported_requirements) >= 10:
+            raise ValueError("Too many unsupported requirements to preserve")
+        intent.unsupported_requirements.append(match[0])
 
 
 def check_medical_omission(message, unsupported):

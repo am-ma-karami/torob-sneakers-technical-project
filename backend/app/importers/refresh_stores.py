@@ -42,10 +42,12 @@ def load_attempts(path):
     return value
 
 
-def prioritize(offers, attempts, limit):
+def prioritize(offers, attempts, limit, priority_ids=()):
     # Stable original checked_at/key order for unattempted rows. Failures rotate
     # behind untouched listings instead of starving the rest of the catalog.
-    return sorted(offers, key=lambda offer: attempts.get(offer['key'], ''))[:limit]
+    priority = set(priority_ids)
+    return sorted(offers, key=lambda offer: (attempts.get(offer['key'], ''),
+                  0 if offer.get('shoe_id') in priority else 1))[:limit]
 
 # Operator policy: an Iranian storefront is not evidence of Iranian inventory.
 # Long-fulfilment/import sources require separate inventory verification.
@@ -214,7 +216,7 @@ def run_cycle(args):
             ]
             if len(offers) > 10_000:
                 raise ValueError('refresh_queue_requires_partitioning')
-            offers = prioritize(offers, attempts, args.limit)
+            offers = prioritize(offers, attempts, args.limit, getattr(args, 'priority_ids', ()))
         (folder / "plan.json").write_text(json.dumps(offers, ensure_ascii=False, indent=2))
         directory = folder / "pages"
         audit_pages(offers, directory)

@@ -112,7 +112,8 @@ def maintenance_status(now):
         verified = datetime.fromisoformat(state.get('backup_created_at', ''))
         state['backup_status'] = 'fresh' if verified <= now <= verified + timedelta(hours=30) else 'stale'
         finished = datetime.fromisoformat(state['finished_at'])
-        if now > finished + timedelta(hours=8):
+        due = datetime.fromisoformat(state['next_due_at']) if state.get('next_due_at') else finished + timedelta(hours=8)
+        if now > due + timedelta(hours=1):
             state['status'] = 'overdue'
         return state
     except (ValueError, KeyError, TypeError, OSError):

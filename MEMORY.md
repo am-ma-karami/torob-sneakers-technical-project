@@ -998,9 +998,13 @@ Full208free contracts pass/gate100/calls0; gold/splits unchanged, no current ful
 quality claim. All1167cards/details and3423offers pass service/Pydantic serialization
 8.13s (not HTTP coverage). Private receipts .local/demo-verification; temporary site
 .local/serve_demo.py currently8001/5174, demoPG55433. Original private dataset unchanged
-by task, prior paid budget not reused. Remaining: normal attributed commit/push new
-branch only, replay README from real shallow clone/new private config+DB, record actual
-results/remote SHA and clean only owned temporary clone resources. No default-branch
+by task, prior paid budget not reused. Implementation a9fd4a71add0a46ddef0ef5a68e84c06ccf0d751 normally pushed to the new
+branch; independent ls-remote matches. Real anonymous shallow clone passed fresh pip/
+npm/config/newPG/migrate/fullseed/repeat/doctor/build; server stage blocked by the
+original running site on8000/5173. Initial failure retained, clonePG/temp removed and
+own demoPG resumed. README now documents alternate8002/5175+CORS/proxy overrides;
+remaining step is replaying that path from the latest public commit and recording
+actual final result/remote SHA. Original running services are not stopped. No default-branch
 change, force push, private dump or future automatic publication permission.
 
 December20 source-maintenance repair COMPLETE within recorded source scope (explicit

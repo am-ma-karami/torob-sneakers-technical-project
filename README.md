@@ -142,6 +142,25 @@ curl --fail http://127.0.0.1:8000/api/ready
 curl --fail 'http://127.0.0.1:8000/api/catalog?page_size=1'
 ```
 
+If another application already uses8000/5173, keep it running and use the explicit
+alternate ports instead. In terminal1:
+
+```sh
+source .venv/bin/activate
+CORS_ORIGINS='["http://127.0.0.1:5175"]' python -m uvicorn app.main:app --host 127.0.0.1 --port 8002 --no-proxy-headers
+```
+
+In terminal2, from the same directory:
+
+```sh
+export PATH="$(brew --prefix node@22)/bin:$PATH"
+API_PROXY_TARGET=http://127.0.0.1:8002 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5175
+```
+
+Open **http://127.0.0.1:5175** and probe
+`curl --fail http://127.0.0.1:8002/api/ready`. These overrides apply only to those
+processes; the existing application and private configuration remain unchanged.
+
 Stop each foreground app with Ctrl+C. Stop only the native **demo** cluster:
 
 ```sh

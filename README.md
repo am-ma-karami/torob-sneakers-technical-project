@@ -4,7 +4,7 @@ Persian RTL shoe discovery, comparison and a bounded AI advisor.
 React19 + TypeScript + Vite, FastAPI + SQLAlchemy, PostgreSQL18/pgvector,
 LangGraph and a shared LangChain/Metis adapter.
 
-> **This branch is the small, self-contained demonstration edition.** It includes
+> **The default branch is the small, self-contained demonstration edition.** It includes
 > the catalog snapshot below and **one shared sample shoe photograph**. All shoe
 > pictures deliberately show that sample, including the home page, cards, product
 > gallery and comparison. It is not the photograph or selected color of each model.
@@ -21,13 +21,14 @@ for browsing, filters, product measurements, anatomy diagrams and comparison.
 The AI and text-retrieval prerequisites are explained separately below. This is a
 local demonstration, not a production deployment or a claim that every AI gate passed.
 
-## 1. Clone the small branch
+## 1. Clone the repository
 
-Install Git first. Clone only the latest demo revision; a normal full-history clone
-would also fetch historical photographs that are no longer in this branch.
+Install Git first. The ordinary repository URL opens this edition; no branch selection
+is needed. Clone only the latest revision to avoid downloading historical photographs
+from older commits.
 
 ```sh
-git clone --depth 1 --single-branch --branch codex/lightweight-demo https://github.com/am-ma-karami/torob-sneakers-technical-project.git rad-demo
+git clone --depth 1 --single-branch https://github.com/am-ma-karami/torob-sneakers-technical-project.git rad-demo
 cd rad-demo
 ```
 
@@ -191,7 +192,9 @@ All original models are present. Query-bearing retailer redirects/tracking links
 were omitted, not rewritten into guessed product links. Seller evidence history,
 full price-observation history, accounts, sessions, visitor data, prompts, traces,
 evaluation history, raw source archives, image/CLIP vectors and model weights are
-not included. The full database-transfer tool is for authorized private recovery;
+not included. The original full-photo code remains on `design/ui-polish-20261208-040055`;
+`codex/backup-default-before-lightweight-20261222` preserves the previous default tip.
+The full database-transfer tool is for authorized private recovery;
 never publish its dump as a replacement for this reviewed public fixture.
 
 **Prices and stock are dated observations, not live promises.** Capture/expiry times
@@ -281,7 +284,7 @@ PLAYWRIGHT_BROWSERS_PATH=../.local/playwright npm exec -- playwright install chr
 npm run test:e2e:demo
 ```
 
-The full-photo journeys remain for the original edition; this branch CI runs the
+The full-photo journeys remain for the original edition; this edition’s CI runs the
 demo profile. It does not silently count those different journeys as full-edition
 coverage. Do not run live-provider cases without
 explicitly budgeting them. See [development harness](docs/development-harness.md).

@@ -1,8 +1,11 @@
 # Public lightweight demo — December22
 
-This edition is isolated on `codex/lightweight-demo`, based on `a0538f1`. The original
-full-data design branch, private environment, local PostgreSQL55432 and photographic
-assets remain outside this edition. The root [README](../README.md) is the authoritative
+This edition was developed on `codex/lightweight-demo`, based on `a0538f1`, and is
+now published on the repository’s existing default branch, `feat/volumetric-shoe-intro`.
+The normal repository URL and a clone without branch flags select it. Before promotion,
+the previous default tip `58376af` was preserved on
+`codex/backup-default-before-lightweight-20261222`. The full-photo design branch,
+private environment, local PostgreSQL55432 and original assets remain preserved. The root [README](../README.md) is the authoritative
 clone-to-run guide. It distinguishes basic no-key browsing from optional Metis and
 local E5 query encoding; no automatic paid evaluation or source crawler is enabled.
 
@@ -35,7 +38,7 @@ use a separately prepared fresh demo target, never delete an unrelated database.
 
 ## One explicitly illustrative image
 
-The full catalog/studio photographs and GLB assets are removed only from this branch.
+The full catalog/studio photographs and GLB assets are omitted from this edition; the full-photo design branch retains them.
 `frontend/public/demo/shoe.webp` is the148018-byte shared sample, credited in
 [image-attribution.json](../demo/image-attribution.json). The frontend demo flag routes
 cards, galleries, featured slides and comparison to it; catalog studio derivatives

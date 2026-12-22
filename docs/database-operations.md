@@ -1,6 +1,6 @@
 # Durable database and transfer between computers
 
-The public-demo branch also contains a reviewed product-only compressed fixture
+The default public-demo edition contains a reviewed product-only compressed fixture
 and E5 text vectors; see its [README](../README.md). This guide transfers the full
 private collected database. Git contains no live PostgreSQL database, seller
 evidence/history, eval/trace records, credentials or raw imports. `git pull` updates code, not PostgreSQL. Re-importing the

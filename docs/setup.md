@@ -1,6 +1,6 @@
 # Reproducing setup
 
-**Public lightweight branch:** follow the complete [clone-to-run README](../README.md).
+**Default public lightweight edition:** follow the complete [clone-to-run README](../README.md).
 It contains a reviewed compressed product snapshot and one sample image. The raw
 archive/private database and full image/model-serving procedures below apply to
 the original full-data edition, not the public-demo bootstrap.

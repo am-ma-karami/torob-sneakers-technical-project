@@ -960,10 +960,14 @@ The following December5 results are retained evidence, not fresh December7 tests
 December22 public lightweight demo COMPLETE: implementation and documented native
 startup from a fresh anonymous public GitHub shallow clone are verified. User explicitly requests a shareable
 GitHub clone-ready edition, complete README commands, compact product data and one
-repeated shoe photo. Publication scope is only codex/lightweight-demo from a0538f1;
-original design/default refs, private environment/PG55432/images are unchanged. GitHub
+repeated shoe photo. Initially published on codex/lightweight-demo from a0538f1.
+The subsequent explicit user request authorizes promotion to the existing default
+branch; it supersedes the earlier branch-only publication scope. Original full-photo
+design ref, private environment/PG55432/images remain unchanged. GitHub
 repository is public (unauthenticatedAPI200); original source fresh-fetch0/0 at task
-start. New demo branch now published separately; default/design refs unchanged. Worktree under ~/.codex/worktrees/rad-lightweight-demo/rad;
+start. Promotion fetch confirms default feat/volumetric-shoe-intro at58376af is an
+ancestor of demo67bc450 (0default-only/23demo-only commits), so a normal fast-forward
+can retain all history; no setting change or force push is needed. Worktree under ~/.codex/worktrees/rad-lightweight-demo/rad;
 attach tool refused the Git-registered checkout twice, so report its path/link.
 public_demo.py exports only named product tables using repeatable-read/read-only;
 versioned demo/catalog.json.gz6,833,421bytes/41,788,637unpacked+manifest holds1167models,
@@ -1008,8 +1012,15 @@ Initial server-stage failure from occupied8000/5173 retained separately, not cou
 pass. Both temporary clone clusters/files removed, own demoPG resumed; original services
 never stopped. Final follow-up only records these receipts in docs/public-demo.md and
 memory. Docker absent: no actual container/Linux/hostedTLS/remoteCI/liveMetis claim.
-No default-branch change, force push, private dump or future automatic publication
-permission. Final docs publication SHA is in Git history; verify remote after push.
+December22 promotion: preserve default58376af in remote branch
+codex/backup-default-before-lightweight-20261222 before updating existing default
+feat/volumetric-shoe-intro and demo ref together. README clone no longer needs a branch
+flag; setup/database/demo guides distinguish the default edition from the retained
+full-photo design branch. This task changes documentation/publication only; prior
+928backend+4optional skips/79frontend/15browser/208free results are historical fresh-demo
+evidence, not rerun here. Run architecture, worktree/staged secrets, eval-reference
+and whitespace, then verify root/default clone and both remote SHAs. No private dump,
+DB/schema/vector/provider change, force push or future automatic publication permission.
 
 December20 source-maintenance repair COMPLETE within recorded source scope (explicit
 user authorization: real IR/foreign price/stock, IR first, preserve unknowns).

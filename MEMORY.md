@@ -957,13 +957,13 @@ The following December5 results are retained evidence, not fresh December7 tests
 
 ## Running, commands and next work
 
-December22 public lightweight demo IMPLEMENTATION VERIFIED; publication/actual remote
-shallow-clone replay is the remaining delivery step. User explicitly requests a shareable
+December22 public lightweight demo COMPLETE: implementation and documented native
+startup from a fresh anonymous public GitHub shallow clone are verified. User explicitly requests a shareable
 GitHub clone-ready edition, complete README commands, compact product data and one
 repeated shoe photo. Publication scope is only codex/lightweight-demo from a0538f1;
 original design/default refs, private environment/PG55432/images are unchanged. GitHub
-repository is public (unauthenticatedAPI200); fresh fetch confirms source0/0 and the
-new remote branch absent. Worktree under ~/.codex/worktrees/rad-lightweight-demo/rad;
+repository is public (unauthenticatedAPI200); original source fresh-fetch0/0 at task
+start. New demo branch now published separately; default/design refs unchanged. Worktree under ~/.codex/worktrees/rad-lightweight-demo/rad;
 attach tool refused the Git-registered checkout twice, so report its path/link.
 public_demo.py exports only named product tables using repeatable-read/read-only;
 versioned demo/catalog.json.gz6,833,421bytes/41,788,637unpacked+manifest holds1167models,
@@ -978,7 +978,7 @@ One148018-byte sample asset with explicit attribution; publicDemo flag routes ca
 galleries/hero/comparison, bypasses studio cutouts/3D, retains color controls and reviewed
 CSS orientation, and shows sample/historical-price notice. Original flag-off unit behavior
 preserved. Heavy catalog/featured/studio assets and97historical media binaries omitted
-only on this branch; docs link immutable original Git assets. Source footprint18.37MiB.
+only on this branch; docs link immutable original Git assets. Source footprint18.38MiB, shallow Git objects8.34MiB (actual public clone).
 README has full clone/Docker/native macOS, persistence, no-key/own Metis/optional E5,
 admin, tests/troubleshooting and explicit demo limits. scripts/demo.py stdlib configure
 creates private random settings/refuses .env overwrite; native helper owns only55433/
@@ -996,16 +996,20 @@ load/heading/slide waits. Final build main485.74kB, no chunk warning; lint/mypy1
 architecture/eval-reference/secrets (including decompressed snapshot)/diff pass.
 Full208free contracts pass/gate100/calls0; gold/splits unchanged, no current full live
 quality claim. All1167cards/details and3423offers pass service/Pydantic serialization
-8.13s (not HTTP coverage). Private receipts .local/demo-verification; temporary site
-.local/serve_demo.py currently8001/5174, demoPG55433. Original private dataset unchanged
-by task, prior paid budget not reused. Implementation a9fd4a71add0a46ddef0ef5a68e84c06ccf0d751 normally pushed to the new
-branch; independent ls-remote matches. Real anonymous shallow clone passed fresh pip/
-npm/config/newPG/migrate/fullseed/repeat/doctor/build; server stage blocked by the
-original running site on8000/5173. Initial failure retained, clonePG/temp removed and
-own demoPG resumed. README now documents alternate8002/5175+CORS/proxy overrides;
-remaining step is replaying that path from the latest public commit and recording
-actual final result/remote SHA. Original running services are not stopped. No default-branch
-change, force push, private dump or future automatic publication permission.
+8.13s (not HTTP coverage). Private receipts .local/demo-verification. DemoPG55433 is
+persistent; preview helper .local/serve_demo.py serves8001/5174 independently of the
+original running8000/5173/privatePG55432. Original data unchanged, no prior budget reused.
+Implementation a9fd4a71add0a46ddef0ef5a68e84c06ccf0d751 and alternate-port guide ee22583
+normally pushed, independently matched via ls-remote. Actual anonymous GitHub shallow
+clone of ee22583 passed fresh pip/npm/config/newPG/migrate/fullseed/repeat/doctor/build
+and real API/proxy/sample/catalog HTTP on documented8002/5175. One Git history commit,
+8748526Git-object bytes/19269294source bytes; no private inputs/MLweights/paid calls.
+Initial server-stage failure from occupied8000/5173 retained separately, not counted as
+pass. Both temporary clone clusters/files removed, own demoPG resumed; original services
+never stopped. Final follow-up only records these receipts in docs/public-demo.md and
+memory. Docker absent: no actual container/Linux/hostedTLS/remoteCI/liveMetis claim.
+No default-branch change, force push, private dump or future automatic publication
+permission. Final docs publication SHA is in Git history; verify remote after push.
 
 December20 source-maintenance repair COMPLETE within recorded source scope (explicit
 user authorization: real IR/foreign price/stock, IR first, preserve unknowns).

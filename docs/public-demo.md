@@ -65,6 +65,18 @@ secrets and full semantic assets; it is not the public-demo quick start.
 
 ## Fresh verification and limits
 
+A fresh anonymous HTTPS shallow clone of public commit `ee22583` was replayed on
+this macOS host. It contained one Git history commit:8,748,526 Git-object bytes
+(8.34MiB) and19,269,294 checked-out source bytes (18.38MiB), before dependencies.
+Fresh Python/core and Node installs, generated local credentials, a brand-new
+PostgreSQL18 cluster, migrations013, snapshot validation/import, idempotent repeat,
+database diagnostics, production build and actual API/frontend/sample-photo HTTP
+checks all passed. No private source inputs, model packages/weights or paid calls
+were required. The documented alternate ports8002/5175 were used because the original
+site already owned8000/5173. The first busy-port attempt remains recorded as a failed
+server stage, not a pass. Disposable clone processes/database/files were removed;
+the task's persistent demo database was resumed, and the original site was untouched.
+
 - Fresh Python3.11 virtual environment: core lockfile installation, editable package,
   native PostgreSQL18/pgvector initialization, migrations through013 and complete
   public snapshot import succeeded. Repeated seed reported `already_loaded`.

@@ -1,3 +1,4 @@
+import { demoImage, publicDemo } from "../lib/publicDemo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "react-router-dom";
@@ -51,7 +52,7 @@ export function FeaturedShowcase({
   const shoe = shoes[Math.min(selected, Math.max(0, shoes.length - 1))];
   const album = shoe && albums[shoe.shoe_id];
   const nextShoe = shoes[(selected + 1) % shoes.length];
-  const live = allowed && Boolean(album);
+  const live = !publicDemo() && allowed && Boolean(album);
   const fallback = useCallback(() => setAllowed(false), []);
 
   useEffect(() => {
@@ -106,8 +107,8 @@ export function FeaturedShowcase({
   }
 
   const toggleLabel = paused ? "پخش خودکار کفش‌ها" : "توقف پخش خودکار کفش‌ها";
-  const poster =
-    album?.shots[0]?.src ?? shoe?.catalog_image_url ?? shoe?.image_url;
+  const poster = demoImage(
+    album?.shots[0]?.src ?? shoe?.catalog_image_url ?? shoe?.image_url);
   const variant = shoe && media[shoe.shoe_id]?.variant_key;
   return (
     <div
@@ -270,7 +271,7 @@ export function FeaturedShowcase({
           <div className="home-model-toolbar">
             <span>
               <MoveHorizontal size={15} aria-hidden="true" />
-              {live ? "برای چرخاندن، کفش را بکش" : "تصویر واقعی مدل منتخب"}
+              {publicDemo() ? "تصویر نمونهٔ مشترک؛ عکس این مدل نیست" : live ? "برای چرخاندن، کفش را بکش" : "تصویر واقعی مدل منتخب"}
             </span>
             <div
               className="home-model-rotation studio-glass"
@@ -352,17 +353,17 @@ export function FeaturedShowcase({
                 onClick={() => choose(index)}
               >
                 <img
-                  data-shoe-mirrored={mirrorShoeImage(
+                  data-shoe-mirrored={mirrorShoeImage(demoImage(
                     albums[item.shoe_id]?.shots[0]?.src ??
                       item.catalog_image_url ??
                       item.image_url,
-                  )}
-                  src={
+                  ))}
+                  src={demoImage(
                     albums[item.shoe_id]?.shots[0]?.src ??
                     item.catalog_image_url ??
                     item.image_url ??
                     ""
-                  }
+                  ) ?? ""}
                   alt=""
                   loading="lazy"
                 />

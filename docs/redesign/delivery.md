@@ -71,16 +71,16 @@ Screenshots are from the running application, with real catalog images. The pres
 
 | View | Before | After |
 |---|---|---|
-| Desktop home | [Before](before/home-desktop.png) | [After](after/home-desktop.png) |
-| Mobile home | [Before](before/home-mobile.png) | [After](after/home-mobile.png) |
-| Desktop catalog | [Before](before/catalog-desktop.png) | [After](after/catalog-desktop.png) |
-| Mobile catalog | [Before](before/catalog-mobile.png) | [After](after/catalog-mobile.png) |
-| Desktop construction | [Before](before/anatomy-desktop.png) | [After](after/anatomy-desktop.png) |
-| Mobile construction | [Before](before/anatomy-mobile.png) | [After](after/anatomy-mobile.png) |
-| Desktop exploded | [Before](before/exploded-desktop.png) | [After](after/exploded-desktop.png) |
-| Mobile comparison | [Before](before/comparison-mobile.png) | [After](after/comparison-mobile.png) |
+| Desktop home | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/home-desktop.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/home-desktop.png) |
+| Mobile home | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/home-mobile.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/home-mobile.png) |
+| Desktop catalog | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/catalog-desktop.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/catalog-desktop.png) |
+| Mobile catalog | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/catalog-mobile.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/catalog-mobile.png) |
+| Desktop construction | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/anatomy-desktop.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/anatomy-desktop.png) |
+| Mobile construction | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/anatomy-mobile.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/anatomy-mobile.png) |
+| Desktop exploded | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/exploded-desktop.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/exploded-desktop.png) |
+| Mobile comparison | [Before](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/before/comparison-mobile.png) | [After](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/comparison-mobile.png) |
 
-Additional current captures: [side profile](after/profile-desktop.png), [internal fit](after/fit-desktop.png), [mobile product](after/product-mobile.png).
+Additional current captures: [side profile](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/profile-desktop.png), [internal fit](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/fit-desktop.png), [mobile product](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/redesign/after/product-mobile.png).
 
 ## Restore or simplify
 

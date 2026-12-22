@@ -1356,3 +1356,5 @@ body:has(.brand-directory) .site-header {
     background: var(--paper);
   }
 }
+
+.public-demo-notice { padding: .65rem 1rem; text-align: center; color: var(--color-accent, #b8e3cf); background: #1b2024; font-size: .85rem; }

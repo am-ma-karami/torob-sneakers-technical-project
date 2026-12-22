@@ -1,3 +1,4 @@
+import { publicDemo } from "../lib/publicDemo";
 import { useState, type CSSProperties } from "react";
 import expanded from "../lib/catalogStudio.json";
 import { mirrorShoeImage, photoFingerprint } from "../lib/imageOrientation";
@@ -21,7 +22,7 @@ const expansionEnabled = import.meta.env.VITE_CATALOG_EXPANSION !== "false";
 const studio: Partial<Record<number, (string | number)[]>> = expanded;
 
 function catalogPhoto(id: number, source: string | null | undefined) {
-  if (!source || !pilotEnabled) return;
+  if (publicDemo() || !source || !pilotEnabled) return;
   const pilot = photos[id];
   if (pilot) return pilot.source === source ? pilot : undefined;
   const item = expansionEnabled && studio[id];

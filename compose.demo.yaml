@@ -1,0 +1,75 @@
+# Isolated reviewer demo. Never uses the production Compose project or data volume.
+name: rad-shoes-public-demo
+x-api: &api
+  build:
+    context: .
+    dockerfile: backend/Dockerfile.demo
+  image: rad-public-demo-api:local
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+x-settings: &settings
+  DATABASE_URL: postgresql+psycopg://rad:${POSTGRES_PASSWORD:?Run python3 scripts/demo.py configure first}@db:5432/rad_demo
+  ENVIRONMENT: development
+  SEMANTIC_REQUIRED: 'false'
+  EVALUATION_AUTO_CONTRACT: 'false'
+  FX_AUTO_REFRESH: 'false'
+  AI_IMAGE_REFRESH_BATCH: '0'
+  ADMIN_COOKIE_SECURE: 'false'
+  CORS_ORIGINS: '["http://127.0.0.1:8080"]'
+  AI_HASH_SECRET: ${AI_HASH_SECRET:?Run the demo configure command}
+  AI_PROXY_SECRET: ${AI_PROXY_SECRET:?Run the demo configure command}
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_DB: rad_demo
+      POSTGRES_USER: rad
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run the demo configure command}
+    volumes:
+      - demo_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U rad -d rad_demo']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  seed:
+    <<: *api
+    environment: *settings
+    command: [sh, -c, 'alembic upgrade head && python -m app.importers.public_demo']
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+  backend:
+    <<: *api
+    environment:
+      <<: *settings
+      METIS_API_KEY: ${METIS_API_KEY:-}
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_PUBLIC_DEMO: 'true'
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      AI_PROXY_SECRET: ${AI_PROXY_SECRET:?Run the demo configure command}
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  demo_postgres_data:

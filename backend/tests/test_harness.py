@@ -106,7 +106,7 @@ def test_operation_limit_blocks_before_an_extra_provider_attempt(store, monkeypa
 
     from app.services.ai_runtime import AIQuotaExceeded, provider_call, request_scope
     monkeypatch.setattr(llm.get_settings(), "ai_max_calls_per_operation", 1)
-    with request_scope(store[0], SimpleNamespace(client=None)):
+    with request_scope(store[0], SimpleNamespace(client=None, headers={})):
         with provider_call("synthetic", "mock"):
             pass
         with pytest.raises(AIQuotaExceeded):

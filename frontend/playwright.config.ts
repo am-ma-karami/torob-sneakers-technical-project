@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import path from "node:path";
-process.env.PLAYWRIGHT_BROWSERS_PATH = path.resolve(
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.resolve(
   process.cwd(),
   "../.local/playwright",
 );

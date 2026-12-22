@@ -32,6 +32,7 @@ status and model results must not be presented as the current state.
 | Safe development / Definition of Done | [development-harness.md](development-harness.md), root AGENTS.md | Makefile, scripts/doctor, check_architecture, check_staged_secrets |
 | Scheduled source refresh / market freshness | [source-maintenance.md](source-maintenance.md) | Hourly calendar job, catch-up, single-run lock,80 Iranian then20 foreign reviewed listings, truthful per-market status |
 | Database persistence / transfer / backups | [database-operations.md](database-operations.md) | scripts/database.py, compose.database.yaml; full snapshot, empty-target recovery, private artifacts |
+| Public lightweight demo | [clone-to-run README](../README.md), [demo verification](public-demo.md) | One shared sample photo, public-only gzip, isolated first-run seed; optional own AI key/weights |
 | Fresh checkout / database | [setup.md](setup.md), [embeddings.md](embeddings.md) | config.py, db/session.py, alembic/versions |
 | Search / SQL / ranking | [hybrid-search.md](hybrid-search.md), [finder-experience.md](finder-experience.md) | services/recommendations, recommendation_scoring, search_intent |
 | Advisor / graph / state | [agentic-engineering.md](agentic-engineering.md), [initial delivery](conversational-advisor.md) | services/advisor_graph, advisor_followup, requirement_changes, schemas/advisor_state |

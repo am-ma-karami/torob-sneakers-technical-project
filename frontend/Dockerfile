@@ -1,5 +1,7 @@
 FROM node:22-alpine AS build
 WORKDIR /app
+ARG VITE_PUBLIC_DEMO=true
+ENV VITE_PUBLIC_DEMO=$VITE_PUBLIC_DEMO
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend ./

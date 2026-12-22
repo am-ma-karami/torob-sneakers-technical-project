@@ -1,5 +1,10 @@
 # Reproducing setup
 
+**Public lightweight branch:** follow the complete [clone-to-run README](../README.md).
+It contains a reviewed compressed product snapshot and one sample image. The raw
+archive/private database and full image/model-serving procedures below apply to
+the original full-data edition, not the public-demo bootstrap.
+
 Use Python 3.11+, Node 22.12+ and PostgreSQL with `pg_trgm` and `vector` (pgvector). Install the server extension before migration 005; the Python pgvector package alone is insufficient. Keep all development inside this repository. Dependency versions are locked in `requirements.lock` and `frontend/package-lock.json`; optional local CLIP inference uses `requirements-embeddings.lock`. Native/system libraries and container image minor tags can still change; pin image digests for release-grade reproducibility. See [embedding setup and refresh](embeddings.md).
 
 ## Existing collected database on another computer

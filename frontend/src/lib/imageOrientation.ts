@@ -5,7 +5,8 @@ const encoder = new TextEncoder();
 
 /** Presentation metadata is keyed to the exact reviewed source, never to a whole brand/model. */
 export function mirrorShoeImage(src: string | null | undefined): boolean {
-  return !!src && mirrored.has(photoFingerprint(src));
+  const reviewed = src === "/demo/shoe.webp" ? "/media/featured/adidas-adizero-evo-sl.webp" : src;
+  return !!reviewed && mirrored.has(photoFingerprint(reviewed));
 }
 
 export function photoFingerprint(src: string): string {

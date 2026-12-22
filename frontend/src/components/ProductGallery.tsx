@@ -1,3 +1,4 @@
+import { publicDemo } from "../lib/publicDemo";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   ChevronLeft,
@@ -83,7 +84,7 @@ export function ProductGallery({
     setColorsOpen(false);
   };
   const selected = shoe.variants.find((v) => v.key === colorway);
-  const colors = shoe.variants.filter((v) => v.image_url);
+  const colors = shoe.variants.filter((v) => publicDemo() || v.image_url);
   const preview = colors.slice(0, 3);
   if (selected?.image_url && !preview.some((v) => v.key === selected.key))
     preview.splice(2, 1, selected);

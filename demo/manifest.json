@@ -1,0 +1,31 @@
+{
+  "format": "rad-public-demo-v1",
+  "sha256": "b7395060d328d727b63fff91306481dc41e938338c52a452ceb8ef351bd57a36",
+  "bytes": 6833421,
+  "unpacked_bytes": 41788637,
+  "captured_at": "2026-12-22T14:29:11.407517+00:00",
+  "counts": {
+    "categories": 11,
+    "shoes": 1167,
+    "brands": 64,
+    "offers": 3423,
+    "families": 834,
+    "text_vectors": 1167,
+    "variants": 3845,
+    "measurements": 27048
+  },
+  "omitted_query_bearing_offers": 9711,
+  "image_policy": "one shared labeled sample; no product photography or image vectors",
+  "excludes": [
+    "accounts",
+    "sessions",
+    "visitors",
+    "traces",
+    "eval history",
+    "raw archives",
+    "source captures",
+    "quality evidence history",
+    "image/CLIP vectors",
+    "model weights"
+  ]
+}

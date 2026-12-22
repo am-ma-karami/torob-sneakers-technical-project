@@ -1,3 +1,4 @@
+import { demoImage, publicDemo } from "../lib/publicDemo";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CircleAlert, RefreshCw, ScanLine } from "lucide-react";
@@ -17,7 +18,7 @@ export function ProductImage({
   fallbacks?: (string | null | undefined)[];
   exactVariant?: boolean;
 }) {
-  const candidates = [...new Set([src, ...(exactVariant ? [] : fallbacks)].filter((url): url is string => !!url))];
+  const candidates = [...new Set([src, ...(exactVariant ? [] : fallbacks)].map(demoImage).filter((url): url is string => !!url))];
   const identity = JSON.stringify(candidates);
   return <ImageAttempt key={identity} candidates={candidates} name={name} className={className} eager={eager} />;
 }
@@ -31,8 +32,8 @@ function ImageAttempt({ candidates, name, className, eager }: {
     <img
       src={src}
       key={src}
-      alt={general ? `${name} — تصویر عمومی مدل` : name}
-      title={general ? "تصویر عمومی مدل؛ رنگ انتخاب‌شده تأیید نشده است" : undefined}
+      alt={publicDemo() ? `تصویر نمونهٔ مشترک؛ عکس ${name} نیست` : general ? `${name} — تصویر عمومی مدل` : name}
+      title={publicDemo() ? "نسخهٔ سبک: یک تصویر نمونه برای تمام محصولات" : general ? "تصویر عمومی مدل؛ رنگ انتخاب‌شده تأیید نشده است" : undefined}
       data-shoe-mirrored={mirrorShoeImage(src)}
       className={className}
       loading={eager ? "eager" : "lazy"}

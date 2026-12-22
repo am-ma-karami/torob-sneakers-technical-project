@@ -70,3 +70,12 @@ it("respects reduced motion while leaving navigation enabled", () => {
   expect(container.querySelectorAll(".home-shoe-poster")).toHaveLength(1);
   expect(container.querySelector(".home-shoe-poster")).toHaveAttribute("alt", "Model 2");
 });
+
+
+it("keeps the public demo on the single sample and never mounts a photographic model", () => {
+  vi.stubEnv("VITE_PUBLIC_DEMO", "true");
+  const {container}=mount();
+  expect(container.querySelector("canvas")).toBeNull();
+  expect([...container.querySelectorAll("img")].every(img => img.getAttribute("src")==="/demo/shoe.webp")).toBe(true);
+  expect(screen.getByText("تصویر نمونهٔ مشترک؛ عکس این مدل نیست")).toBeInTheDocument();
+});

@@ -29,10 +29,10 @@ UI UX Pro Max's reduced motion and native navigation guidance informed the stati
 
 | Display | Before | After |
 | --- | --- | --- |
-| Desktop | [2D opening](before/desktop.png) | [3D opening](after/desktop.png) |
-| Mobile | [2D opening](before/mobile.png) | [3D opening](after/mobile.png) |
+| Desktop | [2D opening](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/before/desktop.png) | [3D opening](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/desktop.png) |
+| Mobile | [2D opening](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/before/mobile.png) | [3D opening](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/mobile.png) |
 
-[Browser recording](scroll-demo.webm) shows the four products followed by the homepage. [Upper](after/upper.png), [outsole](after/outsole.png), [Pegasus](after/pegasus.png), [Novablast](after/novablast.png), [Speed](after/speed.png) and [homepage reveal](after/homepage.png) are separate captures.
+[Browser recording](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/scroll-demo.webm) shows the four products followed by the homepage. [Upper](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/upper.png), [outsole](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/outsole.png), [Pegasus](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/pegasus.png), [Novablast](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/novablast.png), [Speed](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/speed.png) and [homepage reveal](https://raw.githubusercontent.com/am-ma-karami/torob-sneakers-technical-project/a0538f1c991ef100855de79219ef976c226a748e/docs/3d-intro/after/homepage.png) are separate captures.
 
 ## Verification
 

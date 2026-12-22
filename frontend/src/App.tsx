@@ -1,3 +1,4 @@
+import { publicDemo } from "./lib/publicDemo";
 import { lazy, Suspense, useEffect } from "react";
 import {
   Link,
@@ -90,6 +91,9 @@ export function App() {
       <a href="#main" className="skip-link">
         رفتن به محتوای اصلی
       </a>
+      {publicDemo() && <aside className="public-demo-notice" role="note" dir="rtl">
+        نسخهٔ نمایشی سبک · تمام عکس‌های کفش، یک تصویر نمونه‌اند؛ قیمت‌ها مشاهدهٔ تاریخی‌اند.
+      </aside>}
       {!adminRoute && (
         <header className="site-header">
           <div className="header-inner">

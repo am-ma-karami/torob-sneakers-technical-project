@@ -1,8 +1,11 @@
 # RAD — shared project memory
 
-Current notes: **2026-12-20, Asia/Tehran**. Verification is scoped to the checks recorded below. Repository-local context only.
+Current notes: **2026-12-22, Asia/Tehran**. Verification is scoped to the checks recorded below. Repository-local context only.
 Read AGENTS.md too. Source, current migrations and fresh checks override docs.
 Use docs/index.md for focused context; do not read the entire historical archive.
+
+**This checkout is the lightweight public demo.** Use README.md and docs/public-demo.md;
+the full-photo/private-database checkpoints below describe the original edition.
 
 ## Product, stack and invariants
 
@@ -274,6 +277,7 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 
 | Area | Read / implementation |
 | --- | --- |
+| Public clone-ready demo | README.md, docs/public-demo.md, importers/public_demo.py, scripts/demo.py, compose.demo.yaml |
 | Onboarding/setup/DoD | docs/index.md, docs/setup.md, docs/development-harness.md, root AGENTS.md/Makefile |
 | HTTP/security | main.py, core/{config,security,admin_auth,ai_security}.py, repositories/runtime_security.py; docs/http-security.md |
 | Search/intent/ranking | services/{recommendations,search_intent,intent_evidence,search_query,recommendation_scoring,model_policy}.py; repositories/recommendations.py |
@@ -288,7 +292,9 @@ All short paths below are relative to backend/app/ unless prefixed otherwise.
 
 ## Dataset and provenance
 
-Current recorded corpus: **1167 shoes,27048 measurements,3845 variants,13134 offers**.
+Historical full private-edition corpus: **1167 shoes,27048 measurements,3845 variants,13134 offers**.
+This public branch ships all models/measurements/variants but3423clean-URL offers and
+E5 text vectors only; use demo/manifest.json and README for its exact scope.
 ShoeStoreLinks contributes8310 links:932 Iranian/7378 foreign.379 models have an
 approved domestic URL;788 have none. All1167 have a historical foreign link.
 December8 approved refresh adds85 actual observations/60models:65 models at that checkpoint
@@ -950,6 +956,52 @@ The following December5 results are retained evidence, not fresh December7 tests
   docs/system-verification-2026-12-05.md/json; no perpetual accuracy/security claim.
 
 ## Running, commands and next work
+
+December22 public lightweight demo IMPLEMENTATION VERIFIED; publication/actual remote
+shallow-clone replay is the remaining delivery step. User explicitly requests a shareable
+GitHub clone-ready edition, complete README commands, compact product data and one
+repeated shoe photo. Publication scope is only codex/lightweight-demo from a0538f1;
+original design/default refs, private environment/PG55432/images are unchanged. GitHub
+repository is public (unauthenticatedAPI200); fresh fetch confirms source0/0 and the
+new remote branch absent. Worktree under ~/.codex/worktrees/rad-lightweight-demo/rad;
+attach tool refused the Git-registered checkout twice, so report its path/link.
+public_demo.py exports only named product tables using repeatable-read/read-only;
+versioned demo/catalog.json.gz6,833,421bytes/41,788,637unpacked+manifest holds1167models,
+27048measurements/3845variants/3423clean-URL historical offers/1167pinned384D E5vectors.
+9711query-bearing offer URLs omitted, not rewritten. Private accounts/sessions/visitors/
+traces/eval history/raw archives/source captures/quality evidence history and image/CLIP
+vectors/weights excluded. Full public measurement citations retained (links, no photos);
+all1167 vector document AND actual passage hashes match.3 real recomputations from the
+existing pinned read-only cache have cosine>.9999998;3queries/178SQL-eligible products
+work. No vector writes/source mutation/model download/paid API this task.
+One148018-byte sample asset with explicit attribution; publicDemo flag routes cards/
+galleries/hero/comparison, bypasses studio cutouts/3D, retains color controls and reviewed
+CSS orientation, and shows sample/historical-price notice. Original flag-off unit behavior
+preserved. Heavy catalog/featured/studio assets and97historical media binaries omitted
+only on this branch; docs link immutable original Git assets. Source footprint18.37MiB.
+README has full clone/Docker/native macOS, persistence, no-key/own Metis/optional E5,
+admin, tests/troubleshooting and explicit demo limits. scripts/demo.py stdlib configure
+creates private random settings/refuses .env overwrite; native helper owns only55433/
+rad_demo, refuses occupied/partial/wrong-major targets. Isolated compose.demo.yaml uses
+its own project/volume and health->migration/seed->API->web; core deps/no private mounts.
+Both API Dockerfiles now set PYTHONPATH=/app/backend to keep ROOT/data/SPA paths out
+of site-packages. Docker absent: structure checked, no container/Linux/TLS proof.
+Fresh core venv/pip editable/npm ci/native PG18vector.8.7/migrations013/full seed pass;
+repeat seed already_loaded. First demo DB preserved as rad_demo_initial, final target
+uses full measurement provenance. Actual main site remains on separate original cluster.
+Full932 backend/tools:928pass/4Pillow-only skips101.90s; initial925pass/3fake-request
+failures were fixed by adding headers to test doubles (no security relaxation).79frontend
+pass4.14s;15real Chromium desktop/tablet/mobile journeys pass20.5s after correct lazy-
+load/heading/slide waits. Final build main485.74kB, no chunk warning; lint/mypy140/Ruff/
+architecture/eval-reference/secrets (including decompressed snapshot)/diff pass.
+Full208free contracts pass/gate100/calls0; gold/splits unchanged, no current full live
+quality claim. All1167cards/details and3423offers pass service/Pydantic serialization
+8.13s (not HTTP coverage). Private receipts .local/demo-verification; temporary site
+.local/serve_demo.py currently8001/5174, demoPG55433. Original private dataset unchanged
+by task, prior paid budget not reused. Remaining: normal attributed commit/push new
+branch only, replay README from real shallow clone/new private config+DB, record actual
+results/remote SHA and clean only owned temporary clone resources. No default-branch
+change, force push, private dump or future automatic publication permission.
 
 December20 source-maintenance repair COMPLETE within recorded source scope (explicit
 user authorization: real IR/foreign price/stock, IR first, preserve unknowns).

@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom/vitest";
-import { afterEach, vi } from "vitest";
+import { beforeEach, afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
-afterEach(cleanup);
+beforeEach(() => vi.stubEnv("VITE_PUBLIC_DEMO", "false"));
+afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({

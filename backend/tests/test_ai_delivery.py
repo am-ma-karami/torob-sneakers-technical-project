@@ -37,7 +37,7 @@ def test_shared_atomic_budgets_under_load(store, monkeypatch):
 
 def test_provider_releases_read_transaction_and_records_usage(store):
     session = store[0]
-    peer = SimpleNamespace(client=SimpleNamespace(host='synthetic-peer'))
+    peer = SimpleNamespace(client=SimpleNamespace(host='synthetic-peer'), headers={})
     with ai_runtime.request_scope(session, peer):
         session.scalar(select(func.count()).select_from(AdvisorSession))
         with ai_runtime.provider_call('unit', 'mock') as usage:
@@ -50,7 +50,7 @@ def test_provider_releases_read_transaction_and_records_usage(store):
 
 def test_pending_writes_are_never_committed_to_make_an_ai_call(store):
     session = store[0]
-    peer = SimpleNamespace(client=None)
+    peer = SimpleNamespace(client=None, headers={})
     with ai_runtime.request_scope(session, peer):
         session.add(AIBudget(key='unrelated', used=1, expires_at=datetime.now(timezone.utc)))
         with pytest.raises(RuntimeError, match='pending_database_writes'):

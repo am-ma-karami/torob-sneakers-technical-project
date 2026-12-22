@@ -9,6 +9,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 SEMANTIC_REQUIRED=true
 WORKDIR /app
+ENV PYTHONPATH=/app/backend
 COPY requirements.lock requirements-embeddings.lock pyproject.toml alembic.ini ./
 RUN pip install --no-cache-dir -r requirements.lock -r requirements-embeddings.lock && pip check
 COPY backend ./backend

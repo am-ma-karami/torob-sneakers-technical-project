@@ -1,3 +1,4 @@
+import { publicDemo, DEMO_IMAGE } from "./publicDemo";
 import type { Shoe, Variant } from "./types";
 import { label } from "./format";
 export function colorwayLabel(variant: Variant) {
@@ -51,6 +52,7 @@ export function labChartImages(shoe: Shoe) {
 }
 
 export function galleryImages(shoe: Shoe, colorway?: string | null): string[] {
+  if (publicDemo()) return [DEMO_IMAGE];
   if (colorway) {
     const variant = shoe.variants.find((v) => v.key === colorway);
     // Only explicitly mapped images belong to a colorway. Never borrow general photos.

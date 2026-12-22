@@ -1,5 +1,7 @@
 """Scan Git-visible blobs without printing credential values; not a full DLP system."""
 import argparse
+import gzip
+import io
 import re
 import subprocess
 from pathlib import Path
@@ -22,6 +24,14 @@ def inspect(name, content):
     private |= Path(name).name.startswith('.env') and Path(name).name != '.env.example'
     private |= name in RAW
     issues = ['private local artifact'] if private else []
+    if name == 'demo/catalog.json.gz':
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(content)) as stream:
+                content = stream.read(128 * 1024**2 + 1)
+            if len(content) > 128 * 1024**2:
+                return issues + ['oversized public snapshot']
+        except (OSError, EOFError):
+            return issues + ['invalid compressed public snapshot']
     for label, pattern in PATTERNS.items():
         if re.search(pattern, content):
             issues.append(label)

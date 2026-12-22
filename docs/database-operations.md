@@ -1,8 +1,9 @@
 # Durable database and transfer between computers
 
-Git contains application code and migrations. It deliberately contains no live
-catalog database, seller evidence/history, eval/trace records, credentials, raw
-imports or vectors. `git pull` updates code, not PostgreSQL. Re-importing the
+The public-demo branch also contains a reviewed product-only compressed fixture
+and E5 text vectors; see its [README](../README.md). This guide transfers the full
+private collected database. Git contains no live PostgreSQL database, seller
+evidence/history, eval/trace records, credentials or raw imports. `git pull` updates code, not PostgreSQL. Re-importing the
 original JSON does not reproduce subsequent data collection.
 
 ## Quick transfer between already configured computers

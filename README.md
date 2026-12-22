@@ -1,141 +1,300 @@
-# راد · RAD — footwear, understood
+# راد · RAD — lightweight reviewer demo
 
-Current architecture and agentic development: [architecture](docs/architecture.md),
-[engineering process and source map](docs/agentic-engineering.md),
-[eval definitions](docs/eval-current.md) and [latest local verification/open gates](docs/verification-2026-12-17.md).
-Dated delivery reports describe their original checkpoints, not current release quality.
+Persian RTL shoe discovery, comparison and a bounded AI advisor.
+React19 + TypeScript + Vite, FastAPI + SQLAlchemy, PostgreSQL18/pgvector,
+LangGraph and a shared LangChain/Metis adapter.
 
-A working Persian/RTL footwear discovery and comparison application, now using the Glass Studio dark glass interface. React 19 + TypeScript + Vite + TanStack Query + Motion; FastAPI + PostgreSQL + SQLAlchemy + Alembic + Pydantic Settings. No account is needed to browse or compare.
+> **This branch is the small, self-contained demonstration edition.** It includes
+> the catalog snapshot below and **one shared sample shoe photograph**. All shoe
+> pictures deliberately show that sample, including the home page, cards, product
+> gallery and comparison. It is not the photograph or selected color of each model.
+> The full photo library, photo-textured3D models and historical screenshot/video
+> files were omitted from this branch to reduce download
+> size. Product identities, actual measurements, unknown values and attribution remain.
+> Historical documentation images link to their original immutable Git commit.
+> A visible Persian notice identifies this edition in the running site.
+>
+> نسخهٔ سبک برای ارائه: همهٔ عکس‌های کفش، یک عکس نمونه‌اند؛ مشخصات هر مدل جداست.
 
-**Local application:** <http://127.0.0.1:5173> · **API readiness:** <http://127.0.0.1:8000/api/ready> · **Development API docs:** <http://127.0.0.1:8000/api/docs>
+No existing database, raw dataset archive, paid API key or model download is needed
+for browsing, filters, product measurements, anatomy diagrams and comparison.
+The AI and text-retrieval prerequisites are explained separately below. This is a
+local demonstration, not a production deployment or a claim that every AI gate passed.
 
-The December17 verified local snapshot contains **1167** models, **27048** measurements,
-**3845** colorway records and **13134** dated retailer offers/links. Of these models,
-**379** have domestic links and **41** had eligible fresh domestic buying snapshots at
-capture time. These populations change with source refresh/expiry; links are not
-live stock. PostgreSQL owns the data; the browser never downloads the raw archive.
-Exact generations/variants and measurement provenance remain distinct.
+## 1. Clone the small branch
 
-- Debounced Persian/English search with aliases, server pagination, disjunctive multi-select facets, numeric ranges and shareable URLs.
-- Category and brand directories, real product photography, verified color galleries, with dated offers and explicit freshness/stock limitations.
-- Custom parameterized SVG anatomy: assembled, exploded, side profile and internal fit; mouse/touch/keyboard layer selection, internal provenance and data-based mode availability.
-- Up to four shoes in a persistent comparison tray; shareable comparison, color selection, differences-only and expandable technical groups.
-- Preference discovery with transparent activity/width/weight/cushion rules; source scores and measurement methods stay separate.
-- A focused home with three real featured shoes; dedicated `/shoes`, `/shoes/:slug`, `/compare`, `/finder`, `/brands`, `/categories` and `/about` pages.
-- Native scroll, Motion and CSS interactions with reduced-motion support, responsive filters and horizontally contained mobile comparison.
-
-The opening shows three photo-textured GLB approximations, cycling every 2.5 seconds
-with a leftward slide. Drag/manual controls, pause and reduced-motion static photos
-remain. These are reconstructions from catalog photography, not scanned factory CAD.
-The [photo manifest](frontend/src/components/shoe-studio/photos.json) records source
-assets; the [architecture](docs/architecture.md) describes fallbacks and tradeoffs.
-
-## Run locally
-
-From this existing folder (do not create a nested checkout):
+Install Git first. Clone only the latest demo revision; a normal full-history clone
+would also fetch historical photographs that are no longer in this branch.
 
 ```sh
-cd /path/to/your/checkout
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.lock
-.venv/bin/python -m pip install --no-deps -e .
+git clone --depth 1 --single-branch --branch codex/lightweight-demo https://github.com/am-ma-karami/torob-sneakers-technical-project.git rad-demo
+cd rad-demo
+```
+
+Choose **Docker** or **native macOS** below. Use a fresh directory; never copy your
+private production environment or restore its full database into this public demo.
+
+## 2A. Docker route
+
+Prerequisites: Python3 (only its standard library is used to configure this route),
+Docker Desktop/Engine running, and Docker Compose v2. First installation needs
+internet access to download containers, Python packages and Node packages.
+
+```sh
+# macOS/Linux; on Windows PowerShell use: py -3 scripts/demo.py configure
+python3 scripts/demo.py configure
+docker compose -f compose.demo.yaml up --build -d
+```
+
+Open **http://127.0.0.1:8080**. Initial builds may take several minutes. Readiness:
+
+```sh
+docker compose -f compose.demo.yaml ps
+docker compose -f compose.demo.yaml logs seed backend
+curl --fail http://127.0.0.1:8080/api/ready
+```
+
+Startup waits for PostgreSQL, runs the forward migrations and loads the bundled
+snapshot **before** the API starts. The importer refuses an occupied non-demo database;
+repeating it on the same demo reports `already_loaded` and preserves observations.
+Only the web port is bound to loopback; database and API stay inside Compose.
+This uses the separate `rad-shoes-public-demo` project and `demo_postgres_data` volume,
+not the full application's database volume. Do not mix in `compose.yaml`.
+
+Stop and restart without losing data:
+
+```sh
+docker compose -f compose.demo.yaml down
+docker compose -f compose.demo.yaml up -d
+```
+
+Do **not** add `--volumes`: that deletes this demo's saved data. Changing the generated
+password later does not change an already initialized PostgreSQL password.
+Docker configuration is included; see the verification section for execution limits.
+
+## 2B. Native macOS route — Apple Silicon or Intel
+
+Prerequisites: [Homebrew](https://brew.sh/), Python3.11, Node22.12+ and PostgreSQL18
+with the **server-side** pgvector extension. Installation references:
+[PostgreSQL18](https://formulae.brew.sh/formula/postgresql@18),
+[pgvector](https://formulae.brew.sh/formula/pgvector).
+
+```sh
+brew install python@3.11 node@22 postgresql@18 pgvector
+export PATH="$(brew --prefix python@3.11)/bin:$(brew --prefix node@22)/bin:$(brew --prefix postgresql@18)/bin:$PATH"
+python3.11 --version
+node --version
+pg_ctl --version
+# The server extension must exist before Alembic migration005:
+test -f "$(pg_config --sharedir)/extension/vector.control"
+```
+
+If Homebrew requests Apple Command Line Tools on a fresh Mac, run `xcode-select --install`
+and complete the installer before continuing. Install exactly the locked application
+dependencies, not the optional heavy ML stack:
+
+```sh
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.lock
+python -m pip install --no-deps -e .
 npm --prefix frontend ci
 ```
 
-Keep the existing ignored `.env`. On another machine, copy `.env.example` to `.env`,
-choose private credentials and follow [database transfer](docs/database-operations.md)
-to restore a full private snapshot into an empty PostgreSQL database. Git pull does
-not transfer collected data, vectors or eval history. Use the same source/destination
-checkout for restoration; then apply any explicitly reviewed forward migrations.
-Local semantic query encoders also need their pinned runtime weights; see
-[setup](docs/setup.md) and [embedding setup](docs/embeddings.md). Importing raw data is
-only for an intentionally new catalog, not the normal collected-data transfer path.
-
-The project-local PostgreSQL cluster prepared on this machine is under `.local/postgres`, on port **55432**. If it is stopped:
+Create fresh private local credentials, initialize the dedicated cluster, migrate
+and load the supplied catalog. The configure command **refuses to overwrite** an
+existing `.env`; there are no shared/default login passwords in the repository.
 
 ```sh
-pg_ctl -D .local/postgres -l .local/postgres.log -o '-p 55432 -h 127.0.0.1 -k /tmp' start
+python scripts/demo.py configure
+python scripts/demo.py database
+alembic upgrade head
+python -m app.importers.public_demo --check
+python -m app.importers.public_demo
+python scripts/doctor.py --database
 ```
 
-For an intentionally new catalog only, apply migrations and import:
+The native cluster is `.local/demo-postgres`, loopback port55433, database `rad_demo`.
+It is independent of the original application's cluster/port55432. An occupied port,
+partial cluster or mismatched major version is refused rather than replaced.
+No system-wide database service or automatic source updater is installed.
 
-Migration 005 requires the pgvector server extension to be installed first; see [embedding setup](docs/embeddings.md).
+Start the API in terminal1, from `rad-demo`:
 
 ```sh
-.venv/bin/alembic upgrade head
-.venv/bin/python -m app.importers.catalog
+source .venv/bin/activate
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
 ```
 
-In two terminals, run `make backend` and `make frontend`. Open <http://127.0.0.1:5173>. The URL is available while those local development servers are running; a Git checkout does not start them. Stop a foreground dev server with Ctrl+C. Stop only the project cluster using `pg_ctl -D .local/postgres stop`.
-
-## Docker
-
-Docker/Compose files are included. Set a private URL-safe `POSTGRES_PASSWORD` in `.env`, then:
+Start the web app in terminal2, from the **same directory**:
 
 ```sh
-docker compose up --build -d
-docker compose --profile tools run --rm importer
+export PATH="$(brew --prefix node@22)/bin:$PATH"
+npm --prefix frontend run dev
 ```
 
-Open <http://127.0.0.1:8080>. PostgreSQL has a persistent named volume and no published port; backend is internal; frontend binds only loopback. Startup migrates before serving. Import is an explicit CLI service with three read-only dataset-file mounts; archives are excluded from images. `/api/health` is liveness; `/api/ready` verifies nonempty catalog readiness. `docker compose down` keeps the data volume. Docker was not installed on this host, so container execution is not claimed as tested; local PostgreSQL/API/React execution is verified.
-
-## Checks
+Open **http://127.0.0.1:5173**. The frontend proxies API requests to port8000.
+Readiness should report1167 shoes; semantic status is `unchecked` until optional
+query encoders are installed. This is expected in the no-model preview.
 
 ```sh
-make lint
-make test
-make build
+curl --fail http://127.0.0.1:8000/api/ready
+curl --fail 'http://127.0.0.1:8000/api/catalog?page_size=1'
 ```
 
-Browser tests are separate from `make test`: run `make test-e2e` against isolated local backend/frontend servers. Live-provider cases are excluded by default and have an additional per-test opt-in guard. Install the project-local test browser once:
+Stop each foreground app with Ctrl+C. Stop only the native **demo** cluster:
+
+```sh
+pg_ctl -D .local/demo-postgres stop
+```
+
+Next time, run `python scripts/demo.py database`, then restart the two servers.
+Do not rerun initialization or delete a volume to fix a connection error.
+
+## Included data and its limits
+
+`demo/catalog.json.gz` is versioned, compressed JSON: about**6.5MiB**. It preserves
+nested provenance, nulls and numeric units without CSV flattening or a Parquet/Pandas
+runtime dependency. `demo/manifest.json` records its hash, byte size and row counts.
+Import checks the checksum, format, identities, units and vector dimensions first.
+It is a data file, not executable SQL or a PostgreSQL backup.
+
+| Included snapshot | Count |
+| --- | ---: |
+| Canonical shoe models | 1167 |
+| Sourced measurements | 27048 |
+| Colorway metadata, without color photos | 3845 |
+| Public historical retailer listings with clean URLs | 3423 |
+| Pinned E5 text vectors,384 dimensions | 1167 |
+| Application shoe photographs | 1 shared sample |
+
+All original models are present. Query-bearing retailer redirects/tracking links
+were omitted, not rewritten into guessed product links. Seller evidence history,
+full price-observation history, accounts, sessions, visitor data, prompts, traces,
+evaluation history, raw source archives, image/CLIP vectors and model weights are
+not included. The full database-transfer tool is for authorized private recovery;
+never publish its dump as a replacement for this reviewed public fixture.
+
+**Prices and stock are dated observations, not live promises.** Capture/expiry times
+are preserved; import does not make old observations fresh. Missing exchange rates,
+stock, sizes and authenticity evidence stay unknown. Quality-evidence panels have
+no copied seller-evidence history in this edition. No crawler, paid evaluation,
+exchange-rate refresh or image refresh runs automatically in this demo.
+The bundled E5 vectors represent product text; the shared sample image is never
+embedded as the real photograph of every model. See [sample attribution](demo/image-attribution.json).
+
+## Optional AI advisor and semantic retrieval
+
+The catalog and typed finder work without an API key. Natural-language model
+understanding and generated explanations require **your own** Metis key. No key is
+included and no paid request is made just by installing the demo.
+
+1. Set `METIS_API_KEY` in your private `.env`; never put it in a frontend variable.
+2. Restart the native API, or recreate the Docker backend:
+
+```sh
+docker compose -f compose.demo.yaml up -d --force-recreate backend
+```
+
+3. Use **کفش من → مشاور هوشمند**. Requests use bounded model calls and validated
+proposals; SQL controls mandatory filters, Python ranks results and catalog facts
+control claims. Without a working key, the interface uses its bounded fallback.
+A fallback is not proof of actual model connectivity or quality.
+
+Text retrieval additionally needs the pinned local E5 query encoder. The product
+vectors are already bundled; do not generate image vectors from the sample photo.
+For the **native** route, explicitly install and prepare the optional public weights:
+
+```sh
+source .venv/bin/activate
+python -m pip install -r requirements-embeddings.lock
+python -m app.embeddings.text --prepare-model
+# Restart the native API after preparation.
+```
+
+This downloads a substantial ML runtime/model, independent of the6.5MiB catalog.
+It calls no paid inference API. Basic browsing does not need it. Keep
+`SEMANTIC_REQUIRED=false` in this text-only demonstration: full production readiness
+expects both E5 and CLIP, while appearance search and3D product reconstruction are
+intentionally outside the single-photo demo. The Docker quick start does not install
+these optional weights or ML packages. Full model-serving/transfer procedures are
+in [setup](docs/setup.md) and [embedding documentation](docs/embeddings.md).
+
+## Optional admin and free evaluations
+
+No public demo admin account is bundled. Create your own locally; the command
+prompts privately for a password of at least12 characters:
+
+```sh
+# Native; virtual environment active:
+python -m app.admin --username admin
+# Or Docker; use an interactive terminal:
+docker compose -f compose.demo.yaml exec backend python -m app.admin --username admin
+```
+
+Open `/admin` on your local web address. Free contract evaluations require no model
+key. Live model evaluation needs an explicit admin call cap and may incur costs;
+never enable it in ordinary CI. The current full corrected live-quality gate remains
+open; see [recorded verification](docs/verification-2026-12-20.md).
+
+## Tests and checks
+
+From the native environment with the demo PostgreSQL running:
+
+```sh
+python -m pytest
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+python scripts/check_architecture.py
+python scripts/check_staged_secrets.py --worktree
+python scripts/eval_reference.py --check
+```
+
+Backend tests use new disposable schemas and refuse unsafe production targets.
+They block real model clients; optional ML-only tests may need the optional lockfile.
+Browser tests are separate; with the native API and web app running, install Chromium
+and run the explicit demo journeys:
 
 ```sh
 cd frontend
 PLAYWRIGHT_BROWSERS_PATH=../.local/playwright npm exec -- playwright install chromium
-npm run test:e2e
+npm run test:e2e:demo
 ```
 
-Use `make doctor`, `make architecture`, `make secrets` and `make eval-offline` for safe diagnostics, enforced boundaries and free AI contracts. See the [documentation index](docs/index.md) and [development workflow/Definition of Done](docs/development-harness.md).
+The full-photo journeys remain for the original edition; this branch CI runs the
+demo profile. It does not silently count those different journeys as full-edition
+coverage. Do not run live-provider cases without
+explicitly budgeting them. See [development harness](docs/development-harness.md).
 
-Backend tests use explicitly created temporary PostgreSQL schemas and four small, credited fixtures; no raw archive is needed in CI. PostgreSQL must allow schema creation and have `pg_trgm` and `vector` available. `TEST_DATABASE_URL` can target a dedicated test database. The test suite checks its schema before inserting fixture data.
+## Troubleshooting
 
-[Latest recorded local verification](docs/verification-2026-12-17.md) · [Screenshots](docs/screenshots.md) · [Design system](docs/design-system.md) · [Tool status](docs/tooling.md) · [Security and tradeoffs](docs/architecture.md)
+| Symptom | Check |
+| --- | --- |
+| Site refuses connection | Both native servers must stay running; for Docker inspect `ps` and `logs seed backend`. |
+| `vector` extension missing | Install pgvector for the actual PostgreSQL18 server, not just its Python package; check `pg_config`. |
+| Empty catalog | Run migrations and the **public_demo** importer; the old raw-archive importer is not the demo bootstrap. |
+| Import refuses existing data | Use this separate demo database. Do not delete or overwrite another catalog. |
+| `.env` already exists | Its contents were preserved. Inspect it or use a fresh checkout; do not overwrite a private environment. |
+| Image is the same everywhere | Intentional lightweight sample, identified in the page banner. |
+| Price expired or authenticity unknown | This fixture preserves historical observations and excludes seller-evidence history; it does not invent fresh stock or authenticity. |
+| Advisor cannot generate an answer | Check your own Metis key, budget/network and backend logs. Basic catalog/filter search still works. |
+| Semantic status unchecked | Expected without optional local query weights; it is not full semantic readiness. |
+| Ports already used | Stop the intended conflicting dev process or use a fresh isolated host; do not kill an unrelated database. |
 
-## Sources
+## Architecture, sources and verification
 
-RunRepeat laboratory measurements, supplied review excerpts and externally hosted product photography are credited on the discreet About/credits page; per-record provenance remains internal. ShoeGeometry (2026), Running-shoe geometry dataset, version 2026-11-14, [CC BY 4.0](https://shoegeometry.com/data). [SoleHunt public data](https://solehunt.app/data), CC BY 4.0. Diagram adaptations are schematic, not factory CAD. Font redistribution notices ship at `/font-licenses.txt`.
+[Architecture](docs/architecture.md) · [AI/agentic engineering](docs/agentic-engineering.md)
+· [Development process](docs/development-harness.md) · [Eval definitions](docs/eval-current.md)
+· [Private database recovery](docs/database-operations.md).
 
-Development branch: check `git branch --show-current` and its configured upstream before working. Commits preserve the existing primary author and include the requested co-author. Publication requires explicit task authorization; Git publication does not establish deployment readiness.
+Source attribution remains per record: RunRepeat laboratory measurements/review facts,
+ShoeGeometry geometry data ([CC BY4.0](https://shoegeometry.com/data)) and SoleHunt
+public data ([CC BY4.0](https://solehunt.app/data)). These sources are not blanket
+licenses for unrelated photography. The shared sample is credited separately;
+font notices remain at `/font-licenses.txt`. Public measurement citations remain links
+for provenance; their image files are not included or fetched as product photos. Anatomy SVGs are schematic, not factory CAD.
 
-Retailer ingestion, stock freshness, source mappings and paginated offer API: [commerce backend contract](docs/commerce-backend.md). Current pilot, seller feed and product-outcome work: [business pilot](docs/business-pilot.md).
-
-Domestic/foreign store links and sourced toman conversion: [store prices and refresh instructions](docs/store-links.md). Product pages show the supplied CSV listings with their original price, converted amount and rate source/time.
-
-Nine domestic crawl packages and reviewed exact-model imports: [domestic crawl workflow](docs/domestic-crawls.md). [Iranian coverage review](docs/iran-coverage.md) added 54 links for 52 previously uncovered models. These are historical source deliveries; current observed coverage is recorded in [the dated verification](docs/verification-2026-12-17.md). The Allsport package remains pending because stock and product identity/originality are unresolved; its 6727 rows are not purchase offers.
-
-Admin store view/click analytics and private account setup: [admin panel](docs/admin-panel.md). Open `/admin`; counts start when tracking is enabled and are unique by browser, shoe and store.
-
-Offline [CLIP embeddings](docs/embeddings.md): all **1167** canonical products now have separate 512-dimensional primary-photo and specification vectors in pgvector (**2334** total). Use `make embeddings-status` to inspect stored counts or `make embeddings` to resume/update. Model inference is optional and local; the shared search engine reuses these vectors.
-
-[Hybrid search and recommendations](docs/hybrid-search.md): `POST /api/search` merges typed criteria and validated Metis intent, applies mandatory SQL filters, then ranks eligible products using evidence-based preferences and CLIP similarity. The catalog search UI remains on its existing endpoint. Provider credentials are backend-only.
-
-[My shoe](http://127.0.0.1:5173/finder) uses the [shared recommendation engine](docs/hybrid-search.md): typed hard filters, soft preferences and validated text intent produce up to 9 comparable cards through one submit. Manual-only search needs no AI call.
-
-
-[Conversational shoe advisor](docs/agentic-engineering.md): `/finder` preserves typed
-needs and scoped result references, asks at most three clarifications in guided mode
-and searches directly when actionable. LangChain/Metis proposes a validated native
-search-tool plan; bounded LangGraph reuses deterministic eligibility/ranking and
-source-grounded explanations. Legacy confirmation paths remain supported. Anonymous
-sessions expire after24h; inspect the full current Alembic chain before migration.
-
-[Evidence-grounded conversational RAG](docs/agentic-rag.md): the advisor now answers
-questions and comparisons about current/previous results, supports scoped refinements
-and similar-but-lighter requests, and links claims to actual products. SQL/ranking
-remain authoritative; invalid model answers use deterministic evidence. The
-[retrieval experiment](docs/retrieval-benchmark.json) supports gated name matching;
-Multilingual E5-small is the deployed independent text channel; existing CLIP image/text vectors remain available and separate.
-
-AI evaluation experiments: [LLMOps admin panel, dataset card and operating guide](docs/llmops-evaluations.md). Choose the target and frozen regression suite to compare a task-balanced quality score /100, exact per-case criteria, latency and usage against a compatible baseline. Live Metis evaluations require an admin click and explicit call cap; automatic checks use no provider API.
-
-Measured eval/system validation: [2026-11-30 judge audit and real-model results](docs/evaluation-validation-2026-11-30.json), including corrupted-output tests, reference corrections, fresh versus replayed results and unknown timeout usage. [2026-11-29 results](docs/evaluation-validation-2026-11-29.json) remain available as historical measurements.
+The earlier system and live-model reports describe their dated source/data versions;
+they do not certify this new lightweight edition. Fresh demo verification results
+and remaining execution limits are recorded in [the demo guide](docs/public-demo.md).

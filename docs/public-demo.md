@@ -68,6 +68,14 @@ secrets and full semantic assets; it is not the public-demo quick start.
 
 ## Fresh verification and limits
 
+After promotion, a second anonymous shallow clone used the ordinary repository URL
+without any branch flag. It selected default branch `feat/volumetric-shoe-intro` at
+`6fa3f50`, with the1167-model snapshot and one sample photograph intact. The GitHub
+README contents endpoint without a ref also matched that checkout. This verifies
+that the repository root and ordinary clone expose the documented edition. No runtime
+code or data changed during promotion, so the startup/test results below are retained
+from their recorded source versions rather than claimed as rerun.
+
 A fresh anonymous HTTPS shallow clone of public commit `ee22583` was replayed on
 this macOS host. It contained one Git history commit:8,748,526 Git-object bytes
 (8.34MiB) and19,269,294 checked-out source bytes (18.38MiB), before dependencies.

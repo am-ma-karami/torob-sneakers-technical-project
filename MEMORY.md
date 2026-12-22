@@ -1019,8 +1019,17 @@ flag; setup/database/demo guides distinguish the default edition from the retain
 full-photo design branch. This task changes documentation/publication only; prior
 928backend+4optional skips/79frontend/15browser/208free results are historical fresh-demo
 evidence, not rerun here. Run architecture, worktree/staged secrets, eval-reference
-and whitespace, then verify root/default clone and both remote SHAs. No private dump,
-DB/schema/vector/provider change, force push or future automatic publication permission.
+and whitespace all passed. Atomic normal push published6fa3f50357a2bb285175cbeb6c7f347d36e269a2
+to the existing default and demo refs. Actual fresh anonymous clone WITHOUT branch
+selection selected feat/volumetric-shoe-intro at6fa3f50, validated fixture1167/sample/
+README and GitHub default contents/README.md returned identical text. Initial system
+Python HTTPS check lacked local CA trust; system curl verified TLS and succeeded,
+without disabling verification. Disposable clones removed; receipt is private at
+.local/demo-verification/default-promotion.json. This memory/docs-only closure records
+successful publication; final closure SHA belongs in Git history, independently check
+remote after push. Original full-photo branch remainsa0538f1 and old default backup58376af.
+No private dump, DB/schema/vector/provider change, force push or future automatic
+publication permission.
 
 December20 source-maintenance repair COMPLETE within recorded source scope (explicit
 user authorization: real IR/foreign price/stock, IR first, preserve unknowns).
